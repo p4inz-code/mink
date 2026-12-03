@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{DOC_TITLE}} | MINK Docs</title>
+<meta name="description" content="{{DOC_DESC}}">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/doc-{{DOC_ID}}.html">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<link rel="preload" href="fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+{{HEADER}}
+<main id="main">
+  <div class="wrap docs-layout">
+    <aside class="docs-side" aria-label="Documentation">
+      <div class="search"><label class="sr" for="docsearch">Search the docs</label><input id="docsearch" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"><ul id="docresults" aria-live="polite"></ul></div>
+      <a class="docs-home" href="docs.html">All documentation</a>
+      <nav>
+{{DOCNAV}}
+      </nav>
+    </aside>
+    <article class="docs-body prose">
+      <div class="kicker">{{DOC_GROUP}}</div>
+{{DOC_BODY}}
+      <p class="note" style="margin-top:56px">This page is generated from <a href="{{DOC_SOURCE}}">the file in the repository</a>, which is the source of truth. Found a mistake? <a href="https://github.com/p4inz-code/mink/issues/new/choose">Open an issue</a>.</p>
+    </article>
+  </div>
+</main>
+{{FOOTER}}
+<script src="site.js" defer></script>
+</body>
+</html>

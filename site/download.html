@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Download | MINK</title>
+<meta name="description" content="Download MINK for Windows: the setup file, the portable zip, or npm. Checksums, how to verify, and every past release.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/download.html">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<link rel="preload" href="fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK home"><img src="img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">Learn</a>
+      <a href="docs.html">Docs</a>
+      <a href="examples.html">Examples</a>
+      <a href="benchmarks.html">Benchmarks</a>
+      <a href="faq.html">FAQ</a>
+      <a href="https://github.com/p4inz-code/mink">GitHub</a>
+      <a class="cta" href="download.html">Download</a>
+    </nav>
+    <details class="menu">
+      <summary aria-label="Menu"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">Learn</a>
+        <a href="docs.html">Docs</a>
+        <a href="examples.html">Examples</a>
+        <a href="benchmarks.html">Benchmarks</a>
+        <a href="faq.html">FAQ</a>
+        <a href="https://github.com/p4inz-code/mink">GitHub</a>
+        <a class="cta" href="download.html">Download for Windows</a>
+      </div>
+    </details>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" style="padding-bottom:40px">
+    <div class="wrap" style="grid-template-columns:1fr">
+      <div>
+        <span class="eyebrow">Download</span>
+        <h1 style="font-size:clamp(34px,4.6vw,60px)">MINK 1.0.5 for Windows.</h1>
+        <p class="lead">Released 22 November 2026. Windows 10 and newer, 64-bit. Pick one way to install; they all give you the same compiler.</p>
+      </div>
+    </div>
+  </section>
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="grid" style="margin-top:0">
+<div class="card dlcard"><h3>Setup file</h3><p>The easiest way. A setup window with options, in your own account.</p><div class="hash">SHA-256<br>3a1857275bfb2690fbbc5f84fa4f962945b9f13cb196bf5b663474f75faa2a7e</div><a class="btn metal" href="https://github.com/p4inz-code/mink/releases/download/v1.0.5/mink-Setup-1.0.5.exe">Download setup &nbsp;&middot;&nbsp; 4.1 MB</a></div>
+        <div class="card dlcard"><h3>Portable zip</h3><p>Unzip anywhere and run. Nothing is written to your account.</p><div class="hash">SHA-256<br>0c351b63b2d67ef584aaba6fd91270ae0d5d38b37e7b308df9f22681a55e4f93</div><a class="btn glass" href="https://github.com/p4inz-code/mink/releases/download/v1.0.5/mink-1.0.5-portable.zip">Download zip &nbsp;&middot;&nbsp; 2.1 MB</a></div>
+        <div class="card dlcard"><h3>npm</h3><p>If you already use Node.js and npm.</p><div class="cmd">npm install -g @p4inz-code/mink</div><a class="btn glass" href="https://www.npmjs.com/package/@p4inz-code/mink">View on npm</a></div>
+      </div>
+      <div class="card warn"><p><b style="color:#fff">The files are not code-signed.</b> Windows SmartScreen may ask you to confirm before it runs the setup file. To check a download, compare its hash: <span class="mono">Get-FileHash .\mink-Setup-1.0.5.exe -Algorithm SHA256</span></p></div>
+    </div>
+  </section>
+  <section>
+    <div class="wrap prose">
+      <h2>Check your download</h2>
+      <p>Compare the SHA-256 of the file with the value above. In PowerShell:</p>
+      <pre class="plain">Get-FileHash .\mink-Setup-1.0.5.exe -Algorithm SHA256</pre>
+      <h2>What you need</h2>
+      <p>Windows 10 or newer, 64-bit. No administrator rights, no runtime, no other software. The setup file installs for your own account only and the portable zip writes nothing outside its folder.</p>
+      <h2>Check that it works</h2>
+      <pre class="plain">mink --version</pre>
+      <h2>Update or remove</h2>
+      <p>To update, run the newer setup file over the old one, or <span class="mono">npm install -g @p4inz-code/mink@latest</span>. To remove, use Apps in Windows Settings, or <span class="mono">npm uninstall -g @p4inz-code/mink</span>. Your own programs are never touched.</p>
+      <h2>All releases</h2>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Version</th><th>Date</th><th>Notes</th><th>Files</th></tr></thead>
+        <tbody>
+<tr><th scope="row">v1.0.5</th><td>2026-11-22</td><td><a href="https://github.com/p4inz-code/mink/releases/tag/v1.0.5">Release notes</a></td><td><a href="https://github.com/p4inz-code/mink/releases/download/v1.0.5/mink-1.0.5-portable.zip">Portable zip</a> &middot; <a href="https://github.com/p4inz-code/mink/releases/download/v1.0.5/mink-Setup-1.0.5.exe">Setup</a></td></tr>
+<tr><th scope="row">v1.0.1</th><td>2026-08-31</td><td><a href="https://github.com/p4inz-code/mink/releases/tag/v1.0.1">Release notes</a></td><td><a href="https://github.com/p4inz-code/mink/releases/download/v1.0.1/mink-v1.0.1-windows-x64.zip">mink-v1.0.1-windows-x64.zip</a></td></tr>
+<tr><th scope="row">v1.0.0</th><td>2026-08-24</td><td><a href="https://github.com/p4inz-code/mink/releases/tag/v1.0.0">Release notes</a></td><td><a href="https://github.com/p4inz-code/mink/releases/download/v1.0.0/mink-1.0.0-x86_64-windows-pe.zip">mink-1.0.0-x86_64-windows-pe.zip</a></td></tr>
+
+        </tbody>
+      </table></div>
+      <p>Releases are also on the <a href="https://github.com/p4inz-code/mink/releases">GitHub releases page</a>, with a feed at <a href="https://github.com/p4inz-code/mink/releases.atom">releases.atom</a>.</p>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>Native Windows programs from<br>small, readable source.</div></div>
+      <div><h4>Learn</h4><ul><li><a href="learn.html">Getting started</a></li><li><a href="docs.html">Documentation</a></li><li><a href="doc-standard-library.html">Standard library</a></li><li><a href="doc-error-system.html">Error codes</a></li><li><a href="llms.txt">llms.txt</a></li><li><a href="feed.xml">Release feed</a></li></ul></div>
+      <div><h4>Project</h4><ul><li><a href="https://github.com/p4inz-code/mink">GitHub</a></li><li><a href="https://github.com/p4inz-code/mink/releases">Releases</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">Changelog</a></li><li><a href="https://github.com/p4inz-code/mink/issues">Issues</a></li></ul></div>
+      <div><h4>Site</h4><ul><li><a href="download.html">Download</a></li><li><a href="examples.html">Examples</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="faq.html">FAQ</a></li><li><a href="brand.html">Brand</a></li></ul></div>
+      <div><h4>More by P4inz</h4><ul><li><a href="https://atharvapatil.tech">Portfolio</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Apache License 2.0</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">Notice and credit</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">Security</a></li></ul></div>
+    </div>
+    <div class="credit">This page was built by a MINK program, <a href="https://github.com/p4inz-code/mink/tree/next-1.0.6/testapps/sitegen">testapps/sitegen</a>, from a template and a data file. The code samples above are the real files.<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a> &nbsp;|&nbsp; P4inz Interactive Labs. MINK and the MINK logo belong to their creator. Fonts: Atkinson Hyperlegible Next, Familjen Grotesk and IBM Plex Mono, all under the SIL Open Font License 1.1 (licenses in <a href="fonts/">fonts</a>).</div>
+  </div>
+</footer>
+
+<script src="site.js" defer></script>
+</body>
+</html>

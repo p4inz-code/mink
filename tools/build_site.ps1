@@ -20,6 +20,7 @@ Push-Location $repo
 try {
     & $Mink build testapps\sitegen\main.mink | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'sitegen did not build' }
+    & (Join-Path $PSScriptRoot 'build_docs.ps1') -Mink $Mink
     foreach ($tpl in Get-ChildItem site\src -Filter *.tpl.html) {
         $name = $tpl.Name -replace '\.tpl\.html$', '.html'
         & .\testapps\sitegen\main.exe "site\src\$($tpl.Name)" site\src\site.data "site\$name" | Out-Null

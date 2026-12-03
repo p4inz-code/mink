@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MINK Language Basics | MINK Docs</title>
+<meta name="description" content="Applies to: MINK 1.0.5 (current repository build) and MINK 1.0.4 (published npm package), Windows x86_64. The reference was written against the 1.0.4 repository build;...">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/doc-language-basics.html">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<link rel="preload" href="fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK home"><img src="img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">Learn</a>
+      <a href="docs.html">Docs</a>
+      <a href="examples.html">Examples</a>
+      <a href="benchmarks.html">Benchmarks</a>
+      <a href="faq.html">FAQ</a>
+      <a href="https://github.com/p4inz-code/mink">GitHub</a>
+      <a class="cta" href="download.html">Download</a>
+    </nav>
+    <details class="menu">
+      <summary aria-label="Menu"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">Learn</a>
+        <a href="docs.html">Docs</a>
+        <a href="examples.html">Examples</a>
+        <a href="benchmarks.html">Benchmarks</a>
+        <a href="faq.html">FAQ</a>
+        <a href="https://github.com/p4inz-code/mink">GitHub</a>
+        <a class="cta" href="download.html">Download for Windows</a>
+      </div>
+    </details>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap docs-layout">
+    <aside class="docs-side" aria-label="Documentation">
+      <div class="search"><label class="sr" for="docsearch">Search the docs</label><input id="docsearch" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"><ul id="docresults" aria-live="polite"></ul></div>
+      <a class="docs-home" href="docs.html">All documentation</a>
+      <nav>
+<h4>Language</h4><ul>
+<li><a href="doc-language-basics.html">MINK Language Basics</a></li>
+<li><a href="doc-type-system.html">MINK: type system specification</a></li>
+<li><a href="doc-error-system.html">MINK: error system and diagnostics specification</a></li>
+</ul>
+<h4>Standard library</h4><ul>
+<li><a href="doc-standard-library.html">MINK Standard Library Reference</a></li>
+</ul>
+<h4>Tools</h4><ul>
+<li><a href="doc-windows-installation.html">Windows Installation and First Run</a></li>
+<li><a href="doc-vscode-extension.html">MINK for VS Code</a></li>
+<li><a href="doc-language-server.html">The MINK language server</a></li>
+<li><a href="doc-formatter.html">mink fmt</a></li>
+</ul>
+<h4>Project</h4><ul>
+<li><a href="doc-why-mink.html">Why MINK exists</a></li>
+<li><a href="doc-known-limitations.html">Known limitations and bug register</a></li>
+<li><a href="doc-positioning.html">Why choose MINK? Features, limits, and where it can win</a></li>
+<li><a href="doc-roadmap-1-1-0.html">Plan: MINK 1.1.0, the "very strong version"</a></li>
+<li><a href="doc-governance.html">MINK: governance, versioning and evolution</a></li>
+</ul>
+
+      </nav>
+    </aside>
+    <article class="docs-body prose">
+      <div class="kicker">Language</div>
+<h1 id="mink-language-basics">MINK Language Basics</h1>
+<p><strong>Applies to:</strong> MINK 1.0.5 (current repository build) and MINK 1.0.4 (published npm package), Windows x86_64. The reference was written against the 1.0.4 repository build; version-specific statements below explicitly name 1.0.4. <strong>Status:</strong> Developer reference; current version line re-checked 2026-11-08 (Session 217); command-line, stderr and stdin contracts verified 2026-11-08 (Session 238).</p>
+<p>This guide covers the runtime behavior a developer needs in order to write MINK programs: output, command-line input, collections, modules, ownership, filesystem returns, and compiler/standard-library lookup.</p>
+<p><code>CORE_GRAMMAR.md</code> remains the syntax authority. The records under <code>docs/implementation/</code> describe how the compiler implements the language and are not required reading.</p>
+<h2 id="1-build-and-run">1. Build and run</h2>
+<p>A MINK program is one or more <code>.mink</code> files. The entry point is <code>fn main</code>, with or without a return type. A <code>main() -&gt; Int</code> return value becomes the process exit code; a <code>main()</code> without a return type exits 0.</p>
+<div class="card has-copy"><pre class="code">fn main() -&gt; Int {
+    rt_print_str("hello");
+    return 0;
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">mink build hello.mink
+hello.exe
+</pre></div>
+<p><code>mink run hello.mink</code> builds and runs in one step. <code>mink check hello.mink</code> runs the front end without writing an executable.</p>
+<h3 id="11-command-line-arguments-and-stdin">1.1 Command-line arguments and stdin</h3>
+<p><code>rt_argc()</code> returns the number of arguments after the executable name. <code>rt_argv(index)</code> returns argument <code>index</code> (0-based, so <code>rt_argv(0)</code> is the first argument after the program name). An out-of-range index is the runtime failure <code>E-R10</code>. The returned <code>Str</code> is owned; free it with <code>rt_str_free</code>.</p>
+<p><code>rt_stdin_read()</code> reads all available standard input to EOF and returns an owned <code>Str</code> (empty when there is no input). Free it when done. It is a read-all operation, not a line reader; split the returned text yourself if the program needs lines. <code>rt_stderr_write(s)</code> writes <code>s</code> to standard error and returns the byte count, or <code>-1</code> on failure.</p>
+<div class="card has-copy"><pre class="code">fn main() -&gt; Int {
+    if rt_argc() &lt; 1 {
+        rt_stderr_write("usage: tool &lt;name&gt;\n");
+        return 2;
+    }
+    let name = rt_argv(0);
+    rt_print_str(name);
+    rt_str_free(name);
+
+    let input = rt_stdin_read();
+    rt_print_int(rt_str_len(input));
+    rt_str_free(input);
+    return 0;
+}
+</pre></div>
+<h2 id="2-output-is-line-oriented">2. Output is line-oriented</h2>
+<p>Every <code>rt_print_*</code> call writes one complete line and appends CRLF (<code>\r\n</code>). Consecutive calls cannot build a single line:</p>
+<div class="card has-copy"><pre class="code">fn main() {
+    rt_print_str("a=");
+    rt_print_int(7);
+}
+</pre></div>
+<p>The process writes the bytes <code>a=\r\n7\r\n</code>, displayed as:</p>
+<div class="card has-copy"><pre class="plain">a=
+7
+</pre></div>
+<p><code>rt_print_str("")</code> writes an empty line. A string that already contains <code>\n</code> produces an extra line break, because the intrinsic appends its own terminator.</p>
+<p>To build one line, build one <code>Str</code> and print it once:</p>
+<div class="card has-copy"><pre class="code">fn main() -&gt; Int {
+    let number = rt_str_from_int(55);
+    let line = rt_str_concat("total=", number);
+    rt_print_str(line);
+    rt_str_free(line);
+    rt_str_free(number);
+    return 0;
+}
+</pre></div>
+<p>Output:</p>
+<div class="card has-copy"><pre class="plain">total=55
+</pre></div>
+<p><code>rt_str_concat</code> reads its arguments and allocates a new result; it does not take ownership of them, so both owned inputs still need their own free.</p>
+<p>The conversion intrinsics allocate a new owned <code>Str</code>: <code>rt_str_from_int</code>, <code>rt_str_from_float</code>, <code>rt_str_from_bool</code>, and <code>rt_str_concat</code>.</p>
+<p><code>rt_str_format(format, a, b, c)</code> takes four <code>Str</code> arguments (the format plus up to three values), substitutes <code>{}</code> placeholders, and returns an owned <code>Str</code>. It does not accept <code>Int</code> or <code>Float</code> arguments directly:</p>
+<div class="card has-copy"><pre class="code">let line = rt_str_format("{} + {} = {}", "2", "3", "5");
+</pre></div>
+<p>Output:</p>
+<div class="card has-copy"><pre class="plain">2 + 3 = 5
+</pre></div>
+<p><code>rt_print_int</code> writes decimal notation. <code>rt_print_float</code> writes up to 17 significant digits with trailing zeros removed. Verified examples:</p>
+<div class="tablewrap"><table><thead><tr><th>Expression</th><th>Output</th></tr></thead><tbody>
+<tr><td><code>rt_print_float(2.5)</code></td><td><code>2.5</code></td></tr>
+<tr><td><code>rt_print_float(1.0)</code></td><td><code>1</code></td></tr>
+<tr><td><code>rt_print_float(1.0 / 3.0)</code></td><td><code>0.33333333333333331</code></td></tr>
+<tr><td><code>rt_print_float(0.1 + 0.2)</code></td><td><code>0.30000000000000004</code></td></tr>
+<tr><td><code>rt_print_float(1e20)</code></td><td><code>1e+20</code></td></tr>
+<tr><td><code>rt_print_float(1.0 / 0.0)</code></td><td><code>Inf</code></td></tr>
+<tr><td><code>rt_print_float(-1.0 / 0.0)</code></td><td><code>-Inf</code></td></tr>
+<tr><td><code>rt_print_float(0.0 / 0.0)</code></td><td><code>-NaN</code></td></tr>
+<tr><td><code>rt_print_float(-0.0)</code></td><td><code>-0</code></td></tr>
+</tbody></table></div>
+<p><code>rt_print_char('A')</code> writes the character followed by CRLF. Character literals use single quotes.</p>
+<h2 id="3-collections">3. Collections</h2>
+<p><code>Vec&lt;T&gt;</code>, <code>Map&lt;K, V&gt;</code>, and <code>Set&lt;T&gt;</code> are built-in types. They are handle values: operations take a handle and return a handle. Assign the result of an operation that returns a collection back to the variable.</p>
+<div class="card has-copy"><pre class="code">fn total(m: Map&lt;Int, Int&gt;) -&gt; Int {
+    return rt_map_get(m, 1) + rt_map_get(m, 2);
+}
+
+fn build() -&gt; Map&lt;Int, Int&gt; {
+    let mut m = rt_map_new(2);
+    m = rt_map_insert(m, 1, 10);
+    m = rt_map_insert(m, 2, 20);
+    return m;
+}
+
+fn main() -&gt; Int {
+    let mut m = rt_map_new(2);
+    m = rt_map_insert(m, 1, 10);
+    m = rt_map_insert(m, 2, 20);
+
+    rt_print_int(total(m));
+
+    let built = build();
+    rt_print_int(total(built));
+
+    rt_map_free(m);
+    rt_map_free(built);
+    return 0;
+}
+</pre></div>
+<p>Output:</p>
+<div class="card has-copy"><pre class="plain">30
+30
+</pre></div>
+<p>Rules for maps:</p>
+<ul>
+<li><code>Map&lt;K, V&gt;</code> annotations are accepted on bindings, parameters, and return types. Passing a map to an <code>Int</code>-typed parameter is <code>E-T01</code>; annotate the parameter as <code>Map&lt;Int, Int&gt;</code>.</li>
+<li>An unannotated parameter used with <code>rt_map_get</code> is inferred as a map, so annotations are not mandatory. A diagnostic containing <code>Map&lt;unresolved, ...&gt;</code> means a map component could not be inferred; add the annotation.</li>
+<li><code>rt_map_new(capacity)</code> creates a map. <code>rt_map_insert</code> consumes the handle and returns a possibly-new one, so always assign the result back. <code>rt_map_get</code>, <code>rt_map_has</code>, and <code>rt_map_len</code> borrow the handle. <code>rt_map_remove</code> consumes and returns the map, and <code>rt_map_free</code> releases it.</li>
+<li>Keys may be <code>Int</code>, <code>Bool</code>, <code>Char</code>, <code>Str</code>, or an enum whose variants all carry no payload. Other key types are rejected.</li>
+<li>A map handle can be passed to a user function and used again by the caller. Keep mutations in the owner, or return the new handle to the caller.</li>
+<li>Inserting an owned <code>Str</code> value moves it into the collection; the source binding is dead after the call.</li>
+</ul>
+<p><code>Vec&lt;T&gt;</code> and <code>Set&lt;T&gt;</code> follow the same handle pattern with <code>rt_vec_*</code> and <code>rt_set_*</code>.</p>
+<h2 id="4-modules">4. Modules</h2>
+<p>A <code>mod name;</code> declaration loads <code>name.mink</code> from the declaring file's directory (or <code>name/mod.mink</code>) and adds its top-level items to the program. In 1.0.4 those items are callable unqualified from the declaring file without a <code>use</code>.</p>
+<p><code>helper.mink</code>:</p>
+<div class="card has-copy"><pre class="code">pub fn double(x: Int) -&gt; Int {
+    return x * 2;
+}
+</pre></div>
+<p><code>main.mink</code>:</p>
+<div class="card has-copy"><pre class="code">mod helper;
+
+fn main() -&gt; Int {
+    rt_print_int(double(4));
+    return 0;
+}
+</pre></div>
+<p>Output:</p>
+<div class="card has-copy"><pre class="plain">8
+</pre></div>
+<p>Module rules:</p>
+<ul>
+<li><code>use helper::double;</code> binds <code>double</code> explicitly. It is optional, and it does not load the file: without <code>mod helper;</code> the call fails with <code>E-S01: cannot find name double</code>.</li>
+<li><code>use helper;</code> is accepted and does nothing.</li>
+<li>A qualified path such as <code>helper::double(4)</code> works for any module the same file declares with <code>mod helper;</code>. It means exactly the member itself: MINK still has one shared namespace, so <code>helper::double(4)</code> and <code>double(4)</code> are the same call. The qualified form is checked, though: <code>helper::doubel(4)</code> reports <code>cannot find doubel in module helper</code>. Declare the module in the file that uses the path; a module declared in another file does not make the path valid here. A module and an enum with the same name resolve to the module.</li>
+<li><code>pub</code> is parsed but visibility is not enforced in 1.0.4. Loaded items are reachable even without <code>pub</code>.</li>
+<li>Standard-library modules are loaded the same way: <code>mod filesystem;</code>, then call <code>fs_write(...)</code> unqualified.</li>
+</ul>
+<p>Module lookup order, first match wins:</p>
+<ol>
+<li><code>name.mink</code> beside the declaring file;</li>
+<li><code>name/mod.mink</code> beside it;</li>
+<li><code>stdlib/name.mink</code> next to the installed compiler (npm layout: <code>&lt;package&gt;/stdlib</code>);</li>
+<li><code>stdlib/name.mink</code> under the current working directory (repository checkout);</li>
+<li>package roots from the active project or environment.</li>
+</ol>
+<p>A local <code>filesystem.mink</code> beside the source therefore shadows the bundled one. That keeps programs that ship their own <code>math.mink</code> working, but it also catches a stray file by accident: a leftover <code>json.mink</code> test file makes <code>mod json;</code> load that file, and the build then fails with a duplicate <code>main</code> or a missing function that looks unrelated. When a build fails with a name or definition error and a local file hid a bundled module, the compiler adds an error at the <code>mod</code> line saying which file was loaded and where the bundled one is. Rename or move the file to use the bundled module.</p>
+<h2 id="5-ownership-and-cleanup">5. Ownership and cleanup</h2>
+<p>MINK has explicit ownership for <code>Str</code> and collections. There is no garbage collector.</p>
+<ul>
+<li>String literals are immutable. The results of <code>rt_str_alloc</code>, <code>rt_str_concat</code>, <code>rt_str_from_int</code>, <code>rt_str_from_float</code>, <code>rt_str_from_bool</code>, <code>rt_str_format</code>, <code>rt_fs_read</code>, <code>rt_fs_get_cwd</code>, and <code>rt_argv</code> are owned heap strings.</li>
+<li>Read-only intrinsics borrow and leave the binding usable: <code>rt_str_len</code>, <code>rt_str_byte</code>, <code>rt_print_str</code>, and <code>rt_str_eq</code>.</li>
+<li><code>rt_str_free</code> consumes the string. After it the binding is dead; a second free or any later use is the compile error <code>E-S10: use of moved value</code>.</li>
+<li>A user-function call consumes an owned <code>Str</code> argument. If the callee only needs to read it, take a reference and dereference it:</li>
+</ul>
+<div class="card has-copy"><pre class="code">fn length(s: &amp;Str) -&gt; Int {
+    return rt_str_len(*s);
+}
+
+fn main() -&gt; Int {
+    let s = rt_str_concat("a", "b");
+    rt_print_int(length(&amp;s));
+    rt_str_free(s);
+    return 0;
+}
+</pre></div>
+<p>Output:</p>
+<div class="card has-copy"><pre class="plain">2
+</pre></div>
+<p>Without <code>&amp;</code>, <code>length(s)</code> would move <code>s</code>, and <code>rt_str_free(s)</code> would be rejected with <code>E-S10</code>.</p>
+<ul>
+<li>Freeing a literal is legal and does nothing at runtime: <code>rt_str_free("literal")</code> exits 0.</li>
+<li>Every owned string must be freed. At process exit the runtime reports a leak as <code>E-R06: memory leak: live allocations remain at exit</code> and exits with code 106 (<code>100 + 6</code>). Output written before the exit is kept.</li>
+<li>A returned string is owned by the caller. Free <code>fs_read</code> results, <code>rt_str_concat</code> results, and other allocating results. A temporary can be freed directly: <code>rt_str_free(rt_str_concat("a", "b"));</code>.</li>
+</ul>
+<p>For example, this program prints <code>ab</code> and then fails the exit-time leak check:</p>
+<div class="card has-copy"><pre class="code">fn main() -&gt; Int {
+    let s = rt_str_concat("a", "b");
+    rt_print_str(s);
+    return 0;
+}
+</pre></div>
+<p>stderr:</p>
+<div class="card has-copy"><pre class="plain">mink: runtime error[E-R06]: memory leak: live allocations remain at exit
+</pre></div>
+<p>exit code 106.</p>
+<p>Collection handles are released with <code>rt_map_free</code>, <code>rt_vec_free</code>, or <code>rt_set_free</code>. Read-only collection intrinsics borrow the handle; insert/push/remove consume it and return a handle to assign back.</p>
+<blockquote><p><strong>Limitation in 1.0.4.</strong> Use-after-free is diagnosed for <code>Str</code> but not for</p>
+<p>collection handles. Code such as <code>rt_map_free(m); rt_map_get(m, 1);</code></p>
+<p>compiles and runs; it is not a supported contract. Treat every freed</p>
+<p>collection handle as dead.</p>
+</blockquote>
+<h2 id="6-filesystem-return-conventions">6. Filesystem return conventions</h2>
+<p>Load the module with <code>mod filesystem;</code>. The <code>fs_*</code> wrappers consume their <code>Str</code> arguments, so passing an owned path moves it. Literal arguments are safe.</p>
+<div class="tablewrap"><table><thead><tr><th>Call</th><th>Success</th><th>Failure</th></tr></thead><tbody>
+<tr><td><code>fs_write(path, data)</code></td><td>bytes written (<code>0</code> for empty data)</td><td><code>-1</code></td></tr>
+<tr><td><code>fs_read(path)</code></td><td>owned <code>Str</code> with the contents; empty file gives <code>""</code></td><td><code>""</code></td></tr>
+<tr><td><code>fs_file_size(path)</code></td><td>bytes (<code>0</code> for an empty file)</td><td><code>-1</code></td></tr>
+<tr><td><code>fs_exists(path)</code></td><td><code>true</code> or <code>false</code></td><td>-</td></tr>
+<tr><td><code>fs_create_dir</code>, <code>fs_remove_dir</code>, <code>fs_remove_file</code>, <code>fs_copy_file</code>, <code>fs_move</code>, <code>fs_set_cwd</code></td><td><code>0</code></td><td><code>1</code></td></tr>
+<tr><td><code>fs_dir_open(path)</code></td><td>handle</td><td><code>0</code></td></tr>
+<tr><td><code>fs_dir_next(handle)</code></td><td>owned <code>Str</code> entry name</td><td><code>""</code> when exhausted or the handle is <code>0</code></td></tr>
+<tr><td><code>fs_dir_close(handle)</code></td><td><code>0</code></td><td><code>-1</code> for a null handle</td></tr>
+<tr><td><code>fs_get_cwd()</code></td><td>owned <code>Str</code></td><td>-</td></tr>
+</tbody></table></div>
+<p><code>fs_read</code> cannot distinguish a missing file from an empty file by itself: both return a zero-length string. Use <code>fs_exists</code> (false for missing) or <code>fs_file_size</code> (<code>-1</code> for missing, <code>0</code> for empty).</p>
+<p><code>fs_write</code> replaces the file's contents; there is no append mode. To append, read the existing text, concatenate the addition, and write the result back.</p>
+<p>These return values are the only error information the filesystem wrappers expose; there is no last-error call.</p>
+<div class="card has-copy"><pre class="code">mod filesystem;
+
+fn main() -&gt; Int {
+    let written = fs_write("note.txt", "hello");
+    let size = fs_file_size("note.txt");
+    let text = fs_read("note.txt");
+    let missing = fs_read("absent.txt");
+
+    rt_print_int(written);
+    rt_print_int(size);
+    rt_print_int(rt_str_len(text));
+    rt_print_int(rt_str_len(missing));
+    rt_print_int(fs_file_size("absent.txt"));
+
+    rt_str_free(text);
+    rt_str_free(missing);
+    rt_print_int(fs_remove_file("note.txt"));
+    return 0;
+}
+</pre></div>
+<p>Output:</p>
+<div class="card has-copy"><pre class="plain">5
+5
+5
+0
+-1
+0
+</pre></div>
+<h2 id="7-compiler-and-standard-library-lookup">7. Compiler and standard-library lookup</h2>
+<p>The two distributions resolve the standard library differently by design:</p>
+<ul>
+<li><strong>npm package.</strong> <code>bin/mink.exe</code> sits beside <code>stdlib/</code>. <code>mod filesystem;</code> resolves <code>&lt;package&gt;/stdlib/filesystem.mink</code> from any working directory.</li>
+<li><strong>Repository build.</strong> <code>target/release/mink.exe</code> looks for <code>&lt;exe&gt;/../stdlib</code> (that is <code>target/stdlib</code>, which does not exist) and then <code>&lt;cwd&gt;/stdlib</code>. Run it from the repository root, or copy the needed <code>stdlib/*.mink</code> files beside the source. Running the repository compiler from an unrelated directory reports <code>E-S01: module file 'filesystem.mink' not found</code> even though the repository contains <code>stdlib/filesystem.mink</code>.</li>
+</ul>
+<p>This is a development-checkout layout, not a language rule. The installed npm package is the supported developer distribution.</p>
+<h2 id="8-diagnostics-you-will-meet">8. Diagnostics you will meet</h2>
+<div class="tablewrap"><table><thead><tr><th>Code</th><th>Meaning</th><th>Typical cause</th></tr></thead><tbody>
+<tr><td><code>E-S01</code></td><td>unresolved name or module not found</td><td><code>mod helper;</code> with no <code>helper.mink</code>; <code>use</code> without <code>mod</code></td></tr>
+<tr><td><code>E-S10</code></td><td>use of moved value</td><td>using or freeing an owned <code>Str</code> after a user call or a free</td></tr>
+<tr><td><code>E-T01</code></td><td>type mismatch</td><td>passing <code>Map&lt;Int, Int&gt;</code> to an <code>Int</code> parameter</td></tr>
+<tr><td><code>E-R06</code></td><td>memory leak at exit (code 106)</td><td>forgetting <code>rt_str_free</code> or <code>rt_map_free</code></td></tr>
+</tbody></table></div>
+<p><code>mink explain &lt;code&gt;</code> prints the documented explanation for a code.</p>
+<h2 id="9-where-to-look-next">9. Where to look next</h2>
+<ul>
+<li><code>CORE_GRAMMAR.md</code> - syntax and grammar.</li>
+<li><code>examples/</code> - complete programs, one directory each.</li>
+<li><code>stdlib/*.mink</code> - standard-library functions and their comments.</li>
+<li><code>benchmarks/m6/session176/</code> - small language-learning exercises and their verifier.</li>
+</ul>
+
+      <p class="note" style="margin-top:56px">This page is generated from <a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/language/LANGUAGE_BASICS.md">the file in the repository</a>, which is the source of truth. Found a mistake? <a href="https://github.com/p4inz-code/mink/issues/new/choose">Open an issue</a>.</p>
+    </article>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>Native Windows programs from<br>small, readable source.</div></div>
+      <div><h4>Learn</h4><ul><li><a href="learn.html">Getting started</a></li><li><a href="docs.html">Documentation</a></li><li><a href="doc-standard-library.html">Standard library</a></li><li><a href="doc-error-system.html">Error codes</a></li><li><a href="llms.txt">llms.txt</a></li><li><a href="feed.xml">Release feed</a></li></ul></div>
+      <div><h4>Project</h4><ul><li><a href="https://github.com/p4inz-code/mink">GitHub</a></li><li><a href="https://github.com/p4inz-code/mink/releases">Releases</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">Changelog</a></li><li><a href="https://github.com/p4inz-code/mink/issues">Issues</a></li></ul></div>
+      <div><h4>Site</h4><ul><li><a href="download.html">Download</a></li><li><a href="examples.html">Examples</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="faq.html">FAQ</a></li><li><a href="brand.html">Brand</a></li></ul></div>
+      <div><h4>More by P4inz</h4><ul><li><a href="https://atharvapatil.tech">Portfolio</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Apache License 2.0</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">Notice and credit</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">Security</a></li></ul></div>
+    </div>
+    <div class="credit">This page was built by a MINK program, <a href="https://github.com/p4inz-code/mink/tree/next-1.0.6/testapps/sitegen">testapps/sitegen</a>, from a template and a data file. The code samples above are the real files.<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a> &nbsp;|&nbsp; P4inz Interactive Labs. MINK and the MINK logo belong to their creator. Fonts: Atkinson Hyperlegible Next, Familjen Grotesk and IBM Plex Mono, all under the SIL Open Font License 1.1 (licenses in <a href="fonts/">fonts</a>).</div>
+  </div>
+</footer>
+
+<script src="site.js" defer></script>
+</body>
+</html>

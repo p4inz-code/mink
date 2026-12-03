@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Why MINK exists | MINK Docs</title>
+<meta name="description" content="MINK is a programming language that builds small, native Windows programs from readable source files. It is made by Atharva Patil at P4inz Interactive Labs, under the ...">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/doc-why-mink.html">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<link rel="preload" href="fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK home"><img src="img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">Learn</a>
+      <a href="docs.html">Docs</a>
+      <a href="examples.html">Examples</a>
+      <a href="benchmarks.html">Benchmarks</a>
+      <a href="faq.html">FAQ</a>
+      <a href="https://github.com/p4inz-code/mink">GitHub</a>
+      <a class="cta" href="download.html">Download</a>
+    </nav>
+    <details class="menu">
+      <summary aria-label="Menu"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">Learn</a>
+        <a href="docs.html">Docs</a>
+        <a href="examples.html">Examples</a>
+        <a href="benchmarks.html">Benchmarks</a>
+        <a href="faq.html">FAQ</a>
+        <a href="https://github.com/p4inz-code/mink">GitHub</a>
+        <a class="cta" href="download.html">Download for Windows</a>
+      </div>
+    </details>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap docs-layout">
+    <aside class="docs-side" aria-label="Documentation">
+      <div class="search"><label class="sr" for="docsearch">Search the docs</label><input id="docsearch" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"><ul id="docresults" aria-live="polite"></ul></div>
+      <a class="docs-home" href="docs.html">All documentation</a>
+      <nav>
+<h4>Language</h4><ul>
+<li><a href="doc-language-basics.html">MINK Language Basics</a></li>
+<li><a href="doc-type-system.html">MINK: type system specification</a></li>
+<li><a href="doc-error-system.html">MINK: error system and diagnostics specification</a></li>
+</ul>
+<h4>Standard library</h4><ul>
+<li><a href="doc-standard-library.html">MINK Standard Library Reference</a></li>
+</ul>
+<h4>Tools</h4><ul>
+<li><a href="doc-windows-installation.html">Windows Installation and First Run</a></li>
+<li><a href="doc-vscode-extension.html">MINK for VS Code</a></li>
+<li><a href="doc-language-server.html">The MINK language server</a></li>
+<li><a href="doc-formatter.html">mink fmt</a></li>
+</ul>
+<h4>Project</h4><ul>
+<li><a href="doc-why-mink.html">Why MINK exists</a></li>
+<li><a href="doc-known-limitations.html">Known limitations and bug register</a></li>
+<li><a href="doc-positioning.html">Why choose MINK? Features, limits, and where it can win</a></li>
+<li><a href="doc-roadmap-1-1-0.html">Plan: MINK 1.1.0, the "very strong version"</a></li>
+<li><a href="doc-governance.html">MINK: governance, versioning and evolution</a></li>
+</ul>
+
+      </nav>
+    </aside>
+    <article class="docs-body prose">
+      <div class="kicker">Project</div>
+<h1 id="why-mink-exists">Why MINK exists</h1>
+<p>MINK is a programming language that builds small, native Windows programs from readable source files. It is made by Atharva Patil at P4inz Interactive Labs, under the Apache License 2.0.</p>
+<h2 id="the-problem-it-goes-after">The problem it goes after</h2>
+<p>Writing a native Windows program today usually means choosing between two kinds of pain.</p>
+<ul>
+<li><strong>Easy languages</strong> need an interpreter or a runtime on the other computer. You ship a folder of files, or an installer that carries a whole language with it.</li>
+<li><strong>Systems languages</strong> give you a single fast program, but you pay for it in setup: a toolchain, a linker, header files or crates, and error messages that assume you already know why.</li>
+</ul>
+<p>MINK tries to sit between them. One small compiler produces one <code>.exe</code>. You write short source files and get errors that say what went wrong and how to fix it.</p>
+<h2 id="what-is-built-to-back-that-up">What is built to back that up</h2>
+<p>These are facts about the code in this repository, not goals.</p>
+<ul>
+<li><strong>No outside toolchain.</strong> The compiler is written in Rust with no dependencies and no unsafe code. It writes the Windows executable itself, so there is no linker or assembler to install.</li>
+<li><strong>Errors are part of the design.</strong> Every error has a code (<code>E-S01</code>, <code>E-S02</code> and so on), a plain message and an explanation: <code>mink explain E-S02</code>.</li>
+<li><strong>One format for everyone.</strong> <code>mink fmt</code> has no settings. It also checks its own output, token by token, so a format cannot change what a program does.</li>
+<li><strong>Real editor support.</strong> <code>mink lsp</code> gives errors as you type, completion, hover, rename and more, and a VS Code extension starts it for you.</li>
+<li><strong>A normal Windows citizen.</strong> <code>.mink</code> files get an icon, right-click Run, Check and Build, a New menu entry and a preview. Installing needs no administrator rights and removes cleanly.</li>
+</ul>
+<h2 id="what-mink-does-not-claim">What MINK does not claim</h2>
+<p>The project's own rule is that it makes no competitive claim without evidence. So:</p>
+<ul>
+<li>It does not claim to be faster than C, C++ or Rust. Benchmarks live in <code>docs/benchmarks</code>, and the numbers there are what you should read, not this page.</li>
+<li>It does not claim to replace Python. Python has far more libraries and decades of tooling.</li>
+<li>It targets Windows 10 and newer. Linux support is frozen.</li>
+<li>It is young. See <a href="doc-known-limitations.html"><code>KNOWN_LIMITATIONS.md</code></a> for what does not work yet.</li>
+</ul>
+<h2 id="why-one-person-is-building-it">Why one person is building it</h2>
+<p>Because the combination above did not exist in a form the author wanted to use, and because building a language end to end is the best way to learn where the real costs are. The credit for that work stays with the creator: the license requires that copies keep the copyright line and the NOTICE file.</p>
+<h2 id="where-to-go-next">Where to go next</h2>
+<ul>
+<li>Try it: the <a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/README.md">README</a>.</li>
+<li>Learn it: <a href="doc-language-basics.html"><code>language/LANGUAGE_BASICS.md</code></a>.</li>
+<li>See what is planned: <a href="https://github.com/p4inz-code/mink/tree/next-1.0.6/docs/roadmap"><code>roadmap/</code></a> and <a href="https://github.com/p4inz-code/mink/tree/next-1.0.6/docs/specs"><code>specs/</code></a>.</li>
+</ul>
+
+      <p class="note" style="margin-top:56px">This page is generated from <a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/WHY_MINK.md">the file in the repository</a>, which is the source of truth. Found a mistake? <a href="https://github.com/p4inz-code/mink/issues/new/choose">Open an issue</a>.</p>
+    </article>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>Native Windows programs from<br>small, readable source.</div></div>
+      <div><h4>Learn</h4><ul><li><a href="learn.html">Getting started</a></li><li><a href="docs.html">Documentation</a></li><li><a href="doc-standard-library.html">Standard library</a></li><li><a href="doc-error-system.html">Error codes</a></li><li><a href="llms.txt">llms.txt</a></li><li><a href="feed.xml">Release feed</a></li></ul></div>
+      <div><h4>Project</h4><ul><li><a href="https://github.com/p4inz-code/mink">GitHub</a></li><li><a href="https://github.com/p4inz-code/mink/releases">Releases</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">Changelog</a></li><li><a href="https://github.com/p4inz-code/mink/issues">Issues</a></li></ul></div>
+      <div><h4>Site</h4><ul><li><a href="download.html">Download</a></li><li><a href="examples.html">Examples</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="faq.html">FAQ</a></li><li><a href="brand.html">Brand</a></li></ul></div>
+      <div><h4>More by P4inz</h4><ul><li><a href="https://atharvapatil.tech">Portfolio</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Apache License 2.0</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">Notice and credit</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">Security</a></li></ul></div>
+    </div>
+    <div class="credit">This page was built by a MINK program, <a href="https://github.com/p4inz-code/mink/tree/next-1.0.6/testapps/sitegen">testapps/sitegen</a>, from a template and a data file. The code samples above are the real files.<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a> &nbsp;|&nbsp; P4inz Interactive Labs. MINK and the MINK logo belong to their creator. Fonts: Atkinson Hyperlegible Next, Familjen Grotesk and IBM Plex Mono, all under the SIL Open Font License 1.1 (licenses in <a href="fonts/">fonts</a>).</div>
+  </div>
+</footer>
+
+<script src="site.js" defer></script>
+</body>
+</html>

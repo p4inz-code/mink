@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MINK for VS Code | MINK Docs</title>
+<meta name="description" content="The extension lives in editors/vscode. It adds colours, snippets and commands, and starts the MINK language server (mink lsp) for everything else.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/doc-vscode-extension.html">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<link rel="preload" href="fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK home"><img src="img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">Learn</a>
+      <a href="docs.html">Docs</a>
+      <a href="examples.html">Examples</a>
+      <a href="benchmarks.html">Benchmarks</a>
+      <a href="faq.html">FAQ</a>
+      <a href="https://github.com/p4inz-code/mink">GitHub</a>
+      <a class="cta" href="download.html">Download</a>
+    </nav>
+    <details class="menu">
+      <summary aria-label="Menu"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">Learn</a>
+        <a href="docs.html">Docs</a>
+        <a href="examples.html">Examples</a>
+        <a href="benchmarks.html">Benchmarks</a>
+        <a href="faq.html">FAQ</a>
+        <a href="https://github.com/p4inz-code/mink">GitHub</a>
+        <a class="cta" href="download.html">Download for Windows</a>
+      </div>
+    </details>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap docs-layout">
+    <aside class="docs-side" aria-label="Documentation">
+      <div class="search"><label class="sr" for="docsearch">Search the docs</label><input id="docsearch" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"><ul id="docresults" aria-live="polite"></ul></div>
+      <a class="docs-home" href="docs.html">All documentation</a>
+      <nav>
+<h4>Language</h4><ul>
+<li><a href="doc-language-basics.html">MINK Language Basics</a></li>
+<li><a href="doc-type-system.html">MINK: type system specification</a></li>
+<li><a href="doc-error-system.html">MINK: error system and diagnostics specification</a></li>
+</ul>
+<h4>Standard library</h4><ul>
+<li><a href="doc-standard-library.html">MINK Standard Library Reference</a></li>
+</ul>
+<h4>Tools</h4><ul>
+<li><a href="doc-windows-installation.html">Windows Installation and First Run</a></li>
+<li><a href="doc-vscode-extension.html">MINK for VS Code</a></li>
+<li><a href="doc-language-server.html">The MINK language server</a></li>
+<li><a href="doc-formatter.html">mink fmt</a></li>
+</ul>
+<h4>Project</h4><ul>
+<li><a href="doc-why-mink.html">Why MINK exists</a></li>
+<li><a href="doc-known-limitations.html">Known limitations and bug register</a></li>
+<li><a href="doc-positioning.html">Why choose MINK? Features, limits, and where it can win</a></li>
+<li><a href="doc-roadmap-1-1-0.html">Plan: MINK 1.1.0, the "very strong version"</a></li>
+<li><a href="doc-governance.html">MINK: governance, versioning and evolution</a></li>
+</ul>
+
+      </nav>
+    </aside>
+    <article class="docs-body prose">
+      <div class="kicker">Tools</div>
+<h1 id="mink-for-vs-code">MINK for VS Code</h1>
+<p>The extension lives in <code>editors/vscode</code>. It adds colours, snippets and commands, and starts the MINK language server (<code>mink lsp</code>) for everything else.</p>
+<h2 id="install-from-the-file">Install from the file</h2>
+<div class="card has-copy"><pre class="plain">cd editors/vscode
+npm install --omit=dev
+npx @vscode/vsce package
+code --install-extension mink-lang-1.0.5.vsix
+</pre></div>
+<p>MINK itself must be installed and on your PATH, or <code>mink.path</code> must point to <code>mink.exe</code>.</p>
+<h2 id="what-you-get">What you get</h2>
+<ul>
+<li><strong>Colours</strong> for keywords, types, strings, numbers, comments, doc comments and <code>rt_</code> runtime functions.</li>
+<li><strong>Snippets</strong>: <code>fn</code>, <code>main</code>, <code>if</code>, <code>ife</code>, <code>while</code>, <code>for</code>, <code>match</code>, <code>struct</code>, <code>enum</code>, <code>let</code>, <code>letm</code>, <code>print</code>, <code>mod</code>.</li>
+<li><strong>Commands</strong>: MINK: Run this file (Ctrl+F5), Check this file, Build this file, Restart the language server, Show the language server log. Run, Check and Build save the file and use a terminal called MINK.</li>
+<li><strong>Language server</strong>: errors as you type, completion, hover, go to definition, find references, rename, outline, signature help and formatting. See <a href="doc-language-server.html">LANGUAGE_SERVER.md</a>.</li>
+<li><strong>Settings</strong>: <code>mink.path</code>, <code>mink.formatOnSave</code> (off by default), <code>mink.trace.server</code>.</li>
+</ul>
+<h2 id="safety">Safety</h2>
+<p>In a folder you have not trusted, the extension does not start <code>mink</code> and will not run files. <code>mink.path</code> cannot be set by a workspace file in an untrusted folder.</p>
+<h2 id="checks">Checks</h2>
+<p><code>npm test</code> in <code>editors/vscode</code> checks that every JSON file parses, every command has a handler, every grammar expression compiles, and every language keyword is highlighted. The language server itself is tested in the compiler's test suite, including a run over real stdin and stdout.</p>
+<h2 id="not-done-yet">Not done yet</h2>
+<ul>
+<li>Publishing to the Visual Studio Marketplace. The package builds; it is waiting for your go-ahead.</li>
+<li>Opening the extension in a real VS Code window was not part of this check.</li>
+</ul>
+
+      <p class="note" style="margin-top:56px">This page is generated from <a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/toolchain/VSCODE_EXTENSION.md">the file in the repository</a>, which is the source of truth. Found a mistake? <a href="https://github.com/p4inz-code/mink/issues/new/choose">Open an issue</a>.</p>
+    </article>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>Native Windows programs from<br>small, readable source.</div></div>
+      <div><h4>Learn</h4><ul><li><a href="learn.html">Getting started</a></li><li><a href="docs.html">Documentation</a></li><li><a href="doc-standard-library.html">Standard library</a></li><li><a href="doc-error-system.html">Error codes</a></li><li><a href="llms.txt">llms.txt</a></li><li><a href="feed.xml">Release feed</a></li></ul></div>
+      <div><h4>Project</h4><ul><li><a href="https://github.com/p4inz-code/mink">GitHub</a></li><li><a href="https://github.com/p4inz-code/mink/releases">Releases</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">Changelog</a></li><li><a href="https://github.com/p4inz-code/mink/issues">Issues</a></li></ul></div>
+      <div><h4>Site</h4><ul><li><a href="download.html">Download</a></li><li><a href="examples.html">Examples</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="faq.html">FAQ</a></li><li><a href="brand.html">Brand</a></li></ul></div>
+      <div><h4>More by P4inz</h4><ul><li><a href="https://atharvapatil.tech">Portfolio</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Apache License 2.0</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">Notice and credit</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">Security</a></li></ul></div>
+    </div>
+    <div class="credit">This page was built by a MINK program, <a href="https://github.com/p4inz-code/mink/tree/next-1.0.6/testapps/sitegen">testapps/sitegen</a>, from a template and a data file. The code samples above are the real files.<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a> &nbsp;|&nbsp; P4inz Interactive Labs. MINK and the MINK logo belong to their creator. Fonts: Atkinson Hyperlegible Next, Familjen Grotesk and IBM Plex Mono, all under the SIL Open Font License 1.1 (licenses in <a href="fonts/">fonts</a>).</div>
+  </div>
+</footer>
+
+<script src="site.js" defer></script>
+</body>
+</html>

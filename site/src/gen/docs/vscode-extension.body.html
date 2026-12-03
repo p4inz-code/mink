@@ -1,0 +1,26 @@
+<h1 id="mink-for-vs-code">MINK for VS Code</h1>
+<p>The extension lives in <code>editors/vscode</code>. It adds colours, snippets and commands, and starts the MINK language server (<code>mink lsp</code>) for everything else.</p>
+<h2 id="install-from-the-file">Install from the file</h2>
+<div class="card has-copy"><pre class="plain">cd editors/vscode
+npm install --omit=dev
+npx @vscode/vsce package
+code --install-extension mink-lang-1.0.5.vsix
+</pre></div>
+<p>MINK itself must be installed and on your PATH, or <code>mink.path</code> must point to <code>mink.exe</code>.</p>
+<h2 id="what-you-get">What you get</h2>
+<ul>
+<li><strong>Colours</strong> for keywords, types, strings, numbers, comments, doc comments and <code>rt_</code> runtime functions.</li>
+<li><strong>Snippets</strong>: <code>fn</code>, <code>main</code>, <code>if</code>, <code>ife</code>, <code>while</code>, <code>for</code>, <code>match</code>, <code>struct</code>, <code>enum</code>, <code>let</code>, <code>letm</code>, <code>print</code>, <code>mod</code>.</li>
+<li><strong>Commands</strong>: MINK: Run this file (Ctrl+F5), Check this file, Build this file, Restart the language server, Show the language server log. Run, Check and Build save the file and use a terminal called MINK.</li>
+<li><strong>Language server</strong>: errors as you type, completion, hover, go to definition, find references, rename, outline, signature help and formatting. See <a href="doc-language-server.html">LANGUAGE_SERVER.md</a>.</li>
+<li><strong>Settings</strong>: <code>mink.path</code>, <code>mink.formatOnSave</code> (off by default), <code>mink.trace.server</code>.</li>
+</ul>
+<h2 id="safety">Safety</h2>
+<p>In a folder you have not trusted, the extension does not start <code>mink</code> and will not run files. <code>mink.path</code> cannot be set by a workspace file in an untrusted folder.</p>
+<h2 id="checks">Checks</h2>
+<p><code>npm test</code> in <code>editors/vscode</code> checks that every JSON file parses, every command has a handler, every grammar expression compiles, and every language keyword is highlighted. The language server itself is tested in the compiler's test suite, including a run over real stdin and stdout.</p>
+<h2 id="not-done-yet">Not done yet</h2>
+<ul>
+<li>Publishing to the Visual Studio Marketplace. The package builds; it is waiting for your go-ahead.</li>
+<li>Opening the extension in a real VS Code window was not part of this check.</li>
+</ul>

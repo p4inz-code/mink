@@ -1,0 +1,31 @@
+<h1 id="the-mink-language-server">The MINK language server</h1>
+<p><code>mink lsp</code> starts a language server that talks the Language Server Protocol over standard input and output. An editor starts it for you. You do not run it by hand.</p>
+<h2 id="what-it-does">What it does</h2>
+<div class="tablewrap"><table><thead><tr><th>Feature</th><th>What you get</th></tr></thead><tbody>
+<tr><td>Errors and warnings</td><td>The compiler checks your unsaved text and reports problems as you type. A duplicate definition also points at the first one.</td></tr>
+<tr><td>Completion</td><td>Locals, functions, runtime functions and keywords. After <code>module::</code> it lists that module's names. After <code>Enum::</code> it lists the variants. After <code>.</code> it lists field names.</td></tr>
+<tr><td>Hover</td><td>The signature, the doc comment above a declaration, and what a keyword does.</td></tr>
+<tr><td>Go to definition</td><td>Works across files and through <code>module::name</code> paths.</td></tr>
+<tr><td>Find references</td><td>Every use of a name. Field names and member accesses with the same spelling are left out.</td></tr>
+<tr><td>Rename</td><td>Changes a name everywhere it is used. It refuses invalid names, reserved words, names starting with <code>rt_</code>, names already taken, runtime functions and standard-library names.</td></tr>
+<tr><td>Outline</td><td>Functions, structs, enums and constants, with fields and variants underneath.</td></tr>
+<tr><td>Signature help</td><td>Shows the parameter you are typing.</td></tr>
+<tr><td>Format</td><td>Uses <code>mink fmt</code>, so it never changes what a program says.</td></tr>
+</tbody></table></div>
+<h2 id="how-it-works">How it works</h2>
+<ul>
+<li>Errors come from the same compiler that builds your program, so editor and build always agree.</li>
+<li>Names, hover and rename use a token-level index of each file. It keeps working while a file has errors, which is when you need completion most.</li>
+<li>Positions are UTF-16 columns, as the protocol requires. Accented letters and emoji do not shift anything.</li>
+<li>A file that does not parse stops the compiler before it loads its modules. The server still finds those modules, so completion after <code>module::</code> works in half-typed code.</li>
+</ul>
+<h2 id="limits-in-this-release">Limits in this release</h2>
+<ul>
+<li>It checks the whole program from the open file each time. Large programs may feel slower.</li>
+<li>Rename covers files the compiler loaded from the open file's modules.</li>
+<li>No semantic highlighting, code actions or workspace-wide symbol search yet.</li>
+</ul>
+<h2 id="try-it">Try it</h2>
+<div class="card has-copy"><pre class="plain">mink lsp --help
+</pre></div>
+<p>A VS Code extension that starts it for you is the next step of the 1.0.5 sprint.</p>

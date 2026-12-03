@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plan: MINK 1.1.0, the "very strong version" | MINK Docs</title>
+<meta name="description" content="Status: Plan, written 2026-12-03 from the owner's brief. 1.1.0 is the release the flagship demo and the big public push wait for. Nothing here is built yet except wher...">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/doc-roadmap-1-1-0.html">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<link rel="preload" href="fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK home"><img src="img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">Learn</a>
+      <a href="docs.html">Docs</a>
+      <a href="examples.html">Examples</a>
+      <a href="benchmarks.html">Benchmarks</a>
+      <a href="faq.html">FAQ</a>
+      <a href="https://github.com/p4inz-code/mink">GitHub</a>
+      <a class="cta" href="download.html">Download</a>
+    </nav>
+    <details class="menu">
+      <summary aria-label="Menu"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">Learn</a>
+        <a href="docs.html">Docs</a>
+        <a href="examples.html">Examples</a>
+        <a href="benchmarks.html">Benchmarks</a>
+        <a href="faq.html">FAQ</a>
+        <a href="https://github.com/p4inz-code/mink">GitHub</a>
+        <a class="cta" href="download.html">Download for Windows</a>
+      </div>
+    </details>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap docs-layout">
+    <aside class="docs-side" aria-label="Documentation">
+      <div class="search"><label class="sr" for="docsearch">Search the docs</label><input id="docsearch" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"><ul id="docresults" aria-live="polite"></ul></div>
+      <a class="docs-home" href="docs.html">All documentation</a>
+      <nav>
+<h4>Language</h4><ul>
+<li><a href="doc-language-basics.html">MINK Language Basics</a></li>
+<li><a href="doc-type-system.html">MINK: type system specification</a></li>
+<li><a href="doc-error-system.html">MINK: error system and diagnostics specification</a></li>
+</ul>
+<h4>Standard library</h4><ul>
+<li><a href="doc-standard-library.html">MINK Standard Library Reference</a></li>
+</ul>
+<h4>Tools</h4><ul>
+<li><a href="doc-windows-installation.html">Windows Installation and First Run</a></li>
+<li><a href="doc-vscode-extension.html">MINK for VS Code</a></li>
+<li><a href="doc-language-server.html">The MINK language server</a></li>
+<li><a href="doc-formatter.html">mink fmt</a></li>
+</ul>
+<h4>Project</h4><ul>
+<li><a href="doc-why-mink.html">Why MINK exists</a></li>
+<li><a href="doc-known-limitations.html">Known limitations and bug register</a></li>
+<li><a href="doc-positioning.html">Why choose MINK? Features, limits, and where it can win</a></li>
+<li><a href="doc-roadmap-1-1-0.html">Plan: MINK 1.1.0, the "very strong version"</a></li>
+<li><a href="doc-governance.html">MINK: governance, versioning and evolution</a></li>
+</ul>
+
+      </nav>
+    </aside>
+    <article class="docs-body prose">
+      <div class="kicker">Project</div>
+<h1 id="plan-mink-110-the-very-strong-version">Plan: MINK 1.1.0, the "very strong version"</h1>
+<p><strong>Status:</strong> Plan, written 2026-12-03 from the owner's brief. 1.1.0 is the release the flagship demo and the big public push wait for. Nothing here is built yet except where it says so.</p>
+<h2 id="the-goal-in-one-sentence">The goal in one sentence</h2>
+<p>After 1.1.0, a visitor can build a <strong>real Windows app</strong> in MINK (a window, a tray utility, a web app with a UI), install it, debug it, and get a package for it, and can see all of that working in a short demo.</p>
+<ol>
+<li>proved the compiler, the install and the tools. 1.0.6 carries the bug fixes the test apps found. 1.1.0 is</li>
+</ol>
+<p>where MINK stops being "a language that can print numbers and serve HTTP" and becomes "a language you can ship an app in".</p>
+<h2 id="decided">Decided</h2>
+<ul>
+<li>1.1.0 is the strong version. The big announcement and the flagship demo wait for it.</li>
+<li><strong>No code signing.</strong> The owner has dropped it. We say plainly that the files are not signed, and build trust in other ways (winget, published checksums, reproducible builds, a public roadmap).</li>
+<li>The website is built by MINK and links to the owner's portfolio. Mockups stay until real screenshots are taken.</li>
+<li>Linux stays frozen. Windows 10 and newer only.</li>
+</ul>
+<h2 id="what-110-contains">What 1.1.0 contains</h2>
+<p>Ordered by how much each item removes a reason not to use MINK (see <a href="doc-positioning.html"><code>../strategy/POSITIONING.md</code></a>).</p>
+<div class="tablewrap"><table><thead><tr><th>#</th><th>Work</th><th>Plan or spec</th><th>Removes</th></tr></thead><tbody>
+<tr><td>1</td><td><strong>Callbacks</strong> (<code>rt_callback</code>, a pool of thunks)</td><td><a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/roadmap/CALLBACKS_AND_UI_PLAN.md">CALLBACKS_AND_UI_PLAN</a> C1, C2</td><td>"MINK cannot make a real app"</td></tr>
+<tr><td>2</td><td><strong><code>ui</code> module</strong>: window, label, button, text box, checkbox, list, progress bar, timer, paint hook, tray icon</td><td>same plan, C3, C4</td><td>No UI</td></tr>
+<tr><td>3</td><td><strong>HTML builder and templating</strong> in the standard library; <code>sitegen</code> and <code>mdgen</code> become short programs on top</td><td>same plan, H1, H2</td><td>Writing web pages by gluing strings</td></tr>
+<tr><td>4</td><td><strong>Less manual memory</strong>: intrinsics accept borrowed strings (<code>&amp;Str</code>), a path-sensitive ownership check, a scoped-string helper</td><td>new, see below</td><td>The biggest day-to-day cost</td></tr>
+<tr><td>5</td><td><strong>Faster arrays</strong>: remove checks that can be proven safe, keep loop values in registers</td><td>new, see below</td><td>The speed gap to Go and Rust</td></tr>
+<tr><td>6</td><td><strong>Real modules and visibility</strong>: a namespace per file, enforced <code>pub</code></td><td>new, see below</td><td>Name clashes</td></tr>
+<tr><td>7</td><td><strong><code>mink doc</code></strong> and <strong>debug information</strong> (PDB, lines and function names first)</td><td><a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/specs/DOC_AND_DEBUG_SPEC.md">DOC_AND_DEBUG_SPEC</a></td><td>"I cannot debug it"</td></tr>
+<tr><td>8</td><td><strong>Package registry, first version</strong>: <code>mink pack</code>, <code>mink install &lt;name&gt;</code>, an index on GitHub</td><td><a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/specs/PACKAGE_REGISTRY_SPEC.md">PACKAGE_REGISTRY_SPEC</a></td><td>"No ecosystem"</td></tr>
+<tr><td>9</td><td><strong>Standard library additions for tools</strong>: command-line parsing, INI and TOML, dates and time zones, the Windows registry, clipboard, notifications, services</td><td>new</td><td>"I cannot write my tool with it"</td></tr>
+<tr><td>10</td><td><strong>Distribution</strong>: winget, the VS Code extension on the Marketplace, <code>mink upgrade</code> for side-by-side versions</td><td>existing tools</td><td>Install and trust friction</td></tr>
+<tr><td>11</td><td><strong>Hosted docs with search</strong>, the downloads page, real screenshots</td><td><a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/website/WEBSITE_PLAN.md">WEBSITE_PLAN</a></td><td>"Where are the docs?"</td></tr>
+</tbody></table></div>
+<h3 id="details-for-the-new-items">Details for the new items</h3>
+<p><strong>4. Memory ergonomics.</strong> The twelve test apps are the measure. Today a function that only reads a string must be handed a copy and must free it; the intrinsics (<code>rt_str_len</code>, <code>rt_str_byte</code>) will not take <code>&amp;Str</code>; and the ownership check does not see that a variable freed and then assigned in both branches of an <code>if</code> is valid. Changes: let intrinsics and user functions borrow with <code>&amp;Str</code>; make the check path-sensitive; add a scoped helper so a temporary is freed at the end of its block. Done when the twelve apps need at least half as many <code>rt_str_free</code> calls and still end with no leak report. Backward compatibility: existing programs keep compiling.</p>
+<p><strong>5. Faster arrays.</strong> The sieve is 3.9 times slower than Go because every <code>rt_mem_load</code> and <code>rt_mem_store</code> is checked and values live in memory. Changes: prove simple loop indexes are in range and drop their checks; keep the loop counter and accumulators in registers where the allocator can. Done when the benchmark sieve is within 2 times of Go and no safety test regresses. Measure with <code>testapps/bench</code> before and after.</p>
+<p><strong>6. Real modules.</strong> Today every file is flattened into one namespace and <code>pub</code> is not enforced. Changes: each file gets its own names, <code>module::name</code> becomes the normal way to reach another file, and a name that is not <code>pub</code> cannot be used from outside. A compatibility mode keeps 1.0.x programs building with a warning. Done when two modules can define the same function name in one program, and a private name is refused with a clear error.</p>
+<h2 id="what-110-does-not-contain">What 1.1.0 does not contain</h2>
+<p>Linux or macOS, a WebAssembly or JavaScript target, a garbage collector, code signing, a custom setup window frame (the plan was rejected for now).</p>
+<h2 id="release-gates-every-one-must-be-true">Release gates (every one must be true)</h2>
+<ol>
+<li><code>cargo test</code> passes with no failures, on a clean checkout.</li>
+<li>All twelve test apps build and pass, and the three new demos below pass.</li>
+<li><code>testapps/bench</code> re-run: sieve within 2 times of Go; no benchmark slower than in 1.0.5.</li>
+<li>No known bug that loses or changes data. The friction log has no open "bug" entry.</li>
+<li>The documentation is hosted on the website, searchable, and every code sample on it was run.</li>
+<li>A clean-machine install and uninstall from the setup file, the portable zip, npm and winget, checked by hand on Windows 10 and Windows 11.</li>
+<li>The VS Code extension is on the Marketplace and <code>mink lsp</code> passes its tests.</li>
+<li>The changelog, the known-limitations list and the website say the same thing.</li>
+</ol>
+<h2 id="the-flagship-demos-made-for-110">The flagship demos (made for 1.1.0)</h2>
+<p>They are the proof for each target user in the positioning paper. Each one is a real program in the repository with a README, a test, a recorded run for the website, and a size and build-time number.</p>
+<div class="tablewrap"><table><thead><tr><th>Demo</th><th>What it shows</th><th>Needs</th></tr></thead><tbody>
+<tr><td><strong>Script to program</strong></td><td>A real 30-line PowerShell admin script rewritten in MINK as a program of about 70 KB that needs nothing installed</td><td>Library additions (item 9)</td></tr>
+<tr><td><strong>Tray utility</strong></td><td>A small Windows tray program with a menu, a timer and a notification</td><td>Callbacks and <code>ui</code> (items 1, 2)</td></tr>
+<tr><td><strong>How a compiler works</strong></td><td>A guided walk from source to <code>.exe</code> using the real compiler stages</td><td>Documentation only</td></tr>
+</tbody></table></div>
+<p>The website replay (a typed terminal session) and a short screen recording are made from these, with real screenshots replacing the mockups at that point.</p>
+<h2 id="order-of-work">Order of work</h2>
+<ol>
+<li><strong>Callbacks first.</strong> C1 is the risk. If it takes more than a few days, ship the rest of 1.1.0 and move <code>ui</code> to 1.2.</li>
+<li>Memory ergonomics (4) and faster arrays (5) next, since they change the compiler and need the benchmarks to judge them.</li>
+<li><code>ui</code> (2) and the HTML builder (3) on top of callbacks.</li>
+<li>Modules and visibility (6), with the compatibility mode.</li>
+<li><code>mink doc</code>, debug information, the registry (7, 8) in that order.</li>
+<li>Library additions (9) driven by the "script to program" demo.</li>
+<li>Distribution, hosted docs, demos, screenshots (10, 11) last, once there is something strong to show.</li>
+</ol>
+<p>Each step ends with the full test suite and a note in the changelog under 1.1.0. Work happens on a <code>next-1.1.0</code> branch cut from the 1.0.6 release; <code>main</code> only moves at a release.</p>
+<h2 id="risks">Risks</h2>
+<ul>
+<li><strong>Callbacks may be harder than they look.</strong> The stack convention and alignment are subtle. Mitigation: build the thunk pool in the plan's smallest form first, with the six tests in the plan.</li>
+<li><strong>Changing ownership and modules can break old programs.</strong> Mitigation: a compatibility mode, and the twelve test apps as the regression suite.</li>
+<li><strong>One maintainer.</strong> The scope above is large. If time runs short, the cut line is: callbacks, <code>ui</code>, memory ergonomics, faster arrays, hosted docs. Everything else can slide to 1.2.</li>
+<li><strong>Build machine instability.</strong> Release builds of the compiler crashed <code>rustc</code> repeatedly on the owner's PC. The official release files should be built with retries or on a second machine.</li>
+</ul>
+<h2 id="decisions-needed-from-the-owner">Decisions needed from the owner</h2>
+<ol>
+<li>Is the cut line above right, or should something else be protected?</li>
+<li>Should 1.0.6 ship first, as a small release with the bug fixes, or go straight to 1.1.0?</li>
+<li>Should the <code>next-1.1.0</code> branch start from <code>next-1.0.6</code> now?</li>
+</ol>
+
+      <p class="note" style="margin-top:56px">This page is generated from <a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/roadmap/V1_1_0_PLAN.md">the file in the repository</a>, which is the source of truth. Found a mistake? <a href="https://github.com/p4inz-code/mink/issues/new/choose">Open an issue</a>.</p>
+    </article>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>Native Windows programs from<br>small, readable source.</div></div>
+      <div><h4>Learn</h4><ul><li><a href="learn.html">Getting started</a></li><li><a href="docs.html">Documentation</a></li><li><a href="doc-standard-library.html">Standard library</a></li><li><a href="doc-error-system.html">Error codes</a></li><li><a href="llms.txt">llms.txt</a></li><li><a href="feed.xml">Release feed</a></li></ul></div>
+      <div><h4>Project</h4><ul><li><a href="https://github.com/p4inz-code/mink">GitHub</a></li><li><a href="https://github.com/p4inz-code/mink/releases">Releases</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">Changelog</a></li><li><a href="https://github.com/p4inz-code/mink/issues">Issues</a></li></ul></div>
+      <div><h4>Site</h4><ul><li><a href="download.html">Download</a></li><li><a href="examples.html">Examples</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="faq.html">FAQ</a></li><li><a href="brand.html">Brand</a></li></ul></div>
+      <div><h4>More by P4inz</h4><ul><li><a href="https://atharvapatil.tech">Portfolio</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Apache License 2.0</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">Notice and credit</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">Security</a></li></ul></div>
+    </div>
+    <div class="credit">This page was built by a MINK program, <a href="https://github.com/p4inz-code/mink/tree/next-1.0.6/testapps/sitegen">testapps/sitegen</a>, from a template and a data file. The code samples above are the real files.<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a> &nbsp;|&nbsp; P4inz Interactive Labs. MINK and the MINK logo belong to their creator. Fonts: Atkinson Hyperlegible Next, Familjen Grotesk and IBM Plex Mono, all under the SIL Open Font License 1.1 (licenses in <a href="fonts/">fonts</a>).</div>
+  </div>
+</footer>
+
+<script src="site.js" defer></script>
+</body>
+</html>

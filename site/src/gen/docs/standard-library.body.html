@@ -1,0 +1,746 @@
+<h1 id="mink-standard-library-reference">MINK Standard Library Reference</h1>
+<p><strong>Applies to:</strong> MINK 1.0.5 (current repository build) and MINK 1.0.4 (published npm package). The module contracts below were audited on 2026-11-05 (M6 Session 178) against the then-current 1.0.4 repository build and a 1.0.2 install; audit-time versions are kept where they are part of the evidence. <strong>Status:</strong> Developer reference, audited 2026-11-05 (M6 Session 178); current version line re-checked 2026-11-08 (Session 217). <strong>Companion documents:</strong> <a href="doc-language-basics.html"><code>LANGUAGE_BASICS.md</code></a> for runtime semantics, <a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/language/DEBUGGING_AND_TESTING.md"><code>DEBUGGING_AND_TESTING.md</code></a> for diagnostics and test workflow.</p>
+<p>This reference is built from the sources in <code>stdlib/*.mink</code> and from programs that were compiled and executed during the audit. Every entry carries an evidence marker:</p>
+<div class="tablewrap"><table><thead><tr><th>Marker</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><strong>EXEC</strong></td><td>The call was compiled and run, and its output/exit code was observed.</td></tr>
+<tr><td><strong>SOURCE</strong></td><td>Signature and contract come from the module source and its comments; it was not executed in this session.</td></tr>
+<tr><td><strong>PARTIAL</strong></td><td>Partly executed, or executed only in a composite probe.</td></tr>
+<tr><td><strong>UNKNOWN</strong></td><td>The source states no reliable contract; do not rely on it.</td></tr>
+</tbody></table></div>
+<p>Compilation proves syntax, not behavior. Source comments are evidence of intent, not proof of behavior; where a comment and an execution disagree, the execution wins and the disagreement is called out.</p>
+<h2 id="contents">Contents</h2>
+<ol>
+<li><a href="#1-environment-and-version-reality">Environment and version reality</a></li>
+<li><a href="#2-module-index">Module index</a></li>
+<li><a href="#3-output-and-formatting">Output and formatting</a></li>
+<li><a href="#4-strings-mod-strings">Strings</a></li>
+<li><a href="#5-collections-vec-map-set">Collections</a></li>
+<li><a href="#6-filesystem-mod-filesystem">Filesystem</a></li>
+<li><a href="#7-json-mod-json">JSON</a></li>
+<li><a href="#8-csv-mod-csv">CSV</a></li>
+<li><a href="#9-encoding-mod-encoding">Encoding</a></li>
+<li><a href="#10-hashing-and-crypto">Hashing and crypto</a></li>
+<li><a href="#11-math-mod-math">Math</a></li>
+<li><a href="#12-time-mod-time">Time</a></li>
+<li><a href="#13-logging-mod-logging">Logging</a></li>
+<li><a href="#14-process-and-environment">Process and environment</a></li>
+<li><a href="#15-random-mod-random">Random</a></li>
+<li><a href="#16-regular-expressions-mod-re">Regular expressions</a></li>
+<li><a href="#17-networking-http-and-tls">Networking, HTTP and TLS</a></li>
+<li><a href="#18-sqlite-mod-sqlite">SQLite</a></li>
+<li><a href="#19-compression-and-archives">Compression and archives</a></li>
+<li><a href="#20-threads-and-tasks">Threads and tasks</a></li>
+<li><a href="#21-assertions-and-mink-test">Assertions and <code>mink test</code></a></li>
+<li><a href="#22-option-and-result">Option and Result</a></li>
+<li><a href="#23-ownership-cheat-sheet">Ownership cheat sheet</a></li>
+<li><a href="#24-what-is-not-verified">What is not verified</a></li>
+<li><a href="#25-where-to-look-next">Where to look next</a></li>
+</ol>
+<h2 id="1-environment-and-version-reality">1. Environment and version reality</h2>
+<p>Two binaries were used during this audit and they were <strong>not the same version</strong>:</p>
+<div class="tablewrap"><table><thead><tr><th>Binary</th><th>Version at audit (2026-11-05)</th><th>Standard-library lookup</th></tr></thead><tbody>
+<tr><td><code>mink</code> on <code>PATH</code> (npm global package)</td><td><code>mink 1.0.2</code></td><td><code>&lt;package&gt;/stdlib</code>, resolved from the executable</td></tr>
+<tr><td><code>target/release/mink.exe</code> (repository build)</td><td><code>mink 1.0.4</code></td><td><code>&lt;exe&gt;/../stdlib</code>, then <code>&lt;cwd&gt;/stdlib</code></td></tr>
+</tbody></table></div>
+<p>The installed package reported <strong>1.0.2</strong> on the audit machine. Earlier M6 records assume an installed 1.0.4; that assumption did not hold here. Both binaries compiled and ran the programs in this reference, but the repository</p>
+<ol>
+<li>binary is the one used for every recorded output unless stated</li>
+</ol>
+<p>otherwise. <strong>Current state (Session 217, 2026-11-08):</strong> the registry serves</p>
+<ol>
+<li>and the repository build reports <code>mink 1.0.5</code>; the module contracts and</li>
+</ol>
+<p>recorded outputs below still come from the 1.0.4/1.0.2 audit and were not re-executed for 1.0.5. Record the exact version in any bug report.</p>
+<p>The repository binary must be run with the repository root as the working directory, or the source copied beside the needed <code>stdlib</code> files. The installed binary carries its own <code>stdlib</code>, so it works from any directory.</p>
+<div class="card has-copy"><pre class="plain"># repository build
+./target/release/mink.exe --version        # mink 1.0.5 (1.0.4 at audit time)
+./target/release/mink.exe build app.mink
+
+# installed package
+mink --version                             # 1.0.2 on the audit machine; registry now 1.0.4
+mink build app.mink
+</pre></div>
+<h2 id="2-module-index">2. Module index</h2>
+<p>Load a module with <code>mod name;</code>. Its top-level functions are then called unqualified. <code>use</code> does not load a file. Standard-library module files are plain MINK; they can be read, and a local <code>name.mink</code> beside your source shadows the bundled module.</p>
+<div class="tablewrap"><table><thead><tr><th>Module</th><th>Purpose</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>assert</code></td><td>Test assertions used by <code>mink test</code></td><td>EXEC</td></tr>
+<tr><td><code>collections</code></td><td><code>Vec&lt;T&gt;</code> helper functions (<code>vec_*</code>)</td><td>EXEC</td></tr>
+<tr><td><code>crypto</code></td><td>HMAC-SHA256, HKDF-SHA256, secure random</td><td>SOURCE</td></tr>
+<tr><td><code>csv</code></td><td>RFC 4180 subset row parse/write</td><td>EXEC</td></tr>
+<tr><td><code>encoding</code></td><td>Hex, Base64/URL-safe Base64, UTF-8, URL encoding, byte classes</td><td>PARTIAL</td></tr>
+<tr><td><code>environment</code></td><td>Wraps the predeclared <code>rt_env_*</code> intrinsics as <code>env_*</code>; load with <code>mod environment;</code></td><td>EXEC</td></tr>
+<tr><td><code>filesystem</code></td><td>Paths, file read/write, directories, CWD</td><td>EXEC</td></tr>
+<tr><td><code>hashing</code></td><td>FNV-1a, djb2, SHA-256, digest equality</td><td>SOURCE</td></tr>
+<tr><td><code>http</code></td><td>HTTP/1.1 client over TCP</td><td>SOURCE</td></tr>
+<tr><td><code>httpserver</code></td><td>HTTP/1.1 server helpers</td><td>SOURCE</td></tr>
+<tr><td><code>json</code></td><td>Arena-based JSON parser and serializer</td><td>EXEC</td></tr>
+<tr><td><code>logging</code></td><td>Leveled logging to stderr</td><td>EXEC</td></tr>
+<tr><td><code>math</code></td><td>Integer/float math, trigonometry, logs</td><td>PARTIAL</td></tr>
+<tr><td><code>network</code></td><td>TCP/UDP sockets, polling, timeouts</td><td>SOURCE</td></tr>
+<tr><td><code>option</code></td><td><code>Option&lt;T&gt;</code> enum declaration only</td><td>SOURCE</td></tr>
+<tr><td><code>process</code></td><td>Child process run and output capture</td><td>EXEC</td></tr>
+<tr><td><code>random</code></td><td>Deterministic xorshift64* PRNG</td><td>SOURCE</td></tr>
+<tr><td><code>re</code></td><td>Backtracking regular expressions</td><td>EXEC</td></tr>
+<tr><td><code>result</code></td><td><code>Result&lt;T, E&gt;</code> enum declaration only</td><td>SOURCE</td></tr>
+<tr><td><code>sqlite</code></td><td>In-memory SQL engine</td><td>EXEC</td></tr>
+<tr><td><code>strings</code></td><td>String search, transform, split/join, parse</td><td>EXEC</td></tr>
+<tr><td><code>tasks</code></td><td>Deferred-task queue</td><td>SOURCE</td></tr>
+<tr><td><code>threads</code></td><td>Threads and locks</td><td>SOURCE</td></tr>
+<tr><td><code>time</code></td><td>Clock, calendar, <code>strftime</code>/<code>strptime</code></td><td>EXEC</td></tr>
+<tr><td><code>tls</code></td><td>TLS client with certificate validation</td><td>SOURCE</td></tr>
+<tr><td><code>zip</code></td><td>ZIP archive builder and reader</td><td>PARTIAL</td></tr>
+<tr><td><code>zlib</code></td><td>Deflate/inflate, zlib, gzip, CRC-32, Adler-32</td><td>PARTIAL</td></tr>
+</tbody></table></div>
+<p>Built-in types and intrinsics need no <code>mod</code>: <code>Vec&lt;T&gt;</code>, <code>Map&lt;K, V&gt;</code>, <code>Set&lt;T&gt;</code>, and every <code>rt_*</code> intrinsic listed below.</p>
+<h2 id="3-output-and-formatting">3. Output and formatting</h2>
+<p>Every print intrinsic writes its value and then <strong>CRLF</strong> (<code>\r\n</code>). There is no same-line print. To build one line, build one <code>Str</code> and print it once.</p>
+<div class="tablewrap"><table><thead><tr><th>Intrinsic</th><th>Behavior</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>rt_print_str(s: Str)</code></td><td>Writes <code>s</code> then CRLF; borrows <code>s</code></td><td>EXEC</td></tr>
+<tr><td><code>rt_print_int(n: Int)</code></td><td>Decimal then CRLF</td><td>EXEC</td></tr>
+<tr><td><code>rt_print_float(f: Float)</code></td><td>Up to 17 significant digits, trailing zeros removed, then CRLF</td><td>EXEC</td></tr>
+<tr><td><code>rt_print_char(c: Char)</code></td><td>Character then CRLF</td><td>EXEC</td></tr>
+<tr><td><code>rt_stderr_write(s: Str)</code></td><td>Writes exactly <code>s</code>; <strong>no</strong> newline is appended</td><td>EXEC</td></tr>
+<tr><td><code>rt_str_concat(a: Str, b: Str) -&gt; Str</code></td><td>New owned string; borrows both inputs</td><td>EXEC</td></tr>
+<tr><td><code>rt_str_format(fmt, a, b, c) -&gt; Str</code></td><td>New owned string; substitutes up to three <code>{}</code></td><td>EXEC</td></tr>
+<tr><td><code>rt_str_from_int(n) -&gt; Str</code></td><td>New owned string</td><td>EXEC</td></tr>
+<tr><td><code>rt_str_from_float(f) -&gt; Str</code></td><td>New owned string</td><td>EXEC (source signature)</td></tr>
+<tr><td><code>rt_str_from_bool(b) -&gt; Str</code></td><td>New owned string</td><td>SOURCE</td></tr>
+<tr><td><code>rt_str_len(s) -&gt; Int</code>, <code>rt_str_byte(s, i) -&gt; Int</code></td><td>Borrow; byte-oriented</td><td>EXEC</td></tr>
+<tr><td><code>rt_str_eq(a, b) -&gt; Bool</code></td><td>Borrows both</td><td>EXEC</td></tr>
+</tbody></table></div>
+<p>Verified float output:</p>
+<div class="tablewrap"><table><thead><tr><th>Input</th><th>Output</th></tr></thead><tbody>
+<tr><td><code>2.5</code></td><td><code>2.5</code></td></tr>
+<tr><td><code>1.0</code></td><td><code>1</code></td></tr>
+<tr><td><code>1.0 / 3.0</code></td><td><code>0.33333333333333331</code></td></tr>
+<tr><td><code>0.1 + 0.2</code></td><td><code>0.30000000000000004</code></td></tr>
+<tr><td><code>-0.0</code></td><td><code>-0</code></td></tr>
+</tbody></table></div>
+<p>A string containing <code>\n</code> produces an extra break because the intrinsic adds its own terminator (<code>rt_print_str(rt_str_concat("x", "\n"))</code> writes <code>x\n\r\n</code>). <code>rt_str_format("a={} b={}", one, two, "")</code> with fewer substituted values than placeholders leaves the remaining slots empty; it does not fail.</p>
+<p>Known discrepancy: <code>src/backend/ir.rs</code> still describes <code>PrintFloat</code> as "up to six fractional digits". The observed behavior is 17 significant digits. The source comment was left unchanged; runtime semantics were not modified.</p>
+<h2 id="4-strings-mod-strings">4. Strings (<code>mod strings</code>)</h2>
+<p>The module follows the V1 ownership contract: user functions <strong>consume</strong> their <code>Str</code> parameters. Search/validation functions therefore return the consumed input in a tuple so the caller can free it exactly once; transformations consume the input and return a new string.</p>
+<h3 id="41-search-and-compare">4.1 Search and compare</h3>
+<div class="tablewrap"><table><thead><tr><th>Signature</th><th>Result and ownership</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>str_cmp(a: Str, b: Str) -&gt; Int</code></td><td><code>-1</code>, <code>0</code>, <code>1</code>; consumes and frees both</td><td>SOURCE</td></tr>
+<tr><td><code>str_index_of(s: Str, sub: Str) -&gt; (Int, Str)</code></td><td><code>-1</code> when absent; frees <code>sub</code>, returns <code>s</code></td><td>EXEC</td></tr>
+<tr><td><code>str_last_index_of(s, sub) -&gt; (Int, Str)</code></td><td>Last byte index; frees <code>sub</code>, returns <code>s</code></td><td>SOURCE</td></tr>
+<tr><td><code>str_contains(s, sub) -&gt; (Bool, Str)</code></td><td>Returns <code>s</code></td><td>EXEC</td></tr>
+<tr><td><code>str_starts_with(s, prefix) -&gt; (Bool, Str)</code></td><td>Returns <code>s</code></td><td>SOURCE</td></tr>
+<tr><td><code>str_ends_with(s, suffix) -&gt; (Bool, Str)</code></td><td>Returns <code>s</code></td><td>SOURCE</td></tr>
+<tr><td><code>str_count(s, sub) -&gt; (Int, Str)</code></td><td>Non-overlapping count; returns <code>s</code></td><td>SOURCE</td></tr>
+<tr><td><code>str_is_numeric(s) -&gt; (Bool, Str)</code></td><td>Returns <code>s</code></td><td>SOURCE</td></tr>
+<tr><td><code>str_is_alpha(s) -&gt; (Bool, Str)</code></td><td>Returns <code>s</code></td><td>SOURCE</td></tr>
+<tr><td><code>str_is_alphanumeric(s) -&gt; (Bool, Str)</code></td><td>Returns <code>s</code></td><td>SOURCE</td></tr>
+<tr><td><code>str_char_at(s: Str, i: Int) -&gt; (Int, Str)</code></td><td>Byte value; returns <code>s</code></td><td>SOURCE</td></tr>
+</tbody></table></div>
+<div class="card has-copy"><pre class="code">mod strings;
+
+fn main() -&gt; Int {
+    let (at, s) = str_index_of("hello world", "world");
+    rt_print_int(at);          // 6
+    rt_str_free(s);            // the input string, returned by the call
+    let (yes, t) = str_contains("hello", "ell");
+    if yes { rt_print_str("contains"); }
+    rt_str_free(t);
+    return 0;
+}
+</pre></div>
+<p>Output (each line CRLF):</p>
+<div class="card has-copy"><pre class="plain">6
+contains
+</pre></div>
+<h3 id="42-transformation-input-consumed-new-string-returned">4.2 Transformation (input consumed, new string returned)</h3>
+<div class="tablewrap"><table><thead><tr><th>Signature</th><th>Notes</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>str_trim(s) -&gt; Str</code></td><td>ASCII whitespace at both ends</td><td>EXEC</td></tr>
+<tr><td><code>str_trim_start(s) -&gt; Str</code>, <code>str_trim_end(s) -&gt; Str</code></td><td>One side</td><td>SOURCE</td></tr>
+<tr><td><code>str_to_upper(s) -&gt; Str</code>, <code>str_to_lower(s) -&gt; Str</code></td><td>ASCII</td><td>EXEC (upper)</td></tr>
+<tr><td><code>str_sub(s, start, end) -&gt; Str</code></td><td><code>end</code> exclusive; indices are bytes</td><td>EXEC</td></tr>
+<tr><td><code>str_repeat(s, count) -&gt; Str</code></td><td>Empty when <code>count &lt;= 0</code></td><td>SOURCE</td></tr>
+<tr><td><code>str_pad_left(s, len, pad_byte) -&gt; Str</code></td><td><code>pad_byte</code> is a byte value (<code>48</code> = <code>'0'</code>)</td><td>EXEC</td></tr>
+<tr><td><code>str_pad_right(s, len, pad_byte) -&gt; Str</code></td><td>Same convention</td><td>SOURCE</td></tr>
+<tr><td><code>str_reverse(s) -&gt; Str</code></td><td>Byte order, not grapheme order</td><td>SOURCE</td></tr>
+<tr><td><code>str_replace(s, old, new) -&gt; Str</code></td><td>Replaces the first occurrence; an empty <code>old</code> inserts <code>new</code> at the start</td><td>EXEC</td></tr>
+<tr><td><code>str_replace_all(s, old, new) -&gt; Str</code></td><td>Replaces every non-overlapping occurrence; an empty <code>old</code> returns the input unchanged</td><td>SOURCE</td></tr>
+<tr><td><code>str_join_2(a, b) -&gt; Str</code>, <code>str_join_3(a, b, c) -&gt; Str</code></td><td>Plain concatenation helpers</td><td>SOURCE</td></tr>
+</tbody></table></div>
+<p>All of these consume their <code>Str</code> arguments. Passing a literal is safe because freeing a literal is a no-op; passing a heap string passes ownership.</p>
+<h3 id="43-split-and-join">4.3 Split and join</h3>
+<div class="tablewrap"><table><thead><tr><th>Signature</th><th>Contract</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>str_split(s: Str, delim: Str) -&gt; Vec&lt;Str&gt;</code></td><td>Consumes both; each part is a fresh owned string; empty delimiter yields one part</td><td>EXEC</td></tr>
+<tr><td><code>str_join(parts: Vec&lt;Str&gt;, delim: Str) -&gt; Str</code></td><td>Consumes the vector (and its element strings) and the delimiter; returns an owned string</td><td>EXEC</td></tr>
+</tbody></table></div>
+<div class="card has-copy"><pre class="code">mod strings;
+
+fn main() -&gt; Int {
+    let parts = str_split("a,b,c", ",");
+    rt_print_int(rt_vec_len(parts));    // 3
+    let joined = str_join(parts, "-");  // parts is consumed here
+    rt_print_str(joined);               // a-b-c
+    rt_str_free(joined);
+    return 0;
+}
+</pre></div>
+<p>Output: <code>3</code>, <code>a-b-c</code>.</p>
+<h3 id="44-parsing">4.4 Parsing</h3>
+<div class="tablewrap"><table><thead><tr><th>Signature</th><th>Contract</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>str_parse_int(s: Str) -&gt; (Int, Bool)</code></td><td><code>(value, ok)</code>; <code>(0, false)</code> on junk or overflow; consumes <code>s</code></td><td>EXEC</td></tr>
+<tr><td><code>str_parse_float(s: Str) -&gt; (Float, Bool)</code></td><td>Same convention</td><td>SOURCE</td></tr>
+</tbody></table></div>
+<p>The flag is a <code>Bool</code>. Do not pass it to an <code>if</code> when a module returns an <code>Int</code> flag: <code>base64_decode_alloc</code> returns <code>(Str, Int)</code>, and <code>if ok</code> on that value is <code>E-T01 expected Bool, found Int</code>.</p>
+<h2 id="5-collections-vec-map-set">5. Collections: <code>Vec</code>, <code>Map</code>, <code>Set</code></h2>
+<p>Collections are built-in handle values. Operations take a handle and return a handle; <strong>assign the result of a consuming operation back to the variable</strong>. Read-only operations borrow. There is no automatic cleanup, and freeing a collection handle more than once is an invalid free at runtime.</p>
+<h3 id="51-intrinsics">5.1 Intrinsics</h3>
+<div class="tablewrap"><table><thead><tr><th>Intrinsic</th><th>Ownership</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>rt_vec_new(cap) -&gt; Vec&lt;T&gt;</code></td><td>New handle</td><td>EXEC</td></tr>
+<tr><td><code>rt_vec_push(v, value) -&gt; Vec&lt;T&gt;</code></td><td>Consumes <code>v</code>, returns the handle to keep</td><td>EXEC</td></tr>
+<tr><td><code>rt_vec_pop(v) -&gt; T</code></td><td>Borrows <code>v</code>; returns the last value (observed <code>11</code>)</td><td>EXEC</td></tr>
+<tr><td><code>rt_vec_get(v, i) -&gt; T</code>, <code>rt_vec_len(v) -&gt; Int</code></td><td>Borrow</td><td>EXEC</td></tr>
+<tr><td><code>rt_vec_set(v, i, value) -&gt; Vec&lt;T&gt;</code></td><td>Consumes, returns</td><td>EXEC</td></tr>
+<tr><td><code>rt_vec_remove(v, i) -&gt; Vec&lt;T&gt;</code></td><td>Consumes, returns</td><td>SOURCE</td></tr>
+<tr><td><code>rt_vec_free(v)</code></td><td>Releases the handle and its element strings</td><td>EXEC</td></tr>
+<tr><td><code>rt_map_new(cap) -&gt; Map&lt;K,V&gt;</code></td><td>New handle</td><td>EXEC</td></tr>
+<tr><td><code>rt_map_insert(m, key, value) -&gt; Map&lt;K,V&gt;</code></td><td>Consumes the handle, key and value; returns the handle to keep</td><td>EXEC</td></tr>
+<tr><td><code>rt_map_get(m, key) -&gt; V</code>, <code>rt_map_has(m, key) -&gt; Bool</code>, <code>rt_map_len(m) -&gt; Int</code></td><td>Borrow</td><td>EXEC</td></tr>
+<tr><td><code>rt_map_remove(m, key) -&gt; Map&lt;K,V&gt;</code></td><td>Consumes, returns</td><td>EXEC</td></tr>
+<tr><td><code>rt_map_keys(m) -&gt; Vec&lt;K&gt;</code>, <code>rt_map_values(m) -&gt; Vec&lt;V&gt;</code></td><td>Fresh vector of copies</td><td>EXEC</td></tr>
+<tr><td><code>rt_map_free(m)</code></td><td>Releases the handle and its keys/values</td><td>EXEC</td></tr>
+<tr><td><code>rt_set_new(cap)</code>, <code>rt_set_insert(s, v)</code>, <code>rt_set_has</code>, <code>rt_set_len</code>, <code>rt_set_remove</code>, <code>rt_set_elements</code>, <code>rt_set_free</code></td><td>Same handle pattern; <code>elements</code> returns <code>Vec&lt;T&gt;</code></td><td>EXEC</td></tr>
+</tbody></table></div>
+<p>Map keys may be <code>Int</code>, <code>Bool</code>, <code>Char</code>, <code>Str</code>, or an enum whose variants carry no payload. <code>Map&lt;K, V&gt;</code> annotations are accepted on bindings, parameters and return types.</p>
+<div class="card has-copy"><pre class="code">fn total(m: Map&lt;Int, Int&gt;) -&gt; Int {
+    return rt_map_get(m, 1) + rt_map_get(m, 2);
+}
+
+fn build() -&gt; Map&lt;Int, Int&gt; {
+    let mut m = rt_map_new(2);
+    m = rt_map_insert(m, 1, 10);
+    m = rt_map_insert(m, 2, 20);
+    return m;
+}
+
+fn main() -&gt; Int {
+    let mut m = rt_map_new(2);
+    m = rt_map_insert(m, 1, 10);
+    m = rt_map_insert(m, 2, 20);
+    rt_print_int(total(m));       // 30
+    let built = build();
+    rt_print_int(total(built));   // 30
+    rt_print_int(total(built));   // 30: a map may be passed repeatedly
+    rt_map_free(m);
+    rt_map_free(built);
+    return 0;
+}
+</pre></div>
+<h3 id="52-contracts-that-matter">5.2 Contracts that matter</h3>
+<ul>
+<li>A map handle can cross a function boundary and be used again by the caller. An unannotated parameter used with <code>rt_map_get</code> is inferred as a map; a partial inference failure can print <code>Map&lt;unresolved, ...&gt;</code>.</li>
+<li><code>rt_map_insert</code> with an existing key replaces the value. The key is moved in, so a heap key must be a copy if the caller still needs the original string.</li>
+<li>Inserting an owned <code>Str</code> into a map moves it. <code>rt_map_free</code> releases keys and values, so do not free a string that was inserted.</li>
+<li><code>rt_map_keys</code> / <code>rt_map_values</code> / <code>rt_set_elements</code> return owned vectors; free them with <code>rt_vec_free</code>. Their order is <strong>not</strong> insertion order; treat it as unspecified.</li>
+<li><code>rt_map_get</code> on a key that is not present is a runtime failure <code>E-R11</code> (exit 111), not a sentinel value. Use <code>rt_map_has</code> when a key may be absent.</li>
+<li><strong>Use-after-free and stale handles are diagnosed (Sessions 195 and 197).</strong> Every <code>Vec</code>/<code>Map</code>/<code>Set</code> accessor validates the handle against the runtime liveness table before reading its header, so `rt_map_free(m); rt_map_get(m, 1);<code> exits 105 (</code>E-R05`) instead of returning stale bytes. Handles also carry the allocation generation, so a freed handle whose block is <strong>reused by a new allocation</strong> is still rejected (<code>E-R05</code>, 105) rather than aliasing the replacement; freeing such a handle is <code>E-R05</code> too, while a plain double free remains <code>E-R04</code> (104). The generation is 16 bits, but a freed block whose generation reaches <code>0xFFFF</code> is retired instead of reused (Session 204), so generation 0 is never issued and a handle kept across any number of reallocations stays dead (<code>E-R05</code>, 105). The cost is one abandoned block per 65,536 reuses.</li>
+<li>A <code>Vec&lt;Str&gt;</code> built with <code>rt_vec_push</code> inside deeply nested <code>if</code>/<code>else</code> blocks produced a corrupted length (16 for one element) and an invalid free in the Session 180 application. The same pattern worked at shallower nesting. The application was restructured to avoid it; see the consolidated session record. Treat collection mutation inside deep nesting as suspect and verify it.</li>
+</ul>
+<h3 id="53-collections-module-mod-collections">5.3 <code>collections</code> module (<code>mod collections</code>)</h3>
+<p>Thin wrappers over the intrinsics: <code>vec_new</code>, <code>vec_free</code>, <code>vec_len</code>, <code>vec_is_empty</code>, <code>vec_get</code>, <code>vec_set</code>, <code>vec_first</code>, <code>vec_last</code>, <code>vec_push</code>, <code>vec_pop</code>, <code>vec_remove</code>, <code>vec_insert</code>, <code>vec_contains</code>, <code>vec_index_of</code>, <code>vec_count</code>, <code>vec_sum</code>, <code>vec_min</code>, <code>vec_max</code>, <code>vec_reverse</code>.</p>
+<p><code>vec_insert(v, index, value)</code> consumes and returns the vector. <code>vec_reverse(v)</code> mutates in place and returns the same handle. <code>vec_min</code>/<code>vec_max</code> on an empty vector read index <code>0</code> and are not safe; check <code>vec_len</code> first. All <code>vec_sum</code>, <code>vec_min</code>, <code>vec_max</code> assume numeric elements.</p>
+<div class="card has-copy"><pre class="code">mod collections;
+
+fn main() -&gt; Int {
+    let mut v = vec_new(4);
+    v = vec_push(v, 10);
+    v = vec_push(v, 20);
+    v = vec_push(v, 30);
+    rt_print_int(vec_sum(v));        // 60
+    rt_print_int(vec_index_of(v, 99)); // -1
+    v = vec_insert(v, 1, 99);
+    rt_print_int(vec_get(v, 1));     // 99
+    rt_print_int(vec_pop(v));        // 30
+    vec_free(v);
+    return 0;
+}
+</pre></div>
+<h2 id="6-filesystem-mod-filesystem">6. Filesystem (<code>mod filesystem</code>)</h2>
+<p><code>fs_*</code> wrappers consume their <code>Str</code> parameters. Literal arguments are safe; heap paths are moved. Return values are the only error information: there is no filesystem last-error call.</p>
+<div class="tablewrap"><table><thead><tr><th>Call</th><th>Success</th><th>Failure</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>fs_write(path, data) -&gt; Int</code></td><td>bytes written (<code>0</code> for empty data)</td><td><code>-1</code></td><td>EXEC</td></tr>
+<tr><td><code>fs_read(path) -&gt; Str</code></td><td>owned contents; length is the bytes actually read; empty file and failed read give <code>""</code></td><td><code>""</code></td><td>EXEC (Session 203)</td></tr>
+<tr><td><code>fs_file_size(path) -&gt; Int</code></td><td>bytes (<code>0</code> for empty)</td><td><code>-1</code></td><td>EXEC</td></tr>
+<tr><td><code>fs_exists(path) -&gt; Bool</code></td><td><code>true</code> / <code>false</code></td><td>-</td><td>EXEC</td></tr>
+<tr><td><code>fs_create_dir</code>, <code>fs_remove_dir</code>, <code>fs_remove_file</code>, <code>fs_copy_file</code>, <code>fs_move</code>, <code>fs_set_cwd</code></td><td><code>0</code></td><td><code>1</code></td><td>EXEC (create/remove/copy/move per Session 177)</td></tr>
+<tr><td><code>fs_dir_open(path) -&gt; Int</code></td><td>handle</td><td><code>0</code></td><td>SOURCE + Session 177</td></tr>
+<tr><td><code>fs_dir_next(handle) -&gt; Str</code></td><td>owned entry name</td><td><code>""</code> when exhausted or <code>0</code></td><td>SOURCE + Session 177</td></tr>
+<tr><td><code>fs_dir_close(handle) -&gt; Int</code></td><td><code>0</code></td><td><code>-1</code> for <code>0</code></td><td>SOURCE + Session 177</td></tr>
+<tr><td><code>fs_get_cwd() -&gt; Str</code></td><td>owned path</td><td>-</td><td>SOURCE</td></tr>
+<tr><td><code>fs_file_size_or(path, default) -&gt; Int</code></td><td>size or <code>default</code></td><td>-</td><td>SOURCE</td></tr>
+</tbody></table></div>
+<p><code>fs_read</code> cannot distinguish a missing file from an empty file: both return a zero-length string. Use <code>fs_exists</code> or <code>fs_file_size</code> (<code>-1</code> vs <code>0</code>).</p>
+<p><code>fs_read</code> obtains the exact 64-bit size with <code>GetFileSizeEx</code> (Session 206), then uses the byte count <code>ReadFile</code> actually transferred as the returned string's length. A failed read and a short read therefore return an owned string of exactly the transferred bytes (empty on failure); the uninitialised tail of the allocation is never exposed. A file larger than the 1 GiB arena (minus the 16-byte string header) is refused with an owned empty string instead of being truncated or aborting, and a failed size query takes the same safe path. <code>fs_file_size</code> also uses <code>GetFileSizeEx</code>, so it reports the exact 64-bit length at and above 4 GiB rather than the low 32 bits. The read API remains whole-file; there is no seek or read-at-offset operation.</p>
+<p><code>fs_is_file</code> returns true when the path exists and its size is non-negative; <code>fs_is_dir</code> returns true when the path exists and its size is negative. These are size-based heuristics, not a real file-type query.</p>
+<p>Path helpers (all consume their <code>Str</code> arguments): <code>path_join</code>, <code>path_parent</code>, <code>path_filename</code>, <code>path_extension</code>, <code>path_stem</code>, <code>path_has_extension</code>, <code>path_is_absolute</code>, <code>path_is_relative</code>, <code>path_with_extension</code>, <code>path_normalize</code>. <code>path_join</code> uses <code>/</code> as its separator even on Windows and returns <code>b</code> when <code>b</code> starts with <code>/</code>.</p>
+<div class="card has-copy"><pre class="code">mod filesystem;
+
+fn main() -&gt; Int {
+    let written = fs_write("note.txt", "hello");
+    let size = fs_file_size("note.txt");
+    let text = fs_read("note.txt");
+    let missing = fs_read("absent.txt");
+    rt_print_int(written);                       // 5
+    rt_print_int(size);                          // 5
+    rt_print_int(rt_str_len(text));              // 5
+    rt_print_int(rt_str_len(missing));           // 0
+    rt_print_int(fs_file_size("absent.txt"));    // -1
+    rt_str_free(text);
+    rt_str_free(missing);
+    rt_print_int(fs_remove_file("note.txt"));    // 0
+    return 0;
+}
+</pre></div>
+<p>Directory enumeration: the handle is an owned resource and forgetting <code>fs_dir_close</code> leaks. Entry order is unspecified.</p>
+<h2 id="7-json-mod-json">7. JSON (<code>mod json</code>)</h2>
+<p>The parser is arena based. Allocate an arena with <code>rt_alloc(bytes)</code>, parse into it, read values by word offset, and release the arena with <code>rt_free</code>. The parser consumes its input string, so copy a string you still need.</p>
+<div class="tablewrap"><table><thead><tr><th>Call</th><th>Contract</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>json_parse(input: Str, arena: Ptr&lt;Int&gt;) -&gt; Int</code></td><td>64 KiB geometry (8192 slots); returns value offset, <code>0</code> on error; consumes <code>input</code></td><td>EXEC</td></tr>
+<tr><td><code>json_parse_in(input, arena, slots) -&gt; Int</code></td><td>Caller-sized arena; <code>slots</code> includes the write-pointer slot</td><td>SOURCE</td></tr>
+<tr><td><code>json_tag(arena, offset) -&gt; Int</code></td><td>0 null, 1 bool, 2 number, 3 string, 4 array, 5 object</td><td>SOURCE</td></tr>
+<tr><td><code>json_as_bool</code>, <code>json_as_int</code>, <code>json_as_str</code>, <code>json_num_str</code></td><td>Typed reads; <code>json_as_str</code> returns an owned <code>Str</code></td><td>EXEC (as_str/as_int)</td></tr>
+<tr><td><code>json_arr_len</code>, <code>json_arr_get(arena, arr, i) -&gt; Int</code></td><td>Array access by offset</td><td>EXEC</td></tr>
+<tr><td><code>json_obj_len</code>, <code>json_obj_get_key(arena, obj, i) -&gt; Str</code>, <code>json_obj_get_val(arena, obj, i) -&gt; Int</code></td><td>Object access; the key is an owned <code>Str</code></td><td>EXEC</td></tr>
+<tr><td><code>json_to_str(arena, offset) -&gt; Str</code></td><td>Owned serialization</td><td>EXEC</td></tr>
+<tr><td><code>json_null</code>, <code>json_bool_val</code>, <code>json_int_val</code>, <code>json_num_text</code>, <code>json_str_val</code>, <code>json_arr_start</code>, <code>json_obj_start</code></td><td>Constructors that write at a word pointer</td><td>SOURCE</td></tr>
+</tbody></table></div>
+<div class="card has-copy"><pre class="code">mod json;
+
+fn main() -&gt; Int {
+    let arena = rt_alloc(65536);
+    let v = json_parse("{\"name\":\"mink\",\"count\":3}", arena);
+    let key = json_obj_get_key(arena, v, 0);
+    rt_print_str(key);                                  // name
+    rt_str_free(key);
+    let name = json_as_str(arena, json_obj_get_val(arena, v, 0));
+    rt_print_str(name);                                 // mink
+    rt_str_free(name);
+    rt_print_int(json_as_int(arena, json_obj_get_val(arena, v, 1))); // 3
+    let round = json_to_str(arena, v);
+    rt_print_str(round);
+    rt_str_free(round);
+    rt_free(arena);
+    return 0;
+}
+</pre></div>
+<p>Output: <code>name</code>, <code>mink</code>, <code>3</code>, <code>{"name":"mink","count":3}</code>.</p>
+<p><code>json_parse</code> returns <code>0</code> for malformed input and for a document that does not fit. A successful parse returns a non-zero offset; offset <code>0</code> can never be a valid value because the arena begins with the input bytes.</p>
+<p><strong>Nesting limit (session 278).</strong> The parser recurses once per array/object level. It accepts at most <strong>128</strong> levels of nesting (<code>_JSON_MAX_DEPTH</code>); deeper input returns <code>0</code> without parsing. Before session 278 the recursion was unbounded, and roughly 500 levels of <code>[[[…]]]</code> overflowed the generated program's 1 MiB stack and terminated the process with <code>0xC00000FD</code> — an uncontrolled crash on untrusted input rather than a parse error. 100 levels still parse; 200 and above return <code>0</code>. Regression coverage: <code>tests/ownership_runtime_conformance.rs</code> (<code>B-LIB-01</code>–<code>B-LIB-03</code>).</p>
+<p><strong>Arena vs. returned strings.</strong> The arena is one <code>rt_alloc</code> block owned by the caller and released with <code>rt_free(arena)</code>. The accessors do <strong>not</strong> return views into it: <code>json_as_str</code>, <code>json_obj_get_key</code>, <code>json_num_str</code> and <code>json_to_str</code> each allocate a new heap <code>Str</code> with <code>rt_str_alloc</code> and copy the bytes out. Those results are ordinary owned strings — free each with <code>rt_str_free</code> — and they stay valid after the arena is released. The exit-time leak scan counts the arena and every copied string as separate live blocks, so both must be released; otherwise the program exits 106 (<code>E-R06</code>).</p>
+<h2 id="8-csv-mod-csv">8. CSV (<code>mod csv</code>)</h2>
+<p>RFC 4180 subset: comma separated, CR/LF/CRLF records, double-quoted fields, <code>""</code> escapes a quote inside a quoted field. The module works one record at a time; split a document on line endings first, but pass whole records whose quoted fields contain newlines.</p>
+<div class="tablewrap"><table><thead><tr><th>Call</th><th>Contract</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>csv_parse_row(line: Str) -&gt; Vec&lt;Str&gt;</code></td><td>Consumes <code>line</code>; returns owned field strings; empty input yields an empty vector</td><td>EXEC</td></tr>
+<tr><td><code>csv_escape(field: Str) -&gt; Str</code></td><td>Consumes; quotes/escapes only when required</td><td>EXEC</td></tr>
+<tr><td><code>csv_write_row(fields: Vec&lt;Str&gt;) -&gt; Str</code></td><td>Does <strong>not</strong> consume the vector; returns an owned line</td><td>EXEC</td></tr>
+<tr><td><code>csv_field_count(row: Vec&lt;Str&gt;) -&gt; Int</code></td><td>Borrows</td><td>EXEC</td></tr>
+<tr><td><code>csv_round_trip(fields: Vec&lt;Str&gt;) -&gt; Vec&lt;Str&gt;</code></td><td>Write then parse</td><td>SOURCE</td></tr>
+</tbody></table></div>
+<div class="card has-copy"><pre class="code">mod csv;
+
+fn main() -&gt; Int {
+    let row = csv_parse_row("a,\"b,c\",\"d\"\"e\"");
+    rt_print_int(csv_field_count(row));   // 3
+    let out = csv_write_row(row);
+    rt_print_str(out);                    // a,"b,c","d""e"
+    rt_str_free(out);
+    rt_vec_free(row);                     // releases the field strings
+    return 0;
+}
+</pre></div>
+<p>Forgetting <code>rt_vec_free(row)</code> leaves the field strings live and exits 106.</p>
+<h2 id="9-encoding-mod-encoding">9. Encoding (<code>mod encoding</code>)</h2>
+<p>All functions consume <code>Str</code> parameters. The decoders return a tuple whose second element is an <strong><code>Int</code> status</strong> (<code>1</code> success, <code>0</code> failure), not a <code>Bool</code>; using it directly as a condition is <code>E-T01</code>.</p>
+<div class="tablewrap"><table><thead><tr><th>Function</th><th>Result</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>hex_encode(s) -&gt; Str</code>, <code>hex_encode_upper(s) -&gt; Str</code></td><td>Hex text</td><td>EXEC</td></tr>
+<tr><td><code>hex_decode_alloc(s) -&gt; (Str, Int)</code></td><td>Decoded bytes and status</td><td>SOURCE</td></tr>
+<tr><td><code>base64_encode(s) -&gt; Str</code>, <code>base64_url_encode(s) -&gt; Str</code></td><td>Base64 text</td><td>EXEC (standard)</td></tr>
+<tr><td><code>base64_decode_alloc(s) -&gt; (Str, Int)</code>, <code>base64_url_decode_alloc(s) -&gt; (Str, Int)</code></td><td>Decoded and status</td><td>EXEC</td></tr>
+<tr><td><code>url_encode(s) -&gt; Str</code>, <code>url_decode_alloc(s) -&gt; (Str, Int)</code></td><td>Percent encoding</td><td>EXEC (encode)</td></tr>
+<tr><td><code>utf8_validate(s) -&gt; Bool</code>, <code>utf8_char_count(s) -&gt; Int</code></td><td>Borrow-only validation/count</td><td>PARTIAL</td></tr>
+<tr><td><code>utf8_decode(s) -&gt; Vec&lt;Int&gt;</code>, <code>utf8_encode(codes: Vec&lt;Int&gt;) -&gt; Str</code></td><td>Code points</td><td>SOURCE</td></tr>
+<tr><td><code>utf8_char_at(s, i) -&gt; Int</code>, <code>utf8_byte_index(s, i) -&gt; Int</code>, <code>utf8_slice(s, start, end) -&gt; Str</code></td><td>Code-point indexing</td><td>SOURCE</td></tr>
+<tr><td><code>byte_is_digit/upper/lower/alpha/alphanumeric/hex/printable/whitespace(b: Int) -&gt; Bool</code></td><td>Byte classes</td><td>SOURCE</td></tr>
+<tr><td><code>str_is_ascii</code>, <code>int_to_hex</code>, <code>hex_to_int</code></td><td>Helpers</td><td>SOURCE</td></tr>
+</tbody></table></div>
+<div class="card has-copy"><pre class="code">mod encoding;
+
+fn main() -&gt; Int {
+    let h = hex_encode("AB");
+    rt_print_str(h);                       // 4142
+    rt_str_free(h);
+    let b = base64_encode("hello");
+    rt_print_str(b);                       // aGVsbG8=
+    rt_str_free(b);
+    let (plain, status) = base64_decode_alloc("aGVsbG8=");
+    rt_print_str(plain);                   // hello
+    rt_str_free(plain);
+    if status == 1 { rt_print_str("b64-ok"); }
+    return 0;
+}
+</pre></div>
+<h2 id="10-hashing-and-crypto">10. Hashing and crypto</h2>
+<h3 id="101-mod-hashing">10.1 <code>mod hashing</code></h3>
+<div class="tablewrap"><table><thead><tr><th>Function</th><th>Contract</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>hash_fnv1a(s: Str) -&gt; Int</code></td><td>64-bit FNV-1a; consumes <code>s</code></td><td>SOURCE</td></tr>
+<tr><td><code>hash_djb2(s) -&gt; Int</code></td><td>djb2; consumes <code>s</code></td><td>SOURCE</td></tr>
+<tr><td><code>hash_combine(a: Int, b: Int) -&gt; Int</code></td><td>Mix two hash values</td><td>SOURCE</td></tr>
+<tr><td><code>hash_sha256(s: Str) -&gt; Str</code></td><td>Lowercase hex digest, owned; consumes <code>s</code></td><td>SOURCE</td></tr>
+<tr><td><code>hash_digest_equal(a, b) -&gt; Bool</code></td><td>Constant-time-ish compare; consumes both</td><td>SOURCE</td></tr>
+<tr><td><code>hex_encode_byte(b: Int) -&gt; Str</code></td><td>Two hex characters</td><td>SOURCE</td></tr>
+</tbody></table></div>
+<h3 id="102-mod-crypto">10.2 <code>mod crypto</code></h3>
+<div class="tablewrap"><table><thead><tr><th>Function</th><th>Contract</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>crypto_init() -&gt; Int</code></td><td>Initialize the CSPRNG; <code>0</code> on success</td><td>SOURCE</td></tr>
+<tr><td><code>crypto_random_bytes(count) -&gt; Str</code>, <code>crypto_random_hex(count) -&gt; Str</code></td><td>Owned random data</td><td>SOURCE</td></tr>
+<tr><td><code>crypto_random_int() -&gt; Int</code></td><td>Random 64-bit value</td><td>SOURCE</td></tr>
+<tr><td><code>hmac_sha256(key, message) -&gt; Str</code></td><td>Owned hex HMAC; consumes both</td><td>SOURCE</td></tr>
+<tr><td><code>hkdf_extract(salt, ikm) -&gt; Str</code>, <code>hkdf_expand(prk, info, length) -&gt; Str</code>, <code>hkdf_sha256(ikm, salt, info, length) -&gt; Str</code></td><td>HKDF-SHA256</td><td>SOURCE</td></tr>
+<tr><td><code>crypto_verify(a, b) -&gt; Bool</code></td><td>Compare digests</td><td>SOURCE</td></tr>
+<tr><td><code>crypto_secure_zero_str(s) -&gt; Str</code></td><td>Overwrite then return the string</td><td>SOURCE</td></tr>
+</tbody></table></div>
+<p><code>crypto.mink</code> declares its <code>hashing</code> dependency, so <code>mod crypto;</code> alone pulls in <code>hash_sha256</code>. <code>crypto_init</code> should be called before random-byte use.</p>
+<h2 id="11-math-mod-math">11. Math (<code>mod math</code>)</h2>
+<p>Functions are pure numeric and return values directly. Representative API:</p>
+<div class="tablewrap"><table><thead><tr><th>Group</th><th>Functions</th><th>Evidence</th></tr></thead><tbody>
+<tr><td>Constants</td><td><code>math_pi</code>, <code>math_e</code>, <code>math_tau</code>, <code>math_sqrt2</code>, <code>math_ln2</code>, <code>math_ln10</code>, <code>math_inf</code></td><td>EXEC (pi)</td></tr>
+<tr><td>Integer</td><td><code>math_abs</code>, <code>math_min</code>, <code>math_max</code>, <code>math_clamp</code>, <code>math_sign</code>, <code>math_pow</code>, <code>math_factorial</code>, <code>math_isqrt</code>, <code>math_gcd</code>, <code>math_lcm</code>, <code>math_popcount</code>, <code>math_is_power_of_two</code>, <code>math_next_power_of_two</code></td><td>EXEC (pow, gcd, isqrt, popcount, clamp)</td></tr>
+<tr><td>Conversion</td><td><code>math_int_to_float</code>, <code>math_float_to_int</code></td><td>SOURCE</td></tr>
+<tr><td>Float basics</td><td><code>math_float_abs/min/max/sign/floor/ceil/round/trunc/pow/sqrt/ln/log2/log10/log/exp</code></td><td>EXEC (sqrt, floor)</td></tr>
+<tr><td>Trigonometry</td><td><code>math_float_sin/cos/tan/asin/acos/atan/atan2</code>, <code>math_float_sinh/cosh/tanh</code></td><td>SOURCE</td></tr>
+<tr><td>Interpolation</td><td><code>math_lerp</code>, <code>math_inverse_lerp</code>, <code>math_remap</code>, <code>math_degrees</code>, <code>math_radians</code>, <code>math_approximately_equal</code></td><td>SOURCE</td></tr>
+</tbody></table></div>
+<p>Verified values: <code>math_pow(2, 10)</code> = <code>1024</code>, <code>math_gcd(48, 18)</code> = <code>6</code>, <code>math_isqrt(144)</code> = <code>12</code>, <code>math_popcount(255)</code> = <code>8</code>, <code>math_float_sqrt(2.0)</code> prints <code>1.4142135623730949</code>, <code>math_pi()</code> prints <code>3.1415926535897931</code>, <code>math_float_floor(2.9)</code> prints <code>2</code>, <code>math_clamp(15, 0, 10)</code> = <code>10</code>.</p>
+<p>The float implementations are Taylor series / iterative approximations, not hardware library calls. Accuracy was not measured beyond the values above.</p>
+<h2 id="12-time-mod-time">12. Time (<code>mod time</code>)</h2>
+<div class="tablewrap"><table><thead><tr><th>Function</th><th>Contract</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>time_now() -&gt; Int</code></td><td>Unix seconds</td><td>SOURCE</td></tr>
+<tr><td><code>time_millis() -&gt; Int</code></td><td>Milliseconds since boot (runtime tick base)</td><td>SOURCE</td></tr>
+<tr><td><code>time_ticks() -&gt; Int</code>, <code>time_freq() -&gt; Int</code></td><td>High-resolution counter and frequency</td><td>SOURCE</td></tr>
+<tr><td><code>duration_ms(start, end) -&gt; Int</code>, <code>duration_us(start, end) -&gt; Int</code></td><td>Differences of tick values</td><td>SOURCE</td></tr>
+<tr><td><code>time_year/month/day/hour/minute/second(ts) -&gt; Int</code></td><td>UTC calendar fields</td><td>EXEC</td></tr>
+<tr><td><code>time_weekday(ts) -&gt; Int</code></td><td>Day of week</td><td>SOURCE</td></tr>
+<tr><td><code>time_is_leap_year(y) -&gt; Int</code>, <code>time_days_in_month(y, m) -&gt; Int</code></td><td>Calendar helpers</td><td>SOURCE</td></tr>
+<tr><td><code>time_format(ts) -&gt; Str</code></td><td><code>YYYY-MM-DD HH:MM:SS</code>, owned</td><td>EXEC</td></tr>
+<tr><td><code>time_strftime(ts, fmt) -&gt; Str</code></td><td><code>strftime</code> directives, owned</td><td>EXEC</td></tr>
+<tr><td><code>time_strptime(s, fmt) -&gt; (Int, Bool)</code></td><td>Parsed timestamp and success flag; consumes both strings</td><td>EXEC</td></tr>
+<tr><td><code>time_epoch(y, mo, d, h, mi, s) -&gt; Int</code></td><td>Build a UTC timestamp</td><td>EXEC</td></tr>
+<tr><td><code>time_add(ts, seconds) -&gt; Int</code>, <code>time_diff(a, b) -&gt; Int</code></td><td>Arithmetic</td><td>SOURCE</td></tr>
+<tr><td>Name helpers</td><td><code>time_month_name/abbr</code>, <code>time_weekday_name/abbr</code></td><td>SOURCE</td></tr>
+</tbody></table></div>
+<p>Verified: <code>time_epoch(2026, 11, 5, 12, 30, 45)</code> = <code>1793881845</code>, and <code>time_format</code> / <code>time_strftime("%Y-%m-%d %H:%M:%S")</code> both print <code>2026-11-05 12:30:45</code>. <code>time_strptime("2026-11-05", "%Y-%m-%d")</code> returns <code>1793836800</code>, true.</p>
+<p><code>time_now</code> is wall-clock Unix seconds; <code>time_millis</code> is not a Unix timestamp, so do not mix the two.</p>
+<h2 id="13-logging-mod-logging">13. Logging (<code>mod logging</code>)</h2>
+<p>Levels use Python's numeric values: DEBUG 10, INFO 20, WARNING 30, ERROR 40, CRITICAL 50. The threshold is stored in the process environment as <code>MINK_LOG_LEVEL</code>; there are no mutable globals. Records go to <strong>stderr</strong> as <code>LEVEL: message\n</code>.</p>
+<div class="tablewrap"><table><thead><tr><th>Call</th><th>Contract</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>log_set_level(level) -&gt; Int</code></td><td><code>0</code> success, <code>-1</code> failure</td><td>EXEC</td></tr>
+<tr><td><code>log_set_level_name(name: Str) -&gt; Int</code></td><td>Consumes the name; <code>0</code> success</td><td>EXEC</td></tr>
+<tr><td><code>log_get_level() -&gt; Int</code></td><td>Current threshold (default 20)</td><td>EXEC</td></tr>
+<tr><td><code>log_enabled(level) -&gt; Bool</code></td><td>Level passes threshold</td><td>EXEC</td></tr>
+<tr><td><code>log_log(level, msg: Str) -&gt; Int</code></td><td>Consumes the message</td><td>SOURCE</td></tr>
+<tr><td><code>log_debug/info/warning/error/critical(msg: Str) -&gt; Int</code></td><td>Convenience wrappers</td><td>EXEC</td></tr>
+<tr><td><code>log_level_name(level) -&gt; Str</code></td><td>Owned or literal name</td><td>SOURCE</td></tr>
+<tr><td><code>log_level_from_name(name) -&gt; Int</code></td><td><code>0</code> for unknown</td><td>SOURCE</td></tr>
+</tbody></table></div>
+<div class="card has-copy"><pre class="code">mod logging;
+
+fn main() -&gt; Int {
+    rt_print_int(log_set_level_name("DEBUG"));  // 0
+    log_debug("dbg-line");                      // stderr
+    rt_print_int(log_set_level(40));            // 0
+    log_info("suppressed");
+    log_error("err-line");                      // stderr
+    if log_enabled(30) { rt_print_str("warn-enabled"); }
+    return 0;
+}
+</pre></div>
+<p>stdout: <code>0</code>, <code>0</code>, <code>warn-disabled</code> (at level 40). stderr: <code>DEBUG: dbg-line</code>, <code>ERROR: err-line</code>.</p>
+<h2 id="14-process-and-environment">14. Process and environment</h2>
+<h3 id="141-mod-process">14.1 <code>mod process</code></h3>
+<div class="tablewrap"><table><thead><tr><th>Call</th><th>Contract</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>process_run(cmd: Str) -&gt; Int</code></td><td>Child exit code; consumes <code>cmd</code></td><td>EXEC</td></tr>
+<tr><td><code>process_run_input(cmd, input) -&gt; Int</code></td><td>Writes up to one pipe buffer of stdin</td><td>SOURCE</td></tr>
+<tr><td><code>process_stdout() -&gt; Str</code>, <code>process_stderr() -&gt; Str</code></td><td><strong>BSS-backed capture buffers: print, do not free</strong></td><td>EXEC</td></tr>
+<tr><td><code>process_stdout_len() -&gt; Int</code>, <code>process_stderr_len() -&gt; Int</code></td><td>Captured byte counts</td><td>EXEC</td></tr>
+<tr><td><code>process_id() -&gt; Int</code></td><td>Current PID</td><td>EXEC</td></tr>
+<tr><td><code>process_is_valid_cmd(cmd) -&gt; Bool</code>, <code>process_run_ok(cmd) -&gt; Bool</code>, <code>process_has_output(cmd) -&gt; Bool</code></td><td>Helpers; consume their strings</td><td>SOURCE</td></tr>
+</tbody></table></div>
+<p>Freeing a captured buffer is <code>E-R04 invalid free</code> (exit 104). This was reproduced:</p>
+<div class="card has-copy"><pre class="code">mod process;
+
+fn main() -&gt; Int {
+    let code = process_run("cmd /c echo hello-proc");  // 0
+    let out = process_stdout();
+    rt_print_int(rt_str_len(out));                     // 12
+    rt_print_str(out);                                 // hello-proc
+    // Do NOT call rt_str_free(out).
+    return 0;
+}
+</pre></div>
+<p><code>rt_stderr_write</code> does not append a newline, so a diagnostic written with it runs into the next stderr output.</p>
+<h3 id="142-environment-mod-environment">14.2 Environment (<code>mod environment</code>)</h3>
+<p>Sessions 178-181 recorded this module as unloadable: it declared raw <code>extern fn rt_env_*;</code> items, and the parser accepts only <code>fn</code>, <code>let</code> and <code>const</code> at top level (<code>E-P01</code>). Session 182 repaired it by wrapping the predeclared intrinsics in ordinary functions. <code>mod environment;</code> now loads and the tests in <code>tests/environment_lib.rs</code> pin the module contract.</p>
+<div class="tablewrap"><table><thead><tr><th>Call</th><th>Contract</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>env_get(name: Str) -&gt; Str</code></td><td>Owned value; empty string when unset; consumes <code>name</code></td><td>EXEC</td></tr>
+<tr><td><code>env_set(name: Str, value: Str) -&gt; Int</code></td><td><code>0</code> success, <code>-1</code> failure; consumes both strings</td><td>EXEC</td></tr>
+<tr><td><code>env_has(name: Str) -&gt; Bool</code></td><td>Existence; consumes <code>name</code></td><td>EXEC</td></tr>
+<tr><td><code>env_remove(name: Str) -&gt; Int</code></td><td><code>0</code> success, <code>-1</code> failure; consumes <code>name</code></td><td>EXEC</td></tr>
+<tr><td><code>env_cwd() -&gt; Str</code></td><td>Owned current directory</td><td>EXEC</td></tr>
+</tbody></table></div>
+<p>The underlying <code>rt_env_*</code> and <code>rt_fs_get_cwd</code> intrinsics remain predeclared, so they also work <strong>without</strong> <code>mod environment;</code>. Prefer the module wrappers for the unprefixed API used by the rest of the standard library.</p>
+<div class="card has-copy"><pre class="code">mod environment;
+
+fn main() -&gt; Int {
+    env_set("MINK_EXAMPLE", "on");
+    let value = env_get("MINK_EXAMPLE");
+    rt_print_str(value);
+    rt_str_free(value);
+    env_remove("MINK_EXAMPLE");
+    return 0;
+}
+</pre></div>
+<p>Windows variable names are case-insensitive; empty values are supported.</p>
+<h2 id="15-random-mod-random">15. Random (<code>mod random</code>)</h2>
+<p>Deterministic xorshift64* PRNG. It is <strong>not</strong> cryptographically secure.</p>
+<div class="tablewrap"><table><thead><tr><th>Call</th><th>Contract</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>random_seed(seed: Int)</code></td><td>Seed 0 is treated as 1</td><td>SOURCE</td></tr>
+<tr><td><code>random_next() -&gt; Int</code></td><td>Full 64-bit range, may be negative</td><td>SOURCE</td></tr>
+<tr><td><code>random_int(min, max) -&gt; Int</code></td><td>Inclusive range</td><td>SOURCE</td></tr>
+<tr><td><code>random_bool() -&gt; Int</code>, <code>random_byte() -&gt; Int</code>, <code>random_float_bits() -&gt; Int</code></td><td>Scalar helpers</td><td>SOURCE</td></tr>
+<tr><td><code>random_choice(count) -&gt; Int</code>, <code>random_shuffle_3(a, b, c) -&gt; Int</code></td><td>Selection helpers</td><td>SOURCE</td></tr>
+<tr><td><code>random_uniform_check(n) -&gt; Int</code>, <code>random_bit_count(n) -&gt; Int</code></td><td>Diagnostics</td><td>SOURCE</td></tr>
+</tbody></table></div>
+<p>Use <code>crypto_random_*</code> when unpredictability matters.</p>
+<h2 id="16-regular-expressions-mod-re">16. Regular expressions (<code>mod re</code>)</h2>
+<p>Backtracking engine, arena based. Search functions return the consumed subject back in a tuple, like <code>strings</code>.</p>
+<div class="tablewrap"><table><thead><tr><th>Call</th><th>Contract</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>re_is_match(pat, text) -&gt; (Bool, Str)</code></td><td>Returns the subject</td><td>EXEC</td></tr>
+<tr><td><code>re_search(pat, text) -&gt; (Int, Str)</code></td><td>First match start, <code>-1</code> when absent</td><td>EXEC</td></tr>
+<tr><td><code>re_match_end(pat, text) -&gt; (Int, Str)</code></td><td>End offset</td><td>SOURCE</td></tr>
+<tr><td><code>re_full_match(pat, text) -&gt; (Bool, Str)</code></td><td>Whole-subject match</td><td>SOURCE</td></tr>
+<tr><td><code>re_find(pat, text) -&gt; (Int, Int, Str)</code></td><td>Start, end, subject</td><td>SOURCE</td></tr>
+<tr><td><code>re_count(pat, text) -&gt; (Int, Str)</code></td><td>Match count</td><td>SOURCE</td></tr>
+<tr><td><code>re_find_all(pat, text) -&gt; (Vec&lt;Int&gt;, Str)</code></td><td>Vec of match starts</td><td>EXEC</td></tr>
+<tr><td><code>re_split(pat, text) -&gt; (Vec&lt;Str&gt;, Str)</code></td><td>Owned parts vector</td><td>EXEC</td></tr>
+<tr><td><code>re_replace(pat, text, repl) -&gt; Str</code></td><td>Owned result, replaces all</td><td>EXEC</td></tr>
+<tr><td><code>re_replace_first(pat, text, repl) -&gt; Str</code></td><td>Owned result</td><td>SOURCE</td></tr>
+</tbody></table></div>
+<p>Verified: <code>re_is_match("^a+$", "aaa")</code> true; <code>re_search("b+", "abbbc")</code> = <code>1</code>; <code>re_find_all("[0-9]+", "a1b22c333")</code> has 3 entries; `re_replace("[0-9]+", "a1b22", "N")<code> = </code>aNbN<code>; </code>re_split(",", "a,b,c")` has 3 parts.</p>
+<p>The engine takes a match-step budget; catastrophic patterns return no match instead of running forever. The exact budget is internal.</p>
+<h2 id="17-networking-http-and-tls">17. Networking, HTTP and TLS</h2>
+<p>These modules were inspected but not executed in this session; network behavior is covered by the M3/M4 records and <code>tests/network_lib.rs</code>, <code>tests/http_lib.rs</code>, <code>tests/httpserver_lib.rs</code>.</p>
+<h3 id="171-mod-network">17.1 <code>mod network</code></h3>
+<p><code>net_init</code>, <code>net_cleanup</code>, <code>net_last_error</code>, <code>net_socket(af, ty, proto)</code>, <code>net_tcp_socket</code>, <code>net_udp_socket</code>, <code>net_connect</code>, <code>net_connect_timeout</code>, <code>net_bind</code>, <code>net_listen</code>, <code>net_accept</code>, <code>net_send</code>, <code>net_recv</code>, <code>net_recvfrom</code>, <code>net_sendto</code>, <code>net_sender_ip</code>, <code>net_sender_port</code>, <code>net_close</code>, <code>net_shutdown</code>, <code>net_resolve</code>, <code>net_free_resolve</code>, <code>net_hostname</code>, <code>net_htons</code>, <code>net_ntohs</code>, <code>net_is_valid_socket</code>, <code>net_is_ok</code>, <code>net_dial</code>, <code>net_listen_on</code>, <code>net_poll</code>, <code>net_poll_alloc</code>, <code>net_poll_set</code>, <code>net_poll_events</code>, <code>net_poll_revents</code>, <code>net_wait_readable</code>, <code>net_wait_writable</code>, <code>net_can_read</code>, <code>net_can_write</code>, <code>net_would_block</code>, <code>net_would_block_code</code>, <code>net_set_nonblocking</code>, <code>net_socket_error</code>, <code>net_timeout_code</code>, <code>net_timeout_ms</code>, <code>net_recv_timeout</code>.</p>
+<p>Constants are functions: <code>AF_INET()</code>, <code>SOCK_STREAM()</code>, <code>SOCK_DGRAM()</code>, <code>IPPROTO_TCP()</code>, <code>IPPROTO_UDP()</code>, <code>SD_RECEIVE/SEND/BOTH</code>, <code>net_pollin()</code>, <code>net_pollout()</code>.</p>
+<p>Sockets are <code>Int</code> handles; <code>net_close</code> returns <code>0</code>/<code>-1</code>. <code>net_recv</code> returns an owned <code>Str</code>. <code>net_init</code> should run once before socket use and <code>net_cleanup</code> at shutdown.</p>
+<h3 id="172-mod-http">17.2 <code>mod http</code></h3>
+<p>Client only. <code>http_last_error</code>, <code>http_request(method, path)</code>, <code>http_get(path)</code>, <code>http_add_header</code>, <code>http_finalize_request</code>, <code>http_header(response, name)</code>, <code>http_content_length</code>, <code>http_status_code</code>, <code>http_status_text</code>, <code>http_body</code>, <code>http_recv_all</code>, `http_send(request, host, port)<code>, </code>http_client_get_with(host, port, path)`, <code>http_client_post_with(host, port, path, body)</code>, <code>http_client_get(url)</code>, <code>http_client_post(url, body)</code>. Error sentinels: <code>HTTP_ERR_SOCKET()</code> <code>-1</code>, <code>HTTP_ERR_CONNECT()</code> <code>-2</code>, <code>HTTP_ERR_SEND()</code> <code>-3</code>, <code>HTTP_ERR_TOO_LARGE()</code> <code>-4</code>, <code>HTTP_ERR_RECV()</code> <code>-5</code>; <code>MAX_BODY()</code> is 4 MiB.</p>
+<p><code>http_client_get</code> returns an owned <code>Str</code> containing the whole response (headers and body), or an empty string on failure. Use <code>http_last_error</code> to distinguish. The module declares <code>mod network;</code> itself, so <code>mod http;</code> is enough.</p>
+<h3 id="173-mod-httpserver">17.3 <code>mod httpserver</code></h3>
+<p>Server helpers: <code>http_server_listen</code>, <code>http_server_listen_backlog</code>, <code>http_server_accept</code>, <code>http_server_accept_default</code>, <code>http_server_close</code>, <code>http_server_read_request</code>, <code>http_server_serve</code>, <code>http_server_request_line</code>, <code>http_server_method</code>, <code>http_server_path</code>, <code>http_server_version</code>, <code>http_server_header</code>, <code>http_server_content_length</code>, <code>http_server_body</code>, <code>http_server_parse</code>, <code>http_server_response</code>, <code>http_server_response_text</code>, <code>http_server_ok</code>, <code>http_server_not_found</code>, <code>http_server_send</code>, <code>http_server_respond</code>, <code>http_server_respond_ok</code>, <code>http_server_respond_not_found</code>, <code>http_server_reason</code>. Limits: <code>http_server_backlog()</code> 16, <code>http_server_timeout_ms()</code> 5000, <code>http_server_recv_chunk()</code> 4088, <code>http_server_max_request()</code> 65536, <code>http_server_max_headers()</code> 64.</p>
+<h3 id="174-mod-tls-and-https">17.4 <code>mod tls</code> and HTTPS</h3>
+<p><code>tls_connect(host, port, ca_path, out_err: Ptr&lt;Int&gt;) -&gt; Ptr&lt;Int&gt;</code>, <code>tls_status(h)</code>, <code>tls_err(h)</code>, <code>tls_cipher(h)</code>, <code>tls_send(h, data)</code>, <code>tls_recv(h, maxlen)</code>, <code>tls_close(h)</code>, `https_client_get_with(host, port, path, ca_path)<code>, </code>https_client_get(url, ca_path)<code>. Pass an empty </code>ca_path` (<code>""</code>) to validate against the Windows trust store; a non-empty path pins trust to exactly one PEM certificate (a multi-certificate bundle is not read). Certificate validation includes hostname and chain checks. Handles are <code>Ptr&lt;Int&gt;</code> values released by <code>tls_close</code>. Executed against github.com with an empty <code>ca_path</code> on 2026-11-22: status 200, 468,710 bytes.</p>
+<h2 id="18-sqlite-mod-sqlite">18. SQLite (<code>mod sqlite</code>)</h2>
+<p>An in-memory SQL engine. The "database" is an opaque <code>Str</code> blob threaded through every call; each mutating call returns the new blob. Results and errors are tuples.</p>
+<div class="tablewrap"><table><thead><tr><th>Call</th><th>Contract</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>sql_new() -&gt; Str</code></td><td>Empty database blob</td><td>EXEC</td></tr>
+<tr><td><code>sql_exec(db: Str, sql: Str) -&gt; (Str, Str)</code></td><td><code>(result text, new db)</code>; consumes both inputs</td><td>EXEC</td></tr>
+<tr><td><code>sql_rows(db, table) -&gt; (Int, Str)</code></td><td><code>(row count, new db)</code></td><td>EXEC</td></tr>
+<tr><td><code>sql_has_table(db, name) -&gt; (Bool, Str)</code></td><td><code>(exists, new db)</code></td><td>EXEC</td></tr>
+<tr><td><code>sql_tables(db) -&gt; (Str, Str)</code></td><td><code>(table list, new db)</code></td><td>SOURCE</td></tr>
+<tr><td><code>sql_in_transaction(db) -&gt; (Bool, Str)</code></td><td>Transaction state and db</td><td>SOURCE</td></tr>
+<tr><td><code>sql_free(db)</code></td><td>Releases the blob</td><td>EXEC</td></tr>
+<tr><td><code>sql_quote(s) -&gt; Str</code>, <code>sql_field(line, index) -&gt; Str</code></td><td>Helpers</td><td>SOURCE</td></tr>
+</tbody></table></div>
+<div class="card has-copy"><pre class="code">mod sqlite;
+
+fn main() -&gt; Int {
+    let mut db = sql_new();
+    let created = sql_exec(db, "CREATE TABLE t (id INT, name STR)");
+    rt_print_str(created.0);       // OK
+    rt_str_free(created.0);
+    db = created.1;
+    let inserted = sql_exec(db, "INSERT INTO t VALUES (1, 'a')");
+    rt_str_free(inserted.0);
+    db = inserted.1;
+    let q = sql_exec(db, "SELECT * FROM t");
+    rt_print_str(q.0);             // 1\ta
+    rt_str_free(q.0);
+    db = q.1;
+    let has = sql_has_table(db, "t");
+    db = has.1;
+    if has.0 { rt_print_str("has-table"); }
+    sql_free(db);
+    return 0;
+}
+</pre></div>
+<p>Every tuple's second string is the <em>new</em> database handle and must be assigned back. Discarding it and freeing the old <code>db</code> is an invalid free (reproduced: <code>E-R04</code> at <code>stdlib/sqlite.mink:1476</code>). The engine is a teaching/embedded implementation, not a SQLite binding; its SQL surface is limited to the statements exercised in <code>examples/inventory_db</code>.</p>
+<h2 id="19-compression-and-archives">19. Compression and archives</h2>
+<h3 id="191-mod-zlib">19.1 <code>mod zlib</code></h3>
+<div class="tablewrap"><table><thead><tr><th>Call</th><th>Contract</th><th>Evidence</th></tr></thead><tbody>
+<tr><td><code>zlib_compress(data: Str, level: Int) -&gt; Str</code></td><td>Raw zlib stream, owned; consumes data</td><td>EXEC</td></tr>
+<tr><td><code>zlib_decompress(data: Str) -&gt; (Str, Int)</code></td><td><code>(output, status)</code>; status <code>0</code> success</td><td>EXEC</td></tr>
+<tr><td><code>deflate_raw(data, level) -&gt; Str</code>, <code>inflate_raw(data) -&gt; (Str, Int)</code></td><td>Raw deflate</td><td>SOURCE</td></tr>
+<tr><td><code>gzip_compress(data, level) -&gt; Str</code>, <code>gzip_decompress(data) -&gt; (Str, Int)</code></td><td>gzip container</td><td>SOURCE</td></tr>
+<tr><td><code>zlib_crc32(data) -&gt; (Int, Str)</code>, <code>zlib_adler32(data) -&gt; (Int, Str)</code></td><td>Checksum and the returned input string; free the second element</td><td>EXEC (crc32)</td></tr>
+</tbody></table></div>
+<p>Level is a compression effort from <code>0</code> to <code>9</code>-ish; <code>6</code> was used successfully. <code>zlib_decompress</code> returns a tuple; passing a heap argument consumes it, so pass a copy when the original is still needed.</p>
+<h3 id="192-mod-zip">19.2 <code>mod zip</code></h3>
+<p>Builder: <code>zip_new()</code>, <code>zip_new_level(level)</code>, <code>zip_add(arc, name, data)</code>, <code>zip_add_stored</code>, <code>zip_add_dir</code>, <code>zip_finish(arc) -&gt; Str</code>, <code>zip_free(arc)</code>, <code>zip_count(arc)</code>.</p>
+<p><strong><code>zip_finish</code> frees the archive arena itself.</strong> Calling <code>zip_free(arc)</code> after <code>zip_finish</code> is an invalid free (<code>E-R04</code>, exit 104), reproduced. Free only the returned archive string.</p>
+<p>Reader: <code>zip_read_count(data) -&gt; (Int, Str)</code>, <code>zip_list(data) -&gt; Vec&lt;Str&gt;</code>, <code>zip_entry_name(data, i) -&gt; (Str, Int)</code>, `zip_entry_size(data, i) -&gt; (Int, Str)<code>, </code>zip_entry_data(data, i) -&gt; (Str, Int)`, <code>zip_entry_data_by_name(data, name) -&gt; (Str, Int)</code>, <code>zip_entry_is_dir</code>, <code>zip_is_safe_path(name) -&gt; Bool</code>, <code>zip_extract_all(data, dest) -&gt; Int</code>, <code>zip_extract_entry(data, i, dest) -&gt; Int</code>.</p>
+<p>Every reader call consumes the archive <code>Str</code>, so pass a copy when reusing it. A composite reader probe (count + list + entry data) exited 106 with a leak; individual list-only and entry-only probes exited 0. The leak source was not isolated. Treat the reader as needing explicit cleanup review before production use.</p>
+<h2 id="20-threads-and-tasks">20. Threads and tasks</h2>
+<h3 id="201-mod-threads">20.1 <code>mod threads</code></h3>
+<p><code>thread_spawn(f, arg: Ptr&lt;Int&gt;) -&gt; Int</code>, <code>thread_join(handle) -&gt; Int</code>, <code>thread_self() -&gt; Int</code>, <code>lock_new() -&gt; Int</code>, <code>lock_acquire(lock)</code>, <code>lock_release(lock)</code>, <code>lock_free(lock)</code>. Thread arguments are raw <code>Ptr&lt;Int&gt;</code> blocks allocated with <code>rt_alloc</code>; ownership of that memory is the caller's. Not executed here.</p>
+<h3 id="202-mod-tasks">20.2 <code>mod tasks</code></h3>
+<p><code>task_pending() -&gt; Int</code>, <code>task_run() -&gt; Int</code>, <code>task_stop()</code>, <code>task_await(handle) -&gt; Int</code>. Deferred work queue; not executed here.</p>
+<h2 id="21-assertions-and-mink-test">21. Assertions and <code>mink test</code></h2>
+<p><code>mod assert</code> provides <code>assert_true</code>, <code>assert_false</code>, <code>assert_eq_int</code>, <code>assert_ne_int</code>, <code>assert_eq_str</code>, <code>assert_ne_str</code>, <code>assert_eq_float</code>.</p>
+<ul>
+<li>On success they are silent.</li>
+<li>On failure they print a diagnostic to stderr and call <code>rt_exit(1)</code>.</li>
+<li><code>assert_eq_str</code> / <code>assert_ne_str</code> consume both strings and free them on the success path.</li>
+</ul>
+<p><code>mink test file.mink</code> discovers top-level functions named <code>test_*</code>, runs each, and prints <code>PASS:</code> / <code>FAIL:</code> lines plus a summary. Exit code 1 if any test fails.</p>
+<div class="card has-copy"><pre class="plain">$ ./target/release/mink.exe test tmp/demo.mink
+mink: test: found 2 test(s) in 'tmp/demo.mink'
+  PASS: test_add
+  PASS: test_str
+
+mink: test result: 2 passed, 0 failed, 2 total
+</pre></div>
+<p>Observed limitation: <code>assert_eq_int</code>'s failure message printed only <code>assertion failed: expected </code> (the two values were missing from the captured stderr). Do not rely on assertion messages for machine-readable failure details; assert on the process exit code and your own diagnostics.</p>
+<h2 id="22-option-and-result">22. Option and Result</h2>
+<p><code>stdlib/option.mink</code> and <code>stdlib/result.mink</code> contain only generic enum declarations:</p>
+<div class="card has-copy"><pre class="code">enum Option&lt;T&gt; { Some(T), None }
+enum Result&lt;T, E&gt; { Ok(T), Err(E) }
+</pre></div>
+<p>There are no helper functions (<code>unwrap</code>, <code>map</code>, <code>?</code>). Matching is written with <code>match</code>; a payload can be extracted through a variant pattern. Generic enum instantiation was not exercised in this session; treat these declarations as type vocabulary rather than a ready-made error-handling API.</p>
+<h2 id="23-ownership-cheat-sheet">23. Ownership cheat sheet</h2>
+<div class="tablewrap"><table><thead><tr><th>Situation</th><th>Rule</th></tr></thead><tbody>
+<tr><td>String literal</td><td>Immortal; <code>rt_str_free</code> on it is a no-op</td></tr>
+<tr><td><code>rt_str_concat</code>, <code>rt_str_format</code>, <code>rt_str_from_*</code>, <code>fs_read</code>, <code>rt_argv</code></td><td>Return owned strings; free exactly once</td></tr>
+<tr><td><code>json_as_str</code>, <code>json_obj_get_key</code>, <code>json_num_str</code>, <code>json_to_str</code></td><td>Return heap copies, not arena views; free each, and they outlive <code>rt_free(arena)</code></td></tr>
+<tr><td>JSON arena from <code>rt_alloc</code></td><td>One owned block; release with <code>rt_free(arena)</code></td></tr>
+<tr><td><code>rt_print_str</code>, <code>rt_str_len</code>, <code>rt_str_byte</code>, <code>rt_str_eq</code></td><td>Borrow; no free</td></tr>
+<tr><td>User function with a <code>Str</code> parameter</td><td>Consumes (moves) the argument</td></tr>
+<tr><td>Read-only user call</td><td>Pass <code>&amp;s</code> and use <code>*s</code> in the callee</td></tr>
+<tr><td>Returned string</td><td>Caller owns it</td></tr>
+<tr><td><code>rt_map_insert</code> / <code>rt_vec_push</code> on a <code>Str</code></td><td>Moves the value into the collection</td></tr>
+<tr><td><code>rt_map_free</code> / <code>rt_vec_free</code> / <code>rt_set_free</code></td><td>Releases the handle and its element strings</td></tr>
+<tr><td>Leak at exit</td><td><code>E-R06</code>, exit code 106; earlier output is kept</td></tr>
+<tr><td>Invalid free</td><td><code>E-R04</code>, exit code 104</td></tr>
+<tr><td>Collection use-after-free or stale handle</td><td><code>E-R05</code>, exit 105 (Sessions 195, 197)</td></tr>
+</tbody></table></div>
+<p>There is no path-sensitive ownership: a value freed inside a conditional is treated as moved for the rest of the function. Structure helpers with one return and unconditional releases rather than freeing in branches.</p>
+<h2 id="24-what-is-not-verified">24. What is not verified</h2>
+<ul>
+<li><code>crypto</code>, <code>hashing</code>, <code>random</code>, <code>tls</code>, <code>network</code>, <code>http</code>, <code>httpserver</code>, <code>threads</code>, <code>tasks</code>, <code>option</code>, <code>result</code>: source inspection only in this session. Their signatures are listed; behavior is covered (or not) by existing tests, not by this audit.</li>
+<li><code>zip</code> reader leak source (composite probe exited 106).</li>
+<li><code>fs_dir_*</code> execution: source and Session 177 evidence, not re-executed here.</li>
+<li><code>math</code> accuracy beyond the listed values; trigonometry and logarithms were not executed.</li>
+<li><code>encoding</code> decode status semantics were executed for Base64 only; hex/URL decode paths are source-only.</li>
+<li><code>json</code> constructors and <code>json_parse_in</code> sizing were not executed.</li>
+<li>Generic enums (<code>Option&lt;T&gt;</code>, <code>Result&lt;T, E&gt;</code>) were not instantiated.</li>
+<li>Linux behavior: this reference is Windows x86_64 only.</li>
+<li>No module was audited for exhaustive edge-case coverage. Absence of a function here does not mean it is unsupported; check the module source.</li>
+</ul>
+<h2 id="25-where-to-look-next">25. Where to look next</h2>
+<ul>
+<li><a href="doc-language-basics.html"><code>LANGUAGE_BASICS.md</code></a>: runtime semantics, modules, ownership, filesystem conventions.</li>
+<li><a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/language/DEBUGGING_AND_TESTING.md"><code>DEBUGGING_AND_TESTING.md</code></a>: compiler diagnostics, test harnesses, bug-report template.</li>
+<li><a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/language/CORE_GRAMMAR.md"><code>CORE_GRAMMAR.md</code></a>: syntax authority.</li>
+<li><code>stdlib/*.mink</code>: implementation and comments.</li>
+<li><code>examples/</code>: complete programs.</li>
+<li><code>benchmarks/m6/session180/</code>: the audit's cold-start application and verifier.</li>
+</ul>
+<h2 id="26-complete-exported-surface-session-201-appendix">26. Complete exported surface (Session 201 appendix)</h2>
+<p>Sections 4–22 describe the common functions of each module. This appendix lists every <strong>public</strong> top-level <code>fn</code> exported by <code>stdlib/*.mink</code> that those sections do not mention, with its source signature. Names beginning with <code>_</code> are private implementation helpers and are intentionally excluded. Signatures are copied from the source; behavior is covered (or not) by the module's tests and by the notes in §24.</p>
+<h3 id="261-byte-and-character-predicates-mod-byte-mod-strings">26.1 Byte and character predicates (<code>mod byte</code>, <code>mod strings</code>)</h3>
+<div class="card has-copy"><pre class="plain">byte_is_alpha(b: Int) -&gt; Bool
+byte_is_alphanumeric(b: Int) -&gt; Bool
+byte_is_hex(b: Int) -&gt; Bool
+byte_is_lower(b: Int) -&gt; Bool
+byte_is_printable(b: Int) -&gt; Bool
+byte_is_upper(b: Int) -&gt; Bool
+byte_is_whitespace(b: Int) -&gt; Bool
+str_is_space(b: Int) -&gt; Bool
+</pre></div>
+<h3 id="262-math-mod-math">26.2 Math (<code>mod math</code>)</h3>
+<div class="card has-copy"><pre class="plain">math_float_acos(x: Float) -&gt; Float
+math_float_asin(x: Float) -&gt; Float
+math_float_atan(x: Float) -&gt; Float
+math_float_atan2(y: Float, x: Float) -&gt; Float
+math_float_ceil(f: Float) -&gt; Float
+math_float_cos(x: Float) -&gt; Float
+math_float_cosh(x: Float) -&gt; Float
+math_float_exp(x: Float) -&gt; Float
+math_float_ln(x: Float) -&gt; Float
+math_float_log(base: Float, x: Float) -&gt; Float
+math_float_log10(x: Float) -&gt; Float
+math_float_log2(x: Float) -&gt; Float
+math_float_max(a: Float, b: Float) -&gt; Float
+math_float_min(a: Float, b: Float) -&gt; Float
+math_float_pow(base: Float, exp: Float) -&gt; Float
+math_float_round(f: Float) -&gt; Float
+math_float_sign(f: Float) -&gt; Float
+math_float_tan(x: Float) -&gt; Float
+math_float_tanh(x: Float) -&gt; Float
+math_float_trunc(f: Float) -&gt; Float
+</pre></div>
+<h3 id="263-time-mod-time">26.3 Time (<code>mod time</code>)</h3>
+<div class="card has-copy"><pre class="plain">time_byte_str(b: Int) -&gt; Str
+time_day(ts: Int) -&gt; Int
+time_days_from_civil(y0: Int, m: Int, d: Int) -&gt; Int
+time_digits(hi: Int, lo: Int) -&gt; Int
+time_hour(ts: Int) -&gt; Int
+time_minute(ts: Int) -&gt; Int
+time_month(ts: Int) -&gt; Int
+time_month_abbr(m: Int) -&gt; Str
+time_pad4(n: Int) -&gt; Str
+time_second(ts: Int) -&gt; Int
+time_strftime_directive(ts: Int, c: Int) -&gt; Str
+time_weekday_abbr(w: Int) -&gt; Str
+</pre></div>
+<h3 id="264-logging-mod-logging">26.4 Logging (<code>mod logging</code>)</h3>
+<div class="card has-copy"><pre class="plain">log_critical(msg: Str) -&gt; Int
+log_warning(msg: Str) -&gt; Int
+log_level_debug() -&gt; Int
+log_level_info() -&gt; Int
+log_level_warning() -&gt; Int
+log_level_error() -&gt; Int
+log_level_critical() -&gt; Int
+</pre></div>
+<h3 id="265-http-and-networking-helpers">26.5 HTTP and networking helpers</h3>
+<div class="card has-copy"><pre class="plain">http_byte_eq_ci(a: Int, b: Int) -&gt; Bool
+http_is_upper(b: Int) -&gt; Bool
+http_parse_int_from_bytes(s: Str, start: Int, end: Int) -&gt; Int
+http_response_ok(response: Str) -&gt; Bool
+http_server_read_request_default(sock: Int) -&gt; Str
+http_server_request_copy(request: Str) -&gt; Str
+http_server_serve_default(sock: Int) -&gt; (Int, Str)
+http_server_text_type() -&gt; Str
+http_sub_bytes(s: Str, start: Int, end: Int) -&gt; Str
+http_to_lower(b: Int) -&gt; Int
+http_url_host(url: Str) -&gt; Str
+http_url_path(url: Str) -&gt; Str
+http_url_port(url: Str) -&gt; Int
+net_set_last_error(code: Int) -&gt; Int
+</pre></div>
+<h3 id="266-runtime-string-intrinsics-re-exported-by-mod-strings">26.6 Runtime string intrinsics re-exported by <code>mod strings</code></h3>
+<div class="card has-copy"><pre class="plain">rt_str_from_char(b: Int) -&gt; Str
+rt_str_parse_int(s: Str) -&gt; Int
+</pre></div>
+<h3 id="267-networking-shutdown-constants-mod-network">26.7 Networking shutdown constants (<code>mod network</code>)</h3>
+<div class="card has-copy"><pre class="plain">SD_RECEIVE() -&gt; Int   // 0: stop receiving
+SD_SEND() -&gt; Int      // 1: stop sending
+SD_BOTH() -&gt; Int      // 2: stop both directions
+</pre></div>
+<p><code>tests/stdlib_docs.rs</code> scans <code>stdlib/*.mink</code> and fails when a public function is missing from this reference, so the appendix stays complete as the surface grows. <code>tests/stdlib_signatures.rs</code> extracts every signature above and compares it with the corresponding top-level source <code>fn</code>, so a stale name, parameter type or return type fails the suite instead of merely being mentioned (Session 208).</p>

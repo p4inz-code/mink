@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MINK: governance, versioning and evolution | MINK Docs</title>
+<meta name="description" content="Status: Planning / Specification Version: 0.1.0">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/doc-governance.html">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<link rel="preload" href="fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK home"><img src="img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">Learn</a>
+      <a href="docs.html">Docs</a>
+      <a href="examples.html">Examples</a>
+      <a href="benchmarks.html">Benchmarks</a>
+      <a href="faq.html">FAQ</a>
+      <a href="https://github.com/p4inz-code/mink">GitHub</a>
+      <a class="cta" href="download.html">Download</a>
+    </nav>
+    <details class="menu">
+      <summary aria-label="Menu"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">Learn</a>
+        <a href="docs.html">Docs</a>
+        <a href="examples.html">Examples</a>
+        <a href="benchmarks.html">Benchmarks</a>
+        <a href="faq.html">FAQ</a>
+        <a href="https://github.com/p4inz-code/mink">GitHub</a>
+        <a class="cta" href="download.html">Download for Windows</a>
+      </div>
+    </details>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap docs-layout">
+    <aside class="docs-side" aria-label="Documentation">
+      <div class="search"><label class="sr" for="docsearch">Search the docs</label><input id="docsearch" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"><ul id="docresults" aria-live="polite"></ul></div>
+      <a class="docs-home" href="docs.html">All documentation</a>
+      <nav>
+<h4>Language</h4><ul>
+<li><a href="doc-language-basics.html">MINK Language Basics</a></li>
+<li><a href="doc-type-system.html">MINK: type system specification</a></li>
+<li><a href="doc-error-system.html">MINK: error system and diagnostics specification</a></li>
+</ul>
+<h4>Standard library</h4><ul>
+<li><a href="doc-standard-library.html">MINK Standard Library Reference</a></li>
+</ul>
+<h4>Tools</h4><ul>
+<li><a href="doc-windows-installation.html">Windows Installation and First Run</a></li>
+<li><a href="doc-vscode-extension.html">MINK for VS Code</a></li>
+<li><a href="doc-language-server.html">The MINK language server</a></li>
+<li><a href="doc-formatter.html">mink fmt</a></li>
+</ul>
+<h4>Project</h4><ul>
+<li><a href="doc-why-mink.html">Why MINK exists</a></li>
+<li><a href="doc-known-limitations.html">Known limitations and bug register</a></li>
+<li><a href="doc-positioning.html">Why choose MINK? Features, limits, and where it can win</a></li>
+<li><a href="doc-roadmap-1-1-0.html">Plan: MINK 1.1.0, the "very strong version"</a></li>
+<li><a href="doc-governance.html">MINK: governance, versioning and evolution</a></li>
+</ul>
+
+      </nav>
+    </aside>
+    <article class="docs-body prose">
+      <div class="kicker">Project</div>
+<h1 id="mink-governance-versioning-and-evolution">MINK: governance, versioning and evolution</h1>
+<p><strong>Status:</strong> Planning / Specification <strong>Version:</strong> 0.1.0</p>
+<h2 id="1-objective">1. Objective</h2>
+<p>MINK must evolve without sacrificing language stability, developer trust, security, or long-term maintainability.</p>
+<p>Governance must provide a clear process for technical decisions, proposals, experimentation, releases, deprecations, and breaking changes.</p>
+<h2 id="2-stewardship">2. Stewardship</h2>
+<p>MINK is created by Atharva Patil / p4inz-code and stewarded under P4inz Interactive Labs.</p>
+<p>The project should remain open to external contributors while preserving clear technical ownership and decision-making responsibilities.</p>
+<h2 id="3-technical-authority">3. Technical authority</h2>
+<p>Technical decisions must be evaluated against the MINK Design Decision Rules and the authoritative specifications.</p>
+<p>No implementation should silently redefine a documented language or architecture decision.</p>
+<h2 id="4-specification-authority">4. Specification authority</h2>
+<p>The Master Specification establishes the highest-level project direction.</p>
+<p>Dedicated technical specifications refine that direction without contradicting it.</p>
+<p>When specifications conflict, the conflict must be identified, resolved, documented, and reflected consistently across the repository.</p>
+<h2 id="5-proposal-process">5. Proposal process</h2>
+<p>Significant language, compiler, runtime, standard-library, tooling, or ecosystem changes should be proposed before implementation.</p>
+<p>A proposal should explain:</p>
+<ul>
+<li>Problem</li>
+<li>Motivation</li>
+<li>Proposed solution</li>
+<li>Alternatives considered</li>
+<li>Compatibility impact</li>
+<li>Security impact</li>
+<li>Performance impact</li>
+<li>Implementation cost</li>
+<li>Tooling impact</li>
+<li>Migration strategy</li>
+</ul>
+<h2 id="6-experimental-features">6. Experimental features</h2>
+<p>Experimental capabilities may be developed without immediately becoming stable language features.</p>
+<p>Experimental features must be clearly identified and must not silently acquire stable compatibility commitments.</p>
+<h2 id="7-stability-levels">7. Stability levels</h2>
+<p>MINK should distinguish clearly between:</p>
+<ul>
+<li>Experimental</li>
+<li>Preview</li>
+<li>Stable</li>
+<li>Deprecated</li>
+<li>Removed</li>
+</ul>
+<p>Each stability level must have documented compatibility expectations.</p>
+<h2 id="8-semantic-versioning">8. Semantic versioning</h2>
+<p>Public packages should use a documented semantic versioning policy.</p>
+<p>Language and toolchain versioning may require a coordinated model so compiler, standard library, runtime, and package compatibility remain understandable.</p>
+<h2 id="9-breaking-changes">9. Breaking changes</h2>
+<p>Breaking changes should be extraordinarily rare after stabilization.</p>
+<p>Before accepting a breaking change, the project should evaluate whether the problem can instead be solved through additive APIs, warnings, migration tooling, compatibility layers, or compiler assistance.</p>
+<h2 id="10-deprecation">10. Deprecation</h2>
+<p>Deprecated features should receive clear compiler diagnostics and documentation.</p>
+<p>Where practical, automated migration tools should assist developers in replacing deprecated functionality.</p>
+<h2 id="11-migration-policy">11. Migration policy</h2>
+<p>Major language or tooling changes should provide a predictable migration path.</p>
+<p>Migrations should preserve user code and data whenever possible.</p>
+<p>Automated migration must remain reviewable and reversible.</p>
+<h2 id="12-release-channels">12. Release channels</h2>
+<p>The project may provide release channels such as:</p>
+<ul>
+<li>Nightly</li>
+<li>Beta</li>
+<li>Stable</li>
+</ul>
+<p>Experimental features should not be confused with stable guarantees.</p>
+<h2 id="13-release-criteria">13. Release criteria</h2>
+<p>Stable releases must satisfy documented quality gates covering correctness, security, compatibility, performance, documentation, tooling, and supported platforms.</p>
+<h2 id="14-long-term-support">14. Long-Term support</h2>
+<p>The project should eventually define support periods for stable releases.</p>
+<p>Security fixes and critical corrections should receive priority during supported periods.</p>
+<h2 id="15-compatibility-guarantees">15. Compatibility guarantees</h2>
+<p>Compatibility guarantees must be explicit rather than implied.</p>
+<p>Potential compatibility dimensions include:</p>
+<ul>
+<li>Source compatibility</li>
+<li>Binary compatibility</li>
+<li>ABI compatibility</li>
+<li>Standard-library compatibility</li>
+<li>Package compatibility</li>
+<li>Tooling compatibility</li>
+</ul>
+<h2 id="16-repository-integrity">16. Repository integrity</h2>
+<p>The repository should maintain one authoritative source of truth for each technical decision.</p>
+<p>Duplicated specifications should be avoided where possible.</p>
+<p>Automated consistency checks should detect contradictory or stale documentation where practical.</p>
+<h2 id="17-contribution-standards">17. Contribution standards</h2>
+<p>Contributions should meet project requirements for correctness, testing, documentation, security, style, and compatibility.</p>
+<p>Large changes should be discussed before implementation when they affect architecture or language semantics.</p>
+<h2 id="18-code-review">18. Code review</h2>
+<p>Significant changes should receive review from appropriate technical perspectives.</p>
+<p>Review should consider:</p>
+<ul>
+<li>End-user impact</li>
+<li>Security</li>
+<li>Language correctness</li>
+<li>Compiler/runtime impact</li>
+<li>Performance</li>
+<li>Maintainability</li>
+<li>Tooling</li>
+<li>Documentation</li>
+<li>Compatibility</li>
+</ul>
+<h2 id="19-security-governance">19. Security governance</h2>
+<p>Security vulnerabilities should follow a dedicated responsible-disclosure and remediation process.</p>
+<p>Security fixes may require expedited releases when risk is significant.</p>
+<h2 id="20-license-governance">20. License governance</h2>
+<p>MINK source is planned to use the Apache License 2.0.</p>
+<p>Third-party dependencies must have compatible licensing and documented provenance.</p>
+<h2 id="21-trademark-and-branding">21. Trademark and branding</h2>
+<p>Project branding, names, logos, and trademarks should be governed separately from source-code licensing.</p>
+<p>Open-source licensing does not automatically grant trademark rights.</p>
+<h2 id="22-ecosystem-governance">22. Ecosystem governance</h2>
+<p>The package ecosystem should establish clear policies for package ownership, publishing, namespace conflicts, abandoned packages, malicious packages, and security advisories.</p>
+<h2 id="23-community-health">23. Community health</h2>
+<p>The project should maintain contribution guidelines, code of conduct policies, issue-reporting standards, and mechanisms for resolving technical disagreements.</p>
+<h2 id="24-decision-records">24. Decision records</h2>
+<p>Important architectural decisions should be recorded with their rationale, alternatives, consequences, and status.</p>
+<p>Decisions should not depend solely on undocumented institutional knowledge.</p>
+<h2 id="25-architecture-freeze">25. Architecture freeze</h2>
+<p>Before implementation of the stable architecture begins, the project should explicitly freeze the core language, memory model, compiler architecture, runtime architecture, package system, standard-library foundations, and compatibility strategy.</p>
+<p>After the freeze, changes require explicit justification and review.</p>
+<h2 id="26-ten-year-review">26. Ten-Year review</h2>
+<p>Major architectural decisions should periodically be evaluated against the long-term goal of keeping MINK viable for at least the next decade.</p>
+<p>The review must not become an excuse for unnecessary redesign.</p>
+<h2 id="27-open-governance-decisions">27. Open governance decisions</h2>
+<p>The following must be finalized before architecture freeze:</p>
+<ul>
+<li>Proposal format</li>
+<li>Technical decision authority</li>
+<li>Review requirements</li>
+<li>Release-channel policy</li>
+<li>Versioning model</li>
+<li>Compatibility guarantees</li>
+<li>Deprecation policy</li>
+<li>Migration policy</li>
+<li>Support lifecycle</li>
+<li>Security disclosure process</li>
+<li>Contribution governance</li>
+<li>Package ecosystem governance</li>
+<li>Trademark policy</li>
+</ul>
+
+      <p class="note" style="margin-top:56px">This page is generated from <a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/governance/GOVERNANCE_VERSIONING.md">the file in the repository</a>, which is the source of truth. Found a mistake? <a href="https://github.com/p4inz-code/mink/issues/new/choose">Open an issue</a>.</p>
+    </article>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>Native Windows programs from<br>small, readable source.</div></div>
+      <div><h4>Learn</h4><ul><li><a href="learn.html">Getting started</a></li><li><a href="docs.html">Documentation</a></li><li><a href="doc-standard-library.html">Standard library</a></li><li><a href="doc-error-system.html">Error codes</a></li><li><a href="llms.txt">llms.txt</a></li><li><a href="feed.xml">Release feed</a></li></ul></div>
+      <div><h4>Project</h4><ul><li><a href="https://github.com/p4inz-code/mink">GitHub</a></li><li><a href="https://github.com/p4inz-code/mink/releases">Releases</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">Changelog</a></li><li><a href="https://github.com/p4inz-code/mink/issues">Issues</a></li></ul></div>
+      <div><h4>Site</h4><ul><li><a href="download.html">Download</a></li><li><a href="examples.html">Examples</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="faq.html">FAQ</a></li><li><a href="brand.html">Brand</a></li></ul></div>
+      <div><h4>More by P4inz</h4><ul><li><a href="https://atharvapatil.tech">Portfolio</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Apache License 2.0</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">Notice and credit</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">Security</a></li></ul></div>
+    </div>
+    <div class="credit">This page was built by a MINK program, <a href="https://github.com/p4inz-code/mink/tree/next-1.0.6/testapps/sitegen">testapps/sitegen</a>, from a template and a data file. The code samples above are the real files.<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a> &nbsp;|&nbsp; P4inz Interactive Labs. MINK and the MINK logo belong to their creator. Fonts: Atkinson Hyperlegible Next, Familjen Grotesk and IBM Plex Mono, all under the SIL Open Font License 1.1 (licenses in <a href="fonts/">fonts</a>).</div>
+  </div>
+</footer>
+
+<script src="site.js" defer></script>
+</body>
+</html>

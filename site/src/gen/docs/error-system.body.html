@@ -1,0 +1,247 @@
+<h1 id="mink-error-system-and-diagnostics-specification">MINK: error system and diagnostics specification</h1>
+<p><strong>Status:</strong> Planning / Specification <strong>Version:</strong> 0.1.0</p>
+<h2 id="1-objective">1. Objective</h2>
+<p>MINK treats error handling and diagnostics as a first-class language capability.</p>
+<p>The goal is not merely to report failure. MINK should help developers understand, locate, diagnose, fix, validate, and prevent failures.</p>
+<p>The system must serve humans, IDEs, CI systems, automated tooling, and AI coding agents.</p>
+<h2 id="2-error-categories">2. Error categories</h2>
+<p>MINK distinguishes at least four major categories:</p>
+<ol>
+<li>Compile-time errors</li>
+<li>Runtime errors</li>
+<li>Recoverable application errors</li>
+<li>Tooling and environment errors</li>
+</ol>
+<p>These categories must not be unnecessarily conflated.</p>
+<h2 id="3-compile-time-errors">3. Compile-Time errors</h2>
+<p>Compile-time errors include invalid syntax, type mismatches, invalid imports, unresolved names, invalid generic constraints, exhaustiveness failures, invalid ownership operations, and other statically detectable violations.</p>
+<p>The compiler should reject invalid programs before execution whenever the problem can be proven statically.</p>
+<h2 id="4-recoverable-errors">4. Recoverable errors</h2>
+<p>Expected application failures should normally be represented explicitly through result/error values rather than exceptions.</p>
+<p>Examples include:</p>
+<ul>
+<li>File not found</li>
+<li>Network unavailable</li>
+<li>Invalid user input</li>
+<li>Authentication failure</li>
+<li>Database failure</li>
+<li>API failure</li>
+<li>Configuration failure</li>
+</ul>
+<p>The standard error model must make these failures easy to propagate and handle.</p>
+<h2 id="5-result-based-error-handling">5. Result-Based error handling</h2>
+<p>MINK should provide a standard Result abstraction representing either success or failure.</p>
+<p>Result values must integrate with:</p>
+<ul>
+<li>Pattern matching</li>
+<li>Generic types</li>
+<li>Error propagation</li>
+<li>Async operations</li>
+<li>Standard-library APIs</li>
+<li>Compiler diagnostics</li>
+</ul>
+<h2 id="6-error-propagation">6. Error propagation</h2>
+<p>MINK should provide concise syntax for propagating recoverable errors through call chains.</p>
+<p>Error-aware code should remain readable without requiring repetitive boilerplate at every call site.</p>
+<p>The propagation mechanism must preserve the original error context.</p>
+<h2 id="7-error-context">7. Error context</h2>
+<p>Errors should support structured context.</p>
+<p>Context may include:</p>
+<ul>
+<li>Error category</li>
+<li>Stable error code</li>
+<li>Human-readable message</li>
+<li>Source location</li>
+<li>Operation being performed</li>
+<li>Relevant values where safe</li>
+<li>Underlying cause</li>
+<li>Additional metadata</li>
+<li>Suggested remediation</li>
+</ul>
+<h2 id="8-error-chains">8. Error chains</h2>
+<p>Errors should be able to preserve causal chains.</p>
+<p>For example:</p>
+<p>Application failure -&gt; database operation failed -&gt; network request failed -&gt; connection timeout</p>
+<p>The developer should be able to inspect the root cause without losing higher-level context.</p>
+<h2 id="9-error-codes">9. Error codes</h2>
+<p>Stable machine-readable error identifiers should be supported.</p>
+<p>Error codes should be suitable for:</p>
+<ul>
+<li>Programmatic handling</li>
+<li>Documentation</li>
+<li>Logging</li>
+<li>Monitoring</li>
+<li>IDE integration</li>
+<li>AI analysis</li>
+</ul>
+<p>Human-readable messages must not be treated as stable API identifiers.</p>
+<h2 id="10-exceptions">10. Exceptions</h2>
+<p>Exceptions should not be the default mechanism for ordinary recoverable application errors.</p>
+<p>An exception mechanism may exist for genuinely exceptional conditions, runtime boundaries, cancellation, or integration with external ecosystems if justified.</p>
+<p>The final exception model is an architecture decision.</p>
+<h2 id="11-panicfatal-conditions">11. Panic/Fatal conditions</h2>
+<p>MINK may provide an explicit mechanism for unrecoverable programmer or runtime conditions.</p>
+<p>Such failures must produce structured diagnostics rather than silent termination.</p>
+<p>Fatal conditions should be distinguishable from ordinary recoverable errors.</p>
+<h2 id="12-diagnostic-structure">12. Diagnostic structure</h2>
+<p>Every compiler diagnostic should have structured information internally, including:</p>
+<ul>
+<li>Severity</li>
+<li>Diagnostic code</li>
+<li>Primary source span</li>
+<li>Related source spans</li>
+<li>Message</li>
+<li>Explanation</li>
+<li>Root cause where known</li>
+<li>Suggested fixes</li>
+<li>Documentation reference where available</li>
+</ul>
+<p>Human-readable output is one presentation of this structured diagnostic model.</p>
+<h2 id="13-severity-levels">13. Severity levels</h2>
+<p>MINK tooling should support at least:</p>
+<ul>
+<li>Error</li>
+<li>Warning</li>
+<li>Information</li>
+<li>Hint</li>
+</ul>
+<p>Additional internal categories may exist without becoming public language concepts.</p>
+<h2 id="14-source-locations">14. Source locations</h2>
+<p>Diagnostics should identify precise source locations.</p>
+<p>Where possible, diagnostics should highlight the smallest meaningful span rather than an entire line or file.</p>
+<h2 id="15-related-locations">15. Related locations</h2>
+<p>Complex diagnostics should be able to reference multiple related source locations.</p>
+<p>For example, a type mismatch may identify both the expression receiving a value and the declaration that established the expected type.</p>
+<h2 id="16-explanations">16. Explanations</h2>
+<p>Important errors should explain why the compiler rejected the program rather than only stating what was rejected.</p>
+<p>Explanations should remain concise by default while allowing developers to expand deeper context.</p>
+<h2 id="17-suggested-fixes">17. Suggested fixes</h2>
+<p>Where a safe correction can be inferred, diagnostics should provide machine-applicable fixes.</p>
+<p>Examples include:</p>
+<ul>
+<li>Add missing import</li>
+<li>Rename unresolved identifier</li>
+<li>Add missing match branch</li>
+<li>Insert explicit conversion</li>
+<li>Correct argument order</li>
+<li>Add required type annotation</li>
+</ul>
+<p>Automatic fixes must never silently alter program semantics when the compiler cannot establish safety.</p>
+<h2 id="18-error-cascades">18. Error cascades</h2>
+<p>MINK should minimize misleading cascading diagnostics.</p>
+<p>When many errors originate from one root mistake, the compiler should identify the probable root cause and group or suppress dependent diagnostics when doing so improves clarity.</p>
+<h2 id="19-runtime-diagnostics">19. Runtime diagnostics</h2>
+<p>Runtime failures should provide structured information comparable to compile-time diagnostics where practical.</p>
+<p>Runtime diagnostics should include:</p>
+<ul>
+<li>Failure category</li>
+<li>Error code</li>
+<li>Message</li>
+<li>Stack trace where available</li>
+<li>Causal chain</li>
+<li>Relevant source locations</li>
+<li>Context</li>
+<li>Suggested remediation where possible</li>
+</ul>
+<h2 id="20-stack-traces">20. Stack traces</h2>
+<p>Runtime stack traces should be readable by humans and consumable by tools.</p>
+<p>They should preserve meaningful function, module, source-file, and line information in development builds.</p>
+<p>Production builds may use optimized representations while retaining useful debugging information when configured.</p>
+<h2 id="21-debug-and-release-diagnostics">21. Debug and release diagnostics</h2>
+<p>MINK should support configurable diagnostic detail.</p>
+<p>Development builds should favor maximum actionable information.</p>
+<p>Production builds should balance diagnostics, performance, privacy, binary size, and security.</p>
+<h2 id="22-privacy-and-security">22. Privacy and security</h2>
+<p>Error reporting must avoid exposing secrets by default.</p>
+<p>Passwords, tokens, cryptographic keys, authentication credentials, and sensitive user data must not automatically appear in diagnostics.</p>
+<p>Developers should have explicit mechanisms to mark sensitive values.</p>
+<h2 id="23-logging-integration">23. Logging integration</h2>
+<p>The standard error model should integrate cleanly with structured logging.</p>
+<p>Errors should be representable as structured records without requiring fragile string parsing.</p>
+<h2 id="24-idelsp-integration">24. IDE/LSP integration</h2>
+<p>Compiler diagnostics must be directly consumable by IDEs and language servers.</p>
+<p>Tooling should support:</p>
+<ul>
+<li>Inline diagnostics</li>
+<li>Quick fixes</li>
+<li>Error navigation</li>
+<li>Diagnostic filtering</li>
+<li>Related-location navigation</li>
+<li>Documentation lookup</li>
+<li>Automated fixes</li>
+</ul>
+<h2 id="25-machine-readable-diagnostics">25. Machine-Readable diagnostics</h2>
+<p>MINK tooling must provide a stable machine-readable diagnostic format.</p>
+<p>The format should support JSON or another structured representation suitable for IDEs, CI, scripts, and AI agents.</p>
+<p>Human-readable terminal output and machine-readable output must originate from the same underlying diagnostic model.</p>
+<p><strong>Implementation status (Session 279):</strong> <code>mink check --json</code> emits schema version 1 of a JSON report built from the same <code>CheckReport</code> the human renderer uses. The full field-by-field contract, including per-file source attribution, byte-accurate spans, stage names, determinism, and current limitations, is in <code>docs/compiler/DIAGNOSTICS.md</code>. Codes are the stable identifiers required by §"Error codes"; their authoritative list is the <code>code()</code> implementation of each error type (<code>src/{lexer,parser,semantics,typecheck,...}/error.rs</code>). <code>E-T44</code> (<code>CannotInferTypeArguments</code>, added in Session 279) is the most recent addition.</p>
+<p>Diagnostics without a real source location (an unreadable file, a directory argument, an I/O failure) are reported with <code>"code": null</code> and <code>"span": null</code>. Inventing a code or a location for them would be a false promise to tools.</p>
+<h2 id="26-ai-native-diagnostics">26. AI-Native diagnostics</h2>
+<p>MINK diagnostics should be exceptionally useful to AI coding agents.</p>
+<p>An AI-readable diagnostic should expose:</p>
+<ul>
+<li>Exact failure</li>
+<li>Root cause</li>
+<li>Source location</li>
+<li>Dependency/context chain</li>
+<li>Expected state</li>
+<li>Actual state</li>
+<li>Suggested fixes</li>
+<li>Relevant documentation identifiers</li>
+<li>Confidence where root-cause inference is uncertain</li>
+</ul>
+<p>The goal is to allow an AI agent to diagnose and repair a failure without scraping human-oriented terminal text.</p>
+<h2 id="27-ai-error-resolution-workflow">27. AI error resolution workflow</h2>
+<p>MINK tooling should eventually support a workflow similar to:</p>
+<ol>
+<li>Build</li>
+<li>Detect failure</li>
+<li>Produce structured diagnostic</li>
+<li>Identify root cause</li>
+<li>Suggest repair</li>
+<li>Apply repair through tooling</li>
+<li>Rebuild</li>
+<li>Run affected tests</li>
+<li>Verify resolution</li>
+<li>Report remaining failures</li>
+</ol>
+<p>AI assistance must remain optional and must never be required to compile or execute MINK programs.</p>
+<h2 id="28-web-and-application-development">28. Web and application development</h2>
+<p>MINK diagnostics should be particularly strong for backend and web application development.</p>
+<p>Tooling should eventually help diagnose:</p>
+<ul>
+<li>HTTP failures</li>
+<li>Routing problems</li>
+<li>Serialization errors</li>
+<li>Database errors</li>
+<li>Dependency failures</li>
+<li>Configuration problems</li>
+<li>Authentication/authorization issues</li>
+<li>Async failures</li>
+<li>Network failures</li>
+</ul>
+<p>Frameworks may extend the diagnostic model while preserving the core structure.</p>
+<h2 id="29-error-documentation">29. Error documentation</h2>
+<p>Public error codes and major compiler diagnostics should have searchable documentation.</p>
+<p>Documentation should explain the cause, common triggers, fixes, prevention, and relevant language concepts.</p>
+<h2 id="30-testing-error-paths">30. Testing error paths</h2>
+<p>MINK tooling should make error-path testing straightforward.</p>
+<p>Applications should be able to assert error categories, codes, causes, and structured metadata without depending on fragile human-readable messages.</p>
+<h2 id="31-error-handling-principle">31. Error handling principle</h2>
+<blockquote><p><strong>An error should tell the developer what happened, why it happened, where it happened, how to fix it, and how to prevent it.</strong></p>
+</blockquote>
+<h2 id="32-open-technical-decisions">32. Open technical decisions</h2>
+<p>The following must be finalized before architecture freeze:</p>
+<ul>
+<li>Exact Result syntax</li>
+<li>Error propagation syntax</li>
+<li>Exception model</li>
+<li>Fatal/panic model</li>
+<li>Diagnostic wire format</li>
+<li>Diagnostic code namespace</li>
+<li>Error metadata model</li>
+<li>Stack-trace representation</li>
+<li>Logging integration</li>
+<li>AI diagnostic schema</li>
+<li>Framework diagnostic extension mechanism</li>
+</ul>

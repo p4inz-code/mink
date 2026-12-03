@@ -1,0 +1,34 @@
+<h1 id="why-mink-exists">Why MINK exists</h1>
+<p>MINK is a programming language that builds small, native Windows programs from readable source files. It is made by Atharva Patil at P4inz Interactive Labs, under the Apache License 2.0.</p>
+<h2 id="the-problem-it-goes-after">The problem it goes after</h2>
+<p>Writing a native Windows program today usually means choosing between two kinds of pain.</p>
+<ul>
+<li><strong>Easy languages</strong> need an interpreter or a runtime on the other computer. You ship a folder of files, or an installer that carries a whole language with it.</li>
+<li><strong>Systems languages</strong> give you a single fast program, but you pay for it in setup: a toolchain, a linker, header files or crates, and error messages that assume you already know why.</li>
+</ul>
+<p>MINK tries to sit between them. One small compiler produces one <code>.exe</code>. You write short source files and get errors that say what went wrong and how to fix it.</p>
+<h2 id="what-is-built-to-back-that-up">What is built to back that up</h2>
+<p>These are facts about the code in this repository, not goals.</p>
+<ul>
+<li><strong>No outside toolchain.</strong> The compiler is written in Rust with no dependencies and no unsafe code. It writes the Windows executable itself, so there is no linker or assembler to install.</li>
+<li><strong>Errors are part of the design.</strong> Every error has a code (<code>E-S01</code>, <code>E-S02</code> and so on), a plain message and an explanation: <code>mink explain E-S02</code>.</li>
+<li><strong>One format for everyone.</strong> <code>mink fmt</code> has no settings. It also checks its own output, token by token, so a format cannot change what a program does.</li>
+<li><strong>Real editor support.</strong> <code>mink lsp</code> gives errors as you type, completion, hover, rename and more, and a VS Code extension starts it for you.</li>
+<li><strong>A normal Windows citizen.</strong> <code>.mink</code> files get an icon, right-click Run, Check and Build, a New menu entry and a preview. Installing needs no administrator rights and removes cleanly.</li>
+</ul>
+<h2 id="what-mink-does-not-claim">What MINK does not claim</h2>
+<p>The project's own rule is that it makes no competitive claim without evidence. So:</p>
+<ul>
+<li>It does not claim to be faster than C, C++ or Rust. Benchmarks live in <code>docs/benchmarks</code>, and the numbers there are what you should read, not this page.</li>
+<li>It does not claim to replace Python. Python has far more libraries and decades of tooling.</li>
+<li>It targets Windows 10 and newer. Linux support is frozen.</li>
+<li>It is young. See <a href="doc-known-limitations.html"><code>KNOWN_LIMITATIONS.md</code></a> for what does not work yet.</li>
+</ul>
+<h2 id="why-one-person-is-building-it">Why one person is building it</h2>
+<p>Because the combination above did not exist in a form the author wanted to use, and because building a language end to end is the best way to learn where the real costs are. The credit for that work stays with the creator: the license requires that copies keep the copyright line and the NOTICE file.</p>
+<h2 id="where-to-go-next">Where to go next</h2>
+<ul>
+<li>Try it: the <a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/README.md">README</a>.</li>
+<li>Learn it: <a href="doc-language-basics.html"><code>language/LANGUAGE_BASICS.md</code></a>.</li>
+<li>See what is planned: <a href="https://github.com/p4inz-code/mink/tree/next-1.0.6/docs/roadmap"><code>roadmap/</code></a> and <a href="https://github.com/p4inz-code/mink/tree/next-1.0.6/docs/specs"><code>specs/</code></a>.</li>
+</ul>

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>mink fmt | MINK Docs</title>
+<meta name="description" content="mink fmt rewrites MINK source into one layout. It has no settings. Every project formats the same way, so diffs show real changes and nobody argues about spaces.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/doc-formatter.html">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<link rel="preload" href="fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK home"><img src="img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">Learn</a>
+      <a href="docs.html">Docs</a>
+      <a href="examples.html">Examples</a>
+      <a href="benchmarks.html">Benchmarks</a>
+      <a href="faq.html">FAQ</a>
+      <a href="https://github.com/p4inz-code/mink">GitHub</a>
+      <a class="cta" href="download.html">Download</a>
+    </nav>
+    <details class="menu">
+      <summary aria-label="Menu"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">Learn</a>
+        <a href="docs.html">Docs</a>
+        <a href="examples.html">Examples</a>
+        <a href="benchmarks.html">Benchmarks</a>
+        <a href="faq.html">FAQ</a>
+        <a href="https://github.com/p4inz-code/mink">GitHub</a>
+        <a class="cta" href="download.html">Download for Windows</a>
+      </div>
+    </details>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap docs-layout">
+    <aside class="docs-side" aria-label="Documentation">
+      <div class="search"><label class="sr" for="docsearch">Search the docs</label><input id="docsearch" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"><ul id="docresults" aria-live="polite"></ul></div>
+      <a class="docs-home" href="docs.html">All documentation</a>
+      <nav>
+<h4>Language</h4><ul>
+<li><a href="doc-language-basics.html">MINK Language Basics</a></li>
+<li><a href="doc-type-system.html">MINK: type system specification</a></li>
+<li><a href="doc-error-system.html">MINK: error system and diagnostics specification</a></li>
+</ul>
+<h4>Standard library</h4><ul>
+<li><a href="doc-standard-library.html">MINK Standard Library Reference</a></li>
+</ul>
+<h4>Tools</h4><ul>
+<li><a href="doc-windows-installation.html">Windows Installation and First Run</a></li>
+<li><a href="doc-vscode-extension.html">MINK for VS Code</a></li>
+<li><a href="doc-language-server.html">The MINK language server</a></li>
+<li><a href="doc-formatter.html">mink fmt</a></li>
+</ul>
+<h4>Project</h4><ul>
+<li><a href="doc-why-mink.html">Why MINK exists</a></li>
+<li><a href="doc-known-limitations.html">Known limitations and bug register</a></li>
+<li><a href="doc-positioning.html">Why choose MINK? Features, limits, and where it can win</a></li>
+<li><a href="doc-roadmap-1-1-0.html">Plan: MINK 1.1.0, the "very strong version"</a></li>
+<li><a href="doc-governance.html">MINK: governance, versioning and evolution</a></li>
+</ul>
+
+      </nav>
+    </aside>
+    <article class="docs-body prose">
+      <div class="kicker">Tools</div>
+<h1 id="mink-fmt">mink fmt</h1>
+<p><code>mink fmt</code> rewrites MINK source into one layout. It has no settings. Every project formats the same way, so diffs show real changes and nobody argues about spaces.</p>
+<div class="card has-copy"><pre class="plain">mink fmt .               # format every .mink file under the current folder
+mink fmt src\main.mink   # one file
+mink fmt --check .       # change nothing, list what would change, exit 1 if anything would
+mink fmt --diff .        # change nothing, show what would change
+mink fmt --stdin         # read source from standard input, write the result to standard output
+mink fmt --stdout a.mink # print one file's result instead of writing it
+</pre></div>
+<p>A path is always required (<code>mink fmt</code> alone is a usage error), so running it in the wrong folder cannot rewrite everything under it. Hidden folders (<code>.git</code>, <code>.mink</code>) and <code>target</code>, <code>node_modules</code> and <code>dist</code> are skipped. Exit code 0 means everything is formatted (or was formatted); 1 means <code>--check</code> or <code>--diff</code> found a change, or a file could not be formatted; 2 means the options were wrong.</p>
+<h2 id="what-it-promises">What it promises</h2>
+<p><strong>It never changes what a program says.</strong> Only white space moves. The formatter works on the token stream and puts the same tokens and the same comments back. Strings and characters are copied exactly. Before it gives a result it lexes its own output and compares it with the input, token by token and comment by comment. If anything differs, it refuses, writes nothing and says so. That case would be a bug in <code>mink fmt</code>.</p>
+<p>It also refuses a file that does not lex, such as an unterminated string, and names the line. Fix that first.</p>
+<p>Formatting twice gives the same result as formatting once. Files are written through a temporary file and renamed, so an interrupted run never leaves half a file. Windows line endings and a byte-order mark are kept as they were.</p>
+<h2 id="the-layout">The layout</h2>
+<ul>
+<li>Four spaces for each level, no tabs, no trailing white space, one newline at the end of the file.</li>
+<li><code>{</code> stays on the line of its header. <code>} else {</code> stays together when the block before it spans several lines.</li>
+<li>Spaces around binary operators and after commas and colons. None inside parentheses and brackets, and none around <code>.</code>, <code>::</code>, <code>?</code> and ranges (<code>0..n</code>). Unary operators hug what they apply to: <code>-x</code>, <code>&amp;x</code>, <code>*p</code>, <code>!ok</code>.</li>
+<li>A space after <code>if</code>, <code>while</code>, <code>match</code>, <code>for</code> and <code>return</code> before a parenthesis, none after a function name.</li>
+<li>At most one blank line anywhere, none just after <code>{</code> or just before <code>}</code>, and one blank line between top-level items. Header comments keep their blank line before the first item.</li>
+<li>Comments keep their text. A comment after code is one space away from it. A comment on its own line moves to the indent of the code around it.</li>
+</ul>
+<h3 id="line-breaks-stay-where-you-put-them">Line breaks stay where you put them</h3>
+<p><code>mink fmt</code> does not reflow expressions. A statement you broke over several lines keeps its breaks. Continuation lines get one extra level of indent, and lines inside an open parenthesis or bracket hang one level from the line that opened it:</p>
+<div class="card has-copy"><pre class="code">let total = alpha +
+    beta +
+    gamma;
+let items = collect(
+    first,
+    second
+);
+</pre></div>
+<h3 id="one-statement-per-line-with-one-exception">One statement per line, with one exception</h3>
+<p>A block with more than one statement is written one statement per line:</p>
+<div class="card has-copy"><pre class="code">fn main() {
+    let a = 1;
+    let b = 2;
+}
+</pre></div>
+<p>The exception is the guard clause. A block on one line that holds a single short statement keeps its line, as long as the whole line fits in 100 characters and has no comment in it:</p>
+<div class="card has-copy"><pre class="code">if n &lt; 0 { return 0; }
+</pre></div>
+<p>A block of fields, such as <code>Point { x: 1, y: 2 }</code>, or of one expression with no <code>;</code>, stays as you wrote it.</p>
+<h3 id="where-the-tokens-cannot-tell">Where the tokens cannot tell</h3>
+<p><code>&lt;</code> and <code>&gt;</code> can be a comparison or the edges of a type (<code>Vec&lt;Int&gt;</code>), and <code>|</code> can be bit-or or a closure bar. From the tokens alone there is no way to know which, so <code>mink fmt</code> keeps the spacing you wrote around them.</p>
+<h2 id="in-an-editor">In an editor</h2>
+<p><code>mink fmt --stdin</code> is the call an editor makes for "format document": it reads the buffer from standard input and writes the formatted text to standard output. When the source cannot be formatted, it prints nothing to standard output, explains on standard error and exits with 1, so a failed format never wipes the buffer. The MINK language server and the VS Code extension use this.</p>
+<h2 id="how-it-is-tested">How it is tested</h2>
+<p>The unit tests cover each rule and the promises. Two tests run over every <code>.mink</code> file in the repository (more than 300 of them, including the standard library and the examples): each must format, format again to the same text, keep its tokens and comments, and, for the standard library and the examples, report the same number of compiler diagnostics before and after. The command-line tests cover writing, <code>--check</code>, <code>--diff</code>, <code>--stdin</code>, folders and failures.</p>
+
+      <p class="note" style="margin-top:56px">This page is generated from <a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/toolchain/FORMATTER.md">the file in the repository</a>, which is the source of truth. Found a mistake? <a href="https://github.com/p4inz-code/mink/issues/new/choose">Open an issue</a>.</p>
+    </article>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>Native Windows programs from<br>small, readable source.</div></div>
+      <div><h4>Learn</h4><ul><li><a href="learn.html">Getting started</a></li><li><a href="docs.html">Documentation</a></li><li><a href="doc-standard-library.html">Standard library</a></li><li><a href="doc-error-system.html">Error codes</a></li><li><a href="llms.txt">llms.txt</a></li><li><a href="feed.xml">Release feed</a></li></ul></div>
+      <div><h4>Project</h4><ul><li><a href="https://github.com/p4inz-code/mink">GitHub</a></li><li><a href="https://github.com/p4inz-code/mink/releases">Releases</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">Changelog</a></li><li><a href="https://github.com/p4inz-code/mink/issues">Issues</a></li></ul></div>
+      <div><h4>Site</h4><ul><li><a href="download.html">Download</a></li><li><a href="examples.html">Examples</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="faq.html">FAQ</a></li><li><a href="brand.html">Brand</a></li></ul></div>
+      <div><h4>More by P4inz</h4><ul><li><a href="https://atharvapatil.tech">Portfolio</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Apache License 2.0</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">Notice and credit</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">Security</a></li></ul></div>
+    </div>
+    <div class="credit">This page was built by a MINK program, <a href="https://github.com/p4inz-code/mink/tree/next-1.0.6/testapps/sitegen">testapps/sitegen</a>, from a template and a data file. The code samples above are the real files.<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a> &nbsp;|&nbsp; P4inz Interactive Labs. MINK and the MINK logo belong to their creator. Fonts: Atkinson Hyperlegible Next, Familjen Grotesk and IBM Plex Mono, all under the SIL Open Font License 1.1 (licenses in <a href="fonts/">fonts</a>).</div>
+  </div>
+</footer>
+
+<script src="site.js" defer></script>
+</body>
+</html>

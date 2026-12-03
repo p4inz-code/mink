@@ -86,13 +86,37 @@ if (Test-Path $resPath) {
     $old['RUST_VERSION'] = $res.info.rust
 }
 
+# The table of every release, from GitHub. Kept as it was when GitHub cannot be reached.
+try {
+    $rel = & gh api repos/p4inz-code/mink/releases --paginate 2>$null | ConvertFrom-Json
+    if ($rel) {
+        $rows = New-Object System.Text.StringBuilder
+        foreach ($r in $rel) {
+            if ($r.draft) { continue }
+            $date = ([datetime]$r.published_at).ToString('yyyy-MM-dd')
+            $files = @()
+            foreach ($a in $r.assets) {
+                if ($a.name -like '*.sha256') { continue }
+                $label = if ($a.name -like '*Setup*') { 'Setup' } elseif ($a.name -like '*portable*') { 'Portable zip' } else { $a.name }
+                $files += "<a href=""$($a.browser_download_url)"">$label</a>"
+            }
+            $filesHtml = if ($files.Count) { $files -join ' &middot; ' } else { 'npm only' }
+            [void]$rows.AppendLine("<tr><th scope=""row"">$($r.tag_name)</th><td>$date</td><td><a href=""$($r.html_url)"">Release notes</a></td><td>$filesHtml</td></tr>")
+        }
+        [System.IO.File]::WriteAllText((Join-Path $genDir 'releases_rows.html'), $rows.ToString(), (New-Object System.Text.UTF8Encoding($false)))
+        $old['LATEST_DATE'] = ([datetime]($rel | Where-Object { -not $_.draft } | Select-Object -First 1).published_at).ToString('d MMMM yyyy')
+    }
+} catch { Write-Warning 'Could not read the release list from GitHub; keeping the old table.' }
+
 $lines = @(
     '# Values for the MINK website. Written by tools\update_site_data.ps1; sitegen replaces {{NAME}} in the templates.',
     'HEADER=@@site/src/partials/header.html',
     'FOOTER=@@site/src/partials/footer.html',
-    'BENCH_ROWS=@@site/src/gen/bench_rows.html'
+    'BENCH_ROWS=@@site/src/gen/bench_rows.html',
+    'RELEASES_ROWS=@@site/src/gen/releases_rows.html',
+    'DOCCARDS=@@site/src/gen/doccards.html'
 )
-foreach ($k in @('VERSION', 'REPO_REF', 'SETUP_SHA', 'ZIP_SHA', 'SETUP_SIZE', 'ZIP_SIZE', 'RANGE_PY', 'RANGE_GO', 'RUNS', 'CPU', 'MINK_VERSION', 'PY_VERSION', 'GO_VERSION', 'RUST_VERSION')) {
+foreach ($k in @('VERSION', 'REPO_REF', 'LATEST_DATE', 'SETUP_SHA', 'ZIP_SHA', 'SETUP_SIZE', 'ZIP_SIZE', 'RANGE_PY', 'RANGE_GO', 'RUNS', 'CPU', 'MINK_VERSION', 'PY_VERSION', 'GO_VERSION', 'RUST_VERSION')) {
     if ($old.ContainsKey($k)) { $lines += "$k=$($old[$k])" }
 }
 $lines += @(

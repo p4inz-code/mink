@@ -1,0 +1,144 @@
+<h1 id="windows-installation-and-first-run">Windows Installation and First Run</h1>
+<p><strong>Platform:</strong> Windows x64 only. Linux is not supported by this package. <strong>Audited:</strong> 2026-11-05 against the published <code>@p4inz-code/mink@1.0.4</code> artifact and the then-current 1.0.4 repository build. <strong>Current repository build:</strong> <strong>1.0.5</strong>, unpublished. The install examples below intentionally pin the published <code>1.0.4</code> artifact, which is what the registry still serves; a repository build prints <code>mink 1.0.5</code>. <strong>Companion documents:</strong> <a href="doc-language-basics.html"><code>LANGUAGE_BASICS.md</code></a>, <a href="doc-standard-library.html"><code>STANDARD_LIBRARY_REFERENCE.md</code></a>, <a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/language/DEBUGGING_AND_TESTING.md"><code>DEBUGGING_AND_TESTING.md</code></a>.</p>
+<blockquote><p><strong>Published 1.0.4 caveat (important).</strong></p>
+<p>npm <code>1.0.4</code> is the tag <code>v1.0.4</code> artifact: 28 files, no <code>windows/</code></p>
+<p>directory, and pre-fix <code>strings.mink</code> / <code>environment.mink</code>. On that artifact</p>
+<p><code>str_trim</code> over a heap string exits 106 (<code>E-R06</code>) and <code>mod environment;</code></p>
+<p>fails <code>E-P01</code>. The repository HEAD contains the fixes but has no published</p>
+<p>version yet. Use the published package for intrinsic-only programs, or build</p>
+<p>from the repository if you need the audited standard library. A corrected</p>
+<p>release is required; 1.0.4 will not be republished in place.</p>
+</blockquote>
+<h2 id="1-requirements">1. Requirements</h2>
+<ul>
+<li>Windows x64 (the package declares <code>os: win32</code>, <code>cpu: x64</code>).</li>
+<li>Node.js 18 or newer and npm.</li>
+<li>No administrator rights for a per-user/prefix installation.</li>
+<li>A terminal in the project directory. PowerShell examples are shown.</li>
+</ul>
+<p>The compiler is a native <code>bin/mink.exe</code>; Node is used only to install and launch the package.</p>
+<h2 id="2-install-without-changing-the-machine-path">2. Install without changing the machine PATH</h2>
+<p>This is the form verified in the audit: an isolated prefix, then the declared executable.</p>
+<div class="card has-copy"><pre class="plain">$Prefix = "$env:LOCALAPPDATA\mink\1.0.4"
+npm install --prefix $Prefix "@p4inz-code/mink@1.0.4"
+$Mink = "$Prefix\node_modules\@p4inz-code\mink\bin\mink.exe"
+&amp; $Mink --version
+</pre></div>
+<p>Expected:</p>
+<div class="card has-copy"><pre class="plain">mink 1.0.4
+</pre></div>
+<p>The package also creates <code>node_modules\.bin\mink.cmd</code>. A global install (<code>npm install -g</code>) was <strong>not tested</strong> in this audit; use it only if your npm global prefix is writable without elevation. If <code>mink --version</code> prints <code>1.0.2</code>, that is an older unsupported install and is not interchangeable with 1.0.4. (Session 217 re-ran this prefix install against the registry: 28 files, 26 <code>stdlib/</code> modules, no <code>windows/</code>, and <code>mink --version</code> printed <code>mink 1.0.4</code>.)</p>
+<h2 id="3-first-program">3. First program</h2>
+<div class="card has-copy"><pre class="plain">New-Item -ItemType Directory -Force C:\work\hello | Out-Null
+Set-Location C:\work\hello
+@'
+fn main() -&gt; Int {
+    rt_print_int(42);
+    return 0;
+}
+'@ | Set-Content -Encoding ASCII hello.mink
+&amp; $Mink build hello.mink
+.\hello.exe
+</pre></div>
+<p>Expected output:</p>
+<div class="card has-copy"><pre class="plain">42
+</pre></div>
+<p><code>build</code> writes <code>hello.exe</code> beside the source. Run it from the same directory (or give its path). Paths containing spaces work; keep the executable path quoted when it is stored in a variable or passed to another program.</p>
+<h2 id="4-standard-library-example">4. Standard-library example</h2>
+<div class="card has-copy"><pre class="plain">@'
+mod strings;
+
+fn main() -&gt; Int {
+    let s = str_trim(rt_str_concat("  hi  ", ""));
+    rt_print_str(s);
+    rt_str_free(s);
+    return 0;
+}
+'@ | Set-Content -Encoding ASCII stdlib.mink
+&amp; $Mink build stdlib.mink
+.\stdlib.exe
+</pre></div>
+<p>With the <strong>repository build</strong> (or a corrected future package) the output is:</p>
+<div class="card has-copy"><pre class="plain">hi
+</pre></div>
+<p>With the <strong>published 1.0.4 artifact</strong> the same program prints <code>hi</code> and then exits 106:</p>
+<div class="card has-copy"><pre class="plain">mink: runtime error[E-R06]: memory leak: live allocations remain at exit
+</pre></div>
+<p>That is the published-1.0.4 caveat above, not a mistake in the program.</p>
+<p>To use the repository instead:</p>
+<div class="card has-copy"><pre class="plain">git clone https://github.com/p4inz-code/mink.git
+Set-Location mink
+cargo build --release
+.\target\release\mink.exe --version
+</pre></div>
+<p>Run the repository compiler from the repository root so it can find <code>stdlib/</code>, or use the package bundle. Do not copy individual modules into a project unless you intend to shadow the bundled module.</p>
+<h2 id="5-mink-file-association">5. <code>.mink</code> file association</h2>
+<p>MINK can give <code>.mink</code> files their own identity in Windows: the MINK icon at every size, right-click entries (Run, Check, Build, Edit), <strong>New &gt; MINK Source File</strong>, preview and search support, and a <strong>MINK</strong> entry under Settings &gt; Apps &gt; Default apps. It is <strong>per user</strong>, reversible, and double-clicking a <code>.mink</code> file opens an editor; it never runs the file.</p>
+<p><code>.mink</code> is the only extension MINK registers. <code>mink.toml</code> and <code>mink.lock</code> are identified by file name, so associating them would take over every <code>.toml</code> and <code>.lock</code> file on the machine.</p>
+<blockquote><p>The published <code>1.0.2</code> and <code>1.0.4</code> packages do <strong>not</strong> contain the <code>windows/</code> folder or the</p>
+<p><code>setup</code> command. This section describes the 1.0.5 release. Until it is published, the same thing</p>
+<p>works from a repository checkout with the script named at the end of this section.</p>
+</blockquote>
+<h3 id="use-mink-setup">Use <code>mink setup</code></h3>
+<div class="card has-copy"><pre class="plain">mink setup            # asks a few questions
+mink setup --yes      # takes every default without asking
+mink setup --status   # shows what is set up
+mink setup --remove   # takes it all away again
+</pre></div>
+<p>The questions use numbered lists (<code>1 2 3</code>, <code>1-3</code>, <code>all</code>, <code>none</code>; Enter keeps the marked ones) and <code>y</code>/<code>n</code> for yes or no. If you install with <code>npm install -g</code>, an install step runs <code>mink setup --auto</code> for you. It asks nothing, keeps the choices of an earlier setup and only renews the stored paths. It never takes <code>.mink</code> away from another program. Set <code>MINK_SKIP_SETUP=1</code> before installing to skip it. <code>mink setup --help</code> lists every option.</p>
+<p>Things worth knowing:</p>
+<ul>
+<li>Setup writes under <code>HKCU</code> only. It needs no administrator rights and leaves <code>HKLM</code> alone.</li>
+<li>If another program already owns <code>.mink</code>, setup says so and stops. <code>--force</code> takes it over and <code>--remove</code> gives it back. That program's own entries are left alone either way.</li>
+<li>With the right-click entries on, double-click opens Notepad, or the editor you choose. Turn the entries off and Windows asks which app to use the first time. If you have already told Windows which app to use, that choice wins.</li>
+<li>Setup can add the folder holding <code>mink.exe</code> to your own PATH. Open a new terminal afterwards.</li>
+<li>The icon and the entries store absolute paths. After you move or reinstall MINK, run <code>mink setup --auto</code> (or <code>mink setup</code>) again.</li>
+</ul>
+<h3 id="what-it-runs">What it runs</h3>
+<p><code>mink setup</code> runs <code>windows\register-mink-filetype.ps1</code> from the MINK folder, which you can also run yourself. Its switches are documented in <code>npm/mink/windows/README.md</code>.</p>
+<div class="card has-copy"><pre class="plain">powershell -NoProfile -ExecutionPolicy Bypass -File .\npm\mink\windows\register-mink-filetype.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\npm\mink\windows\register-mink-filetype.ps1 -Uninstall
+</pre></div>
+<p>The behaviour is checked by <code>validation/windows_filetype/verify_filetype_association.ps1</code> (191 checks): it builds a throwaway install, registers it, asks Windows itself what it sees, opens a real file by double-click, runs a registered right-click command with the real compiler and puts your registry back exactly as it found it. Do not hand-edit <code>HKCU\Software\Classes\.mink</code> or <code>MINK.SourceFile</code>, and do not associate <code>.mink</code> with <code>mink.exe</code> directly: the compiler is not an editor, and a bare association can run source unexpectedly.</p>
+<h3 id="the-setup-file-and-the-portable-zip">The setup file and the portable zip</h3>
+<p>Besides npm, the 1.0.5 release comes as a Windows setup file and a portable zip. (Neither exists for 1.0.4.)</p>
+<ul>
+<li><strong><code>mink-Setup-&lt;version&gt;.exe</code></strong> opens a setup window with the steps Welcome, Location, Options, Install and Finish. The last choices are the Windows ones (icon, right-click entries, New menu, preview, Default apps, PATH, editor), the same ones <code>mink setup</code> asks about. It installs for your account in <code>%LOCALAPPDATA%\Programs\MINK</code> without administrator rights, and adds MINK to Apps &amp; features so you can remove it from there.</li>
+<li><strong><code>mink-&lt;version&gt;-portable.zip</code></strong> is the same files with nothing installed. Unzip it anywhere, run <code>bin\mink.exe</code>, and run <code>bin\mink.exe setup</code> if you want the icon and the PATH.</li>
+<li>Each file has a <code>.sha256</code> next to it on the release page. To check one: <code>certutil -hashfile mink-Setup-1.0.5.exe SHA256</code>.</li>
+<li>The setup file is not code-signed, so Windows SmartScreen may ask you to confirm it. Signing is planned.</li>
+</ul>
+<p>For scripts, the setup file takes <code>/SILENT</code> (or <code>--silent</code>) and passes every other switch to MINK:</p>
+<div class="card has-copy"><pre class="plain">mink-Setup-1.0.5.exe /SILENT --dir C:\Tools\MINK --no-path --editor notepad
+</pre></div>
+<div class="tablewrap"><table><thead><tr><th>Switch</th><th>Effect</th></tr></thead><tbody>
+<tr><td><code>--dir &lt;folder&gt;</code></td><td>where to install</td></tr>
+<tr><td><code>--no-association</code></td><td>do not set up the <code>.mink</code> file type</td></tr>
+<tr><td><code>--no-context-menu</code>, <code>--no-new-menu</code>, <code>--no-preview</code>, <code>--no-default-apps</code></td><td>leave that part out</td></tr>
+<tr><td><code>--no-path</code></td><td>do not touch your PATH</td></tr>
+<tr><td><code>--editor &lt;path&gt;</code> (or <code>notepad</code>)</td><td>what double-click opens</td></tr>
+<tr><td><code>--log &lt;file&gt;</code></td><td>write what happened to a file</td></tr>
+<tr><td><code>--uninstall</code></td><td>remove MINK</td></tr>
+</tbody></table></div>
+<p>It exits with 0 when it worked. A folder that already holds other files is refused, and a damaged download is refused before anything is written. The full list of switches and exit codes is in <a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/implementation/INSTALLER.md"><code>docs/implementation/INSTALLER.md</code></a>.</p>
+<h3 id="more-than-one-version">More than one version</h3>
+<p>The installer keeps every version in its own folder, so a new version never overwrites one that is running. <code>mink versions</code> lists them and <code>mink use &lt;version&gt;</code> changes the default. To pin a project, put the version on the first line of a <code>.mink-version</code> file in the project folder, for example <code>1.0.4</code>. The <code>MINK_VERSION</code> variable overrides both. A <code>mink.exe</code> that did not come from the installer (an npm install, a portable folder) is just the version it is.</p>
+<h3 id="updating">Updating</h3>
+<p><code>mink upgrade --check</code> tells you whether a newer version exists. MINK contacts the network only when you run it, and only <code>api.github.com</code> and <code>github.com</code>. If you installed with npm it prints <code>npm install -g @p4inz-code/mink@latest</code> for you to run in a new terminal, because Windows will not let npm replace the program that is running it. An installer install downloads the new installer, checks its SHA-256 against the checksum published beside it, and only then starts it.</p>
+<h2 id="6-troubleshooting">6. Troubleshooting</h2>
+<div class="tablewrap"><table><thead><tr><th>Symptom</th><th>Meaning / action</th></tr></thead><tbody>
+<tr><td><code>mink 1.0.2</code></td><td>Older, unsupported package. Install 1.0.4 from the registry or use the repository build.</td></tr>
+<tr><td><code>str_trim</code> prints then exit 106</td><td>Published 1.0.4 has the pre-fix <code>strings.mink</code>; use the repository build or wait for the corrected release.</td></tr>
+<tr><td><code>E-P01</code> on <code>mod environment;</code></td><td>Published 1.0.4 has the old module; use the repository build.</td></tr>
+<tr><td><code>mink setup</code> says it cannot find <code>register-mink-filetype.ps1</code></td><td>The package you installed has no <code>windows</code> folder (1.0.2 and 1.0.4 omit it). Install 1.0.5 or later, or use a repository checkout.</td></tr>
+<tr><td><code>.mink</code> files show a generic icon</td><td>No association exists, or its <code>DefaultIcon</code> points at a package directory that has moved. Run <code>mink setup --auto</code> (or re-run <code>register-mink-filetype.ps1</code>) from the current checkout or package, then refresh the icon cache (see <code>docs/brand/BRAND_AND_WINDOWS_INTEGRATION.md</code> §5, §5.2).</td></tr>
+<tr><td><code>mink</code> not found</td><td>The prefix install does not add itself to <code>PATH</code>; invoke the full <code>bin\mink.exe</code> path or add its directory deliberately.</td></tr>
+<tr><td>Build succeeds but run fails with E-R06</td><td>A <code>Str</code> returned by a helper was not freed exactly once. See the ownership cheat sheet in the standard-library reference.</td></tr>
+</tbody></table></div>
+<h2 id="7-version-and-support-boundary">7. Version and support boundary</h2>
+<ul>
+<li><strong>Published 1.0.4:</strong> intrinsic-only programs and CLI basics verified; stdlib and Windows association are not distribution-equivalent to HEAD.</li>
+<li><strong>Repository HEAD (<code>1.0.5</code> in the manifest, unpublished):</strong> the 12/12 application verifier, fixed <code>strings</code> and <code>environment</code> modules and the Windows association harness 88/88 were audited at the 1.0.4 baseline and still describe the source; the current build reports <code>mink 1.0.5</code> and the Session 213 release verification passes.</li>
+<li><strong>1.0.2:</strong> unsupported.</li>
+<li><strong>Linux:</strong> not supported by this package.</li>
+</ul>

@@ -248,3 +248,49 @@ pre.plain { margin: 0; padding: 20px 22px; font-size: 14.5px; line-height: 1.6; 
 .bench .mink .fill { background: var(--metal); }
 .bench .mink { color: #fff; }
 .bench .ms { text-align: right; }
+
+/* documentation pages and search */
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.docs-layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 56px; padding-top: 48px; padding-bottom: 80px; align-items: start; }
+.docs-side { position: sticky; top: 90px; max-height: calc(100vh - 110px); overflow: auto; scrollbar-width: thin; scrollbar-color: #2e2f35 transparent; padding-right: 8px; }
+.docs-side h4 { margin: 22px 0 8px; font: 500 12px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--faint); }
+.docs-side ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.docs-side nav a { display: block; padding: 7px 10px; margin: 0 -10px; border-radius: 8px; color: var(--muted); text-decoration: none; font-size: 15.5px; line-height: 1.35; }
+.docs-side nav a:hover { color: #fff; background: rgba(255,255,255,.06); }
+.docs-side .docs-home { display: block; margin: 16px 0 0; padding: 7px 0; color: #fff; font-weight: 600; text-decoration: none; }
+.search { position: relative; }
+.search input { width: 100%; min-height: 44px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line-strong); background: rgba(255,255,255,.04); color: #fff; font: 400 16px var(--body); }
+.search input::placeholder { color: var(--faint); }
+.search input:focus { outline: 2px solid #fff; outline-offset: 2px; }
+#docresults { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 2px; }
+#docresults:empty { display: none; }
+#docresults a { display: block; padding: 9px 12px; border-radius: 8px; text-decoration: none; background: rgba(255,255,255,.03); }
+#docresults a:hover, #docresults a:focus-visible { background: rgba(255,255,255,.09); }
+#docresults span { display: block; color: #fff; font-size: 15px; }
+#docresults small { color: var(--faint); font-size: 13px; }
+.docs-hero-search { max-width: 640px; margin-top: 30px; }
+.docs-hero-search input { min-height: 54px; font-size: 18px; }
+.docs-body { max-width: 840px; min-width: 0; }
+.docs-body h1 { font: 600 clamp(30px, 4vw, 46px)/1.12 var(--head); letter-spacing: -.015em; margin: 10px 0 18px; }
+.docs-body h2 { font: 600 28px/1.2 var(--head); margin: 52px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); }
+.docs-body h3 { font: 600 21px/1.3 var(--head); margin: 34px 0 8px; }
+.docs-body h4, .docs-body h5 { font: 600 17px/1.4 var(--body); margin: 24px 0 6px; color: #fff; }
+.docs-body p, .docs-body li { color: var(--muted); }
+.docs-body ul, .docs-body ol { padding-left: 1.4em; display: grid; gap: 6px; margin: 12px 0; }
+.docs-body strong { color: #fff; font-weight: 600; }
+.docs-body a { color: #fff; }
+.docs-body code { font: 500 .9em var(--mono); background: rgba(255,255,255,.07); border: 1px solid var(--line); padding: .1em .4em; border-radius: 6px; color: #fff; overflow-wrap: anywhere; }
+.docs-body pre code { background: none; border: 0; padding: 0; }
+.docs-body blockquote { margin: 18px 0; padding: 4px 18px; border-left: 3px solid var(--line-strong); background: rgba(255,255,255,.03); border-radius: 0 10px 10px 0; }
+.docs-body hr { border: 0; border-top: 1px solid var(--line); margin: 36px 0; }
+.docs-body .card { margin: 16px 0; }
+.tablewrap { overflow-x: auto; margin: 18px 0; border: 1px solid var(--line-strong); border-radius: 12px; background: rgba(255,255,255,.02); scrollbar-width: thin; scrollbar-color: #2e2f35 transparent; }
+.tablewrap table { border-collapse: collapse; width: 100%; font-size: 15px; }
+.tablewrap th, .tablewrap td { text-align: left; vertical-align: top; padding: 10px 14px; border-bottom: 1px solid var(--line); color: var(--muted); }
+.tablewrap th { color: #fff; font: 600 13px var(--mono); letter-spacing: .06em; background: rgba(255,255,255,.04); white-space: nowrap; }
+.tablewrap tr:last-child td { border-bottom: 0; }
+@media (max-width: 899px) {
+  .docs-layout { grid-template-columns: 1fr; gap: 24px; padding-top: 28px; }
+  .docs-side { position: static; max-height: none; }
+  .docs-side nav { display: none; }
+}

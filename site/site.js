@@ -108,4 +108,54 @@
       });
     });
   }
+
+  // Documentation search: loads the heading index once and filters it as you type.
+  var box = document.getElementById('docsearch');
+  var list = document.getElementById('docresults');
+  if (box && list) {
+    var entries = null;
+    var map = null;
+    var load = function () {
+      if (entries) return Promise.resolve();
+      return Promise.all([fetch('search-index.json').then(function (r) { return r.json(); }), fetch('docs-map.json').then(function (r) { return r.json(); })])
+        .then(function (r) { entries = r[0]; map = r[1]; })
+        .catch(function () { entries = []; map = {}; });
+    };
+    var render = function () {
+      var q = box.value.trim().toLowerCase();
+      list.textContent = '';
+      if (q.length < 2 || !entries) return;
+      var words = q.split(/\s+/);
+      var scored = [];
+      entries.forEach(function (e) {
+        var title = e.t.toLowerCase();
+        var ok = words.every(function (w) { return title.indexOf(w) >= 0; });
+        if (!ok) return;
+        var score = (title === q ? 0 : title.indexOf(q) === 0 ? 1 : title.indexOf(q) > 0 ? 2 : 3) * 10 + e.l;
+        scored.push({ e: e, s: score });
+      });
+      scored.sort(function (a, b) { return a.s - b.s; });
+      scored.slice(0, 12).forEach(function (x) {
+        var doc = map[x.e.d];
+        if (!doc) return;
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = doc.file + '#' + x.e.a;
+        var t = document.createElement('span'); t.textContent = x.e.t;
+        var d = document.createElement('small'); d.textContent = doc.title;
+        a.appendChild(t); a.appendChild(d); li.appendChild(a); list.appendChild(li);
+      });
+      if (!list.children.length) {
+        var none = document.createElement('li');
+        var s = document.createElement('small'); s.style.padding = '6px 12px'; s.style.display = 'block'; s.textContent = 'No headings match. Try fewer words.';
+        none.appendChild(s); list.appendChild(none);
+      }
+    };
+    box.addEventListener('focus', load);
+    box.addEventListener('input', function () { load().then(render); });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === '/' && document.activeElement !== box && !/input|textarea/i.test(document.activeElement.tagName)) { ev.preventDefault(); box.focus(); }
+      if (ev.key === 'Escape' && document.activeElement === box) { box.value = ''; list.textContent = ''; box.blur(); }
+    });
+  }
 })();

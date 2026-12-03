@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Documentation | MINK</title>
+<meta name="description" content="The MINK language guide, standard library reference, error codes, tools and project papers, searchable.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/docs.html">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<link rel="preload" href="fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK home"><img src="img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">Learn</a>
+      <a href="docs.html">Docs</a>
+      <a href="examples.html">Examples</a>
+      <a href="benchmarks.html">Benchmarks</a>
+      <a href="faq.html">FAQ</a>
+      <a href="https://github.com/p4inz-code/mink">GitHub</a>
+      <a class="cta" href="download.html">Download</a>
+    </nav>
+    <details class="menu">
+      <summary aria-label="Menu"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">Learn</a>
+        <a href="docs.html">Docs</a>
+        <a href="examples.html">Examples</a>
+        <a href="benchmarks.html">Benchmarks</a>
+        <a href="faq.html">FAQ</a>
+        <a href="https://github.com/p4inz-code/mink">GitHub</a>
+        <a class="cta" href="download.html">Download for Windows</a>
+      </div>
+    </details>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" style="padding-bottom:30px">
+    <div class="wrap" style="grid-template-columns:1fr">
+      <div>
+        <span class="eyebrow">Documentation</span>
+        <h1 style="font-size:clamp(34px,4.6vw,60px)">Everything is written down.</h1>
+        <p class="lead">The language guide, the standard library, every error code, the tools and the project papers. Generated from the files in the repository, so it matches the version you have.</p>
+        <div class="search docs-hero-search"><label class="sr" for="docsearch">Search the docs</label><input id="docsearch" type="search" placeholder="Search the docs, for example json_parse or E-R06" autocomplete="off" spellcheck="false"><ul id="docresults" aria-live="polite"></ul></div>
+      </div>
+    </div>
+  </section>
+  <section style="padding-top:0">
+    <div class="wrap">
+<div class="kicker" style="margin-top:40px">Language</div><div class="grid" style="margin-top:16px">
+<a class="card feature" href="doc-language-basics.html"><h3>MINK Language Basics</h3><p>Applies to: MINK 1.0.5 (current repository build) and MINK 1.0.4 (published npm package), Windows x86_64. The reference was written against the 1.0.4 repository build;...</p></a>
+<a class="card feature" href="doc-type-system.html"><h3>MINK: type system specification</h3><p>Status: Planning / Specification Version: 0.1.0</p></a>
+<a class="card feature" href="doc-error-system.html"><h3>MINK: error system and diagnostics specification</h3><p>Status: Planning / Specification Version: 0.1.0</p></a>
+</div>
+<div class="kicker" style="margin-top:40px">Standard library</div><div class="grid" style="margin-top:16px">
+<a class="card feature" href="doc-standard-library.html"><h3>MINK Standard Library Reference</h3><p>Applies to: MINK 1.0.5 (current repository build) and MINK 1.0.4 (published npm package). The module contracts below were audited on 2026-11-05 (M6 Session 178) agains...</p></a>
+</div>
+<div class="kicker" style="margin-top:40px">Tools</div><div class="grid" style="margin-top:16px">
+<a class="card feature" href="doc-windows-installation.html"><h3>Windows Installation and First Run</h3><p>Platform: Windows x64 only. Linux is not supported by this package. Audited: 2026-11-05 against the published @p4inz-code/mink@1.0.4 artifact and the then-current 1.0....</p></a>
+<a class="card feature" href="doc-vscode-extension.html"><h3>MINK for VS Code</h3><p>The extension lives in editors/vscode. It adds colours, snippets and commands, and starts the MINK language server (mink lsp) for everything else.</p></a>
+<a class="card feature" href="doc-language-server.html"><h3>The MINK language server</h3><p>mink lsp starts a language server that talks the Language Server Protocol over standard input and output. An editor starts it for you. You do not run it by hand.</p></a>
+<a class="card feature" href="doc-formatter.html"><h3>mink fmt</h3><p>mink fmt rewrites MINK source into one layout. It has no settings. Every project formats the same way, so diffs show real changes and nobody argues about spaces.</p></a>
+</div>
+<div class="kicker" style="margin-top:40px">Project</div><div class="grid" style="margin-top:16px">
+<a class="card feature" href="doc-why-mink.html"><h3>Why MINK exists</h3><p>MINK is a programming language that builds small, native Windows programs from readable source files. It is made by Atharva Patil at P4inz Interactive Labs, under the ...</p></a>
+<a class="card feature" href="doc-known-limitations.html"><h3>Known limitations and bug register</h3><p>What does not work yet, what behaves in a surprising way, and what looks like a bug but is the test machine. Each line says whether it is fixed, planned or accepted.</p></a>
+<a class="card feature" href="doc-positioning.html"><h3>Why choose MINK? Features, limits, and where it can win</h3><p>Status: Working paper, 2026-11-22. For the owner. Facts are from this repository and from measurements on one PC; where something about another language is general kno...</p></a>
+<a class="card feature" href="doc-roadmap-1-1-0.html"><h3>Plan: MINK 1.1.0, the "very strong version"</h3><p>Status: Plan, written 2026-12-03 from the owner's brief. 1.1.0 is the release the flagship demo and the big public push wait for. Nothing here is built yet except wher...</p></a>
+<a class="card feature" href="doc-governance.html"><h3>MINK: governance, versioning and evolution</h3><p>Status: Planning / Specification Version: 0.1.0</p></a>
+</div>
+
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>Native Windows programs from<br>small, readable source.</div></div>
+      <div><h4>Learn</h4><ul><li><a href="learn.html">Getting started</a></li><li><a href="docs.html">Documentation</a></li><li><a href="doc-standard-library.html">Standard library</a></li><li><a href="doc-error-system.html">Error codes</a></li><li><a href="llms.txt">llms.txt</a></li><li><a href="feed.xml">Release feed</a></li></ul></div>
+      <div><h4>Project</h4><ul><li><a href="https://github.com/p4inz-code/mink">GitHub</a></li><li><a href="https://github.com/p4inz-code/mink/releases">Releases</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">Changelog</a></li><li><a href="https://github.com/p4inz-code/mink/issues">Issues</a></li></ul></div>
+      <div><h4>Site</h4><ul><li><a href="download.html">Download</a></li><li><a href="examples.html">Examples</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="faq.html">FAQ</a></li><li><a href="brand.html">Brand</a></li></ul></div>
+      <div><h4>More by P4inz</h4><ul><li><a href="https://atharvapatil.tech">Portfolio</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Apache License 2.0</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">Notice and credit</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">Security</a></li></ul></div>
+    </div>
+    <div class="credit">This page was built by a MINK program, <a href="https://github.com/p4inz-code/mink/tree/next-1.0.6/testapps/sitegen">testapps/sitegen</a>, from a template and a data file. The code samples above are the real files.<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a> &nbsp;|&nbsp; P4inz Interactive Labs. MINK and the MINK logo belong to their creator. Fonts: Atkinson Hyperlegible Next, Familjen Grotesk and IBM Plex Mono, all under the SIL Open Font License 1.1 (licenses in <a href="fonts/">fonts</a>).</div>
+  </div>
+</footer>
+
+<script src="site.js" defer></script>
+</body>
+</html>

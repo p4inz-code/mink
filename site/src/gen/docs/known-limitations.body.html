@@ -1,0 +1,38 @@
+<h1 id="known-limitations-and-bug-register">Known limitations and bug register</h1>
+<p>What does not work yet, what behaves in a surprising way, and what looks like a bug but is the test machine. Each line says whether it is fixed, planned or accepted.</p>
+<h2 id="language-and-compiler">Language and compiler</h2>
+<div class="tablewrap"><table><thead><tr><th>ID</th><th>What</th><th>Status</th></tr></thead><tbody>
+<tr><td>L1</td><td>All modules are flattened into one namespace. Two modules that declare the same name collide (<code>E-S02</code>).</td><td>Accepted for 1.0.5. Real namespaces are planned.</td></tr>
+<tr><td>L2</td><td><code>pub</code> is parsed but not enforced. Every name in a loaded module is visible.</td><td>Accepted for 1.0.5. Planned with namespaces.</td></tr>
+<tr><td>L3</td><td>A local <code>foo.mink</code> next to your program used to silently replace the standard-library <code>foo</code> module and break the program in confusing ways.</td><td>Fixed in 1.0.5. The compiler now says which module won and which one lost.</td></tr>
+<tr><td>L4</td><td><code>module::name</code> calls work, but the module must be declared with <code>mod module;</code> in the same file.</td><td>Accepted.</td></tr>
+<tr><td>L5</td><td>No debug information in built programs, so a debugger shows no source lines.</td><td>Planned. Spec: <a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/specs/DOC_AND_DEBUG_SPEC.md"><code>specs/DOC_AND_DEBUG_SPEC.md</code></a>.</td></tr>
+<tr><td>L6</td><td>No package registry. Packages install from local folders.</td><td>Planned. Spec: <a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/specs/PACKAGE_REGISTRY_SPEC.md"><code>specs/PACKAGE_REGISTRY_SPEC.md</code></a>.</td></tr>
+<tr><td>L7</td><td>No <code>mink doc</code>.</td><td>Planned. Spec: <a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/specs/DOC_AND_DEBUG_SPEC.md"><code>specs/DOC_AND_DEBUG_SPEC.md</code></a>.</td></tr>
+</tbody></table></div>
+<h2 id="platform-and-distribution">Platform and distribution</h2>
+<div class="tablewrap"><table><thead><tr><th>ID</th><th>What</th><th>Status</th></tr></thead><tbody>
+<tr><td>P1</td><td>Windows 10 and newer only. Linux is frozen.</td><td>By design.</td></tr>
+<tr><td>P2</td><td>The installer and <code>mink.exe</code> are unsigned. Windows SmartScreen may warn on first run.</td><td>Planned.</td></tr>
+<tr><td>P3</td><td>Setup uses a local window in Microsoft Edge, so its title bar and border are Edge's. If Edge is missing it prints a local address to open instead.</td><td>Planned: <a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/implementation/SETUP_WINDOW_PLAN.md"><code>implementation/SETUP_WINDOW_PLAN.md</code></a>.</td></tr>
+</tbody></table></div>
+<h2 id="editor-tooling">Editor tooling</h2>
+<div class="tablewrap"><table><thead><tr><th>ID</th><th>What</th><th>Status</th></tr></thead><tbody>
+<tr><td>E1</td><td>The language server checks the whole program from the open file on every change. Very large programs may feel slow.</td><td>Accepted.</td></tr>
+<tr><td>E2</td><td>No semantic highlighting, code actions or workspace-wide symbol search.</td><td>Planned.</td></tr>
+<tr><td>E3</td><td>The VS Code extension is packaged but not published to the Marketplace.</td><td>Waiting on the owner.</td></tr>
+<tr><td>E4</td><td>Only VS Code has an extension. Other editors can use <code>mink lsp</code> directly.</td><td>Other editors come later.</td></tr>
+</tbody></table></div>
+<h2 id="the-test-machine-not-mink">The test machine, not MINK</h2>
+<p>These show up on the author's development PC and are not product bugs.</p>
+<div class="tablewrap"><table><thead><tr><th>ID</th><th>What</th><th>Workaround</th></tr></thead><tbody>
+<tr><td>T1</td><td><code>rustc</code> sometimes crashes with <code>STATUS_ACCESS_VIOLATION</code> or <code>STATUS_ILLEGAL_INSTRUCTION</code> during a build.</td><td>Run the build again with fewer jobs.</td></tr>
+<tr><td>T2</td><td>The environment variable <code>NoDefaultCurrentDirectoryInExePath</code> makes a few tests that start <code>mink</code> by name fail.</td><td>Run the tests with that variable unset.</td></tr>
+<tr><td>T3</td><td>A few tests call <code>file</code>, which is not on a plain Windows PATH.</td><td>Install Git for Windows' tools, or skip those tests.</td></tr>
+<tr><td>T4</td><td>Git Bash collapses backslashes inside here-documents.</td><td>Write files with an editor tool or PowerShell.</td></tr>
+</tbody></table></div>
+<h2 id="rules-learned-the-hard-way">Rules learned the hard way</h2>
+<ul>
+<li>A command that rewrites files must never default to the current folder. <code>mink fmt</code> needs an explicit path (<code>mink fmt .</code>) for that reason.</li>
+<li>After a full test run, check <code>git status</code> for files you did not mean to change.</li>
+</ul>
