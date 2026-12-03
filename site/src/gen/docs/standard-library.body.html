@@ -1,5 +1,5 @@
 <h1 id="mink-standard-library-reference">MINK Standard Library Reference</h1>
-<p><strong>Applies to:</strong> MINK 1.0.5 (current repository build) and MINK 1.0.4 (published npm package). The module contracts below were audited on 2026-11-05 (M6 Session 178) against the then-current 1.0.4 repository build and a 1.0.2 install; audit-time versions are kept where they are part of the evidence. <strong>Status:</strong> Developer reference, audited 2026-11-05 (M6 Session 178); current version line re-checked 2026-11-08 (Session 217). <strong>Companion documents:</strong> <a href="doc-language-basics.html"><code>LANGUAGE_BASICS.md</code></a> for runtime semantics, <a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/language/DEBUGGING_AND_TESTING.md"><code>DEBUGGING_AND_TESTING.md</code></a> for diagnostics and test workflow.</p>
+<p><strong>Applies to:</strong> MINK 1.0.5 (current repository build) and MINK 1.0.4 (published npm package). The module contracts below were audited on 2026-11-05 (M6 Session 178) against the then-current 1.0.4 repository build and a 1.0.2 install; audit-time versions are kept where they are part of the evidence. <strong>Status:</strong> Developer reference, audited 2026-11-05 (M6 Session 178); current version line re-checked 2026-11-08 (Session 217). <strong>Companion documents:</strong> <a href="doc-language-basics.html"><code>LANGUAGE_BASICS.md</code></a> for runtime semantics, <a href="https://github.com/p4inz-code/mink/blob/main/docs/language/DEBUGGING_AND_TESTING.md"><code>DEBUGGING_AND_TESTING.md</code></a> for diagnostics and test workflow.</p>
 <p>This reference is built from the sources in <code>stdlib/*.mink</code> and from programs that were compiled and executed during the audit. Every entry carries an evidence marker:</p>
 <div class="tablewrap"><table><thead><tr><th>Marker</th><th>Meaning</th></tr></thead><tbody>
 <tr><td><strong>EXEC</strong></td><td>The call was compiled and run, and its output/exit code was observed.</td></tr>
@@ -655,8 +655,8 @@ enum Result&lt;T, E&gt; { Ok(T), Err(E) }
 <h2 id="25-where-to-look-next">25. Where to look next</h2>
 <ul>
 <li><a href="doc-language-basics.html"><code>LANGUAGE_BASICS.md</code></a>: runtime semantics, modules, ownership, filesystem conventions.</li>
-<li><a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/language/DEBUGGING_AND_TESTING.md"><code>DEBUGGING_AND_TESTING.md</code></a>: compiler diagnostics, test harnesses, bug-report template.</li>
-<li><a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/language/CORE_GRAMMAR.md"><code>CORE_GRAMMAR.md</code></a>: syntax authority.</li>
+<li><a href="https://github.com/p4inz-code/mink/blob/main/docs/language/DEBUGGING_AND_TESTING.md"><code>DEBUGGING_AND_TESTING.md</code></a>: compiler diagnostics, test harnesses, bug-report template.</li>
+<li><a href="https://github.com/p4inz-code/mink/blob/main/docs/language/CORE_GRAMMAR.md"><code>CORE_GRAMMAR.md</code></a>: syntax authority.</li>
 <li><code>stdlib/*.mink</code>: implementation and comments.</li>
 <li><code>examples/</code>: complete programs.</li>
 <li><code>benchmarks/m6/session180/</code>: the audit's cold-start application and verifier.</li>

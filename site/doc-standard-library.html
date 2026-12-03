@@ -73,7 +73,7 @@
     <article class="docs-body prose">
       <div class="kicker">Standard library</div>
 <h1 id="mink-standard-library-reference">MINK Standard Library Reference</h1>
-<p><strong>Applies to:</strong> MINK 1.0.5 (current repository build) and MINK 1.0.4 (published npm package). The module contracts below were audited on 2026-11-05 (M6 Session 178) against the then-current 1.0.4 repository build and a 1.0.2 install; audit-time versions are kept where they are part of the evidence. <strong>Status:</strong> Developer reference, audited 2026-11-05 (M6 Session 178); current version line re-checked 2026-11-08 (Session 217). <strong>Companion documents:</strong> <a href="doc-language-basics.html"><code>LANGUAGE_BASICS.md</code></a> for runtime semantics, <a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/language/DEBUGGING_AND_TESTING.md"><code>DEBUGGING_AND_TESTING.md</code></a> for diagnostics and test workflow.</p>
+<p><strong>Applies to:</strong> MINK 1.0.5 (current repository build) and MINK 1.0.4 (published npm package). The module contracts below were audited on 2026-11-05 (M6 Session 178) against the then-current 1.0.4 repository build and a 1.0.2 install; audit-time versions are kept where they are part of the evidence. <strong>Status:</strong> Developer reference, audited 2026-11-05 (M6 Session 178); current version line re-checked 2026-11-08 (Session 217). <strong>Companion documents:</strong> <a href="doc-language-basics.html"><code>LANGUAGE_BASICS.md</code></a> for runtime semantics, <a href="https://github.com/p4inz-code/mink/blob/main/docs/language/DEBUGGING_AND_TESTING.md"><code>DEBUGGING_AND_TESTING.md</code></a> for diagnostics and test workflow.</p>
 <p>This reference is built from the sources in <code>stdlib/*.mink</code> and from programs that were compiled and executed during the audit. Every entry carries an evidence marker:</p>
 <div class="tablewrap"><table><thead><tr><th>Marker</th><th>Meaning</th></tr></thead><tbody>
 <tr><td><strong>EXEC</strong></td><td>The call was compiled and run, and its output/exit code was observed.</td></tr>
@@ -729,8 +729,8 @@ enum Result&lt;T, E&gt; { Ok(T), Err(E) }
 <h2 id="25-where-to-look-next">25. Where to look next</h2>
 <ul>
 <li><a href="doc-language-basics.html"><code>LANGUAGE_BASICS.md</code></a>: runtime semantics, modules, ownership, filesystem conventions.</li>
-<li><a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/language/DEBUGGING_AND_TESTING.md"><code>DEBUGGING_AND_TESTING.md</code></a>: compiler diagnostics, test harnesses, bug-report template.</li>
-<li><a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/language/CORE_GRAMMAR.md"><code>CORE_GRAMMAR.md</code></a>: syntax authority.</li>
+<li><a href="https://github.com/p4inz-code/mink/blob/main/docs/language/DEBUGGING_AND_TESTING.md"><code>DEBUGGING_AND_TESTING.md</code></a>: compiler diagnostics, test harnesses, bug-report template.</li>
+<li><a href="https://github.com/p4inz-code/mink/blob/main/docs/language/CORE_GRAMMAR.md"><code>CORE_GRAMMAR.md</code></a>: syntax authority.</li>
 <li><code>stdlib/*.mink</code>: implementation and comments.</li>
 <li><code>examples/</code>: complete programs.</li>
 <li><code>benchmarks/m6/session180/</code>: the audit's cold-start application and verifier.</li>
@@ -819,7 +819,7 @@ SD_BOTH() -&gt; Int      // 2: stop both directions
 </pre></div>
 <p><code>tests/stdlib_docs.rs</code> scans <code>stdlib/*.mink</code> and fails when a public function is missing from this reference, so the appendix stays complete as the surface grows. <code>tests/stdlib_signatures.rs</code> extracts every signature above and compares it with the corresponding top-level source <code>fn</code>, so a stale name, parameter type or return type fails the suite instead of merely being mentioned (Session 208).</p>
 
-      <p class="note" style="margin-top:56px">This page is generated from <a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/language/STANDARD_LIBRARY_REFERENCE.md">the file in the repository</a>, which is the source of truth. Found a mistake? <a href="https://github.com/p4inz-code/mink/issues/new/choose">Open an issue</a>.</p>
+      <p class="note" style="margin-top:56px">This page is generated from <a href="https://github.com/p4inz-code/mink/blob/main/docs/language/STANDARD_LIBRARY_REFERENCE.md">the file in the repository</a>, which is the source of truth. Found a mistake? <a href="https://github.com/p4inz-code/mink/issues/new/choose">Open an issue</a>.</p>
     </article>
   </div>
 </main>
@@ -833,7 +833,7 @@ SD_BOTH() -&gt; Int      // 2: stop both directions
       <div><h4>More by P4inz</h4><ul><li><a href="https://atharvapatil.tech">Portfolio</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
       <div><h4>Legal</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Apache License 2.0</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">Notice and credit</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">Security</a></li></ul></div>
     </div>
-    <div class="credit">This page was built by a MINK program, <a href="https://github.com/p4inz-code/mink/tree/next-1.0.6/testapps/sitegen">testapps/sitegen</a>, from a template and a data file. The code samples above are the real files.<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a> &nbsp;|&nbsp; P4inz Interactive Labs. MINK and the MINK logo belong to their creator. Fonts: Atkinson Hyperlegible Next, Familjen Grotesk and IBM Plex Mono, all under the SIL Open Font License 1.1 (licenses in <a href="fonts/">fonts</a>).</div>
+    <div class="credit">This page was built by a MINK program, <a href="https://github.com/p4inz-code/mink/tree/main/testapps/sitegen">testapps/sitegen</a>, from a template and a data file. The code samples above are the real files.<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a> &nbsp;|&nbsp; P4inz Interactive Labs. MINK and the MINK logo belong to their creator. Fonts: Atkinson Hyperlegible Next, Familjen Grotesk and IBM Plex Mono, all under the SIL Open Font License 1.1 (licenses in <a href="fonts/">fonts</a>).</div>
   </div>
 </footer>
 

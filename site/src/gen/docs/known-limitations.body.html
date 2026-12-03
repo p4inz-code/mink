@@ -6,15 +6,15 @@
 <tr><td>L2</td><td><code>pub</code> is parsed but not enforced. Every name in a loaded module is visible.</td><td>Accepted for 1.0.5. Planned with namespaces.</td></tr>
 <tr><td>L3</td><td>A local <code>foo.mink</code> next to your program used to silently replace the standard-library <code>foo</code> module and break the program in confusing ways.</td><td>Fixed in 1.0.5. The compiler now says which module won and which one lost.</td></tr>
 <tr><td>L4</td><td><code>module::name</code> calls work, but the module must be declared with <code>mod module;</code> in the same file.</td><td>Accepted.</td></tr>
-<tr><td>L5</td><td>No debug information in built programs, so a debugger shows no source lines.</td><td>Planned. Spec: <a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/specs/DOC_AND_DEBUG_SPEC.md"><code>specs/DOC_AND_DEBUG_SPEC.md</code></a>.</td></tr>
-<tr><td>L6</td><td>No package registry. Packages install from local folders.</td><td>Planned. Spec: <a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/specs/PACKAGE_REGISTRY_SPEC.md"><code>specs/PACKAGE_REGISTRY_SPEC.md</code></a>.</td></tr>
-<tr><td>L7</td><td>No <code>mink doc</code>.</td><td>Planned. Spec: <a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/specs/DOC_AND_DEBUG_SPEC.md"><code>specs/DOC_AND_DEBUG_SPEC.md</code></a>.</td></tr>
+<tr><td>L5</td><td>No debug information in built programs, so a debugger shows no source lines.</td><td>Planned. Spec: <a href="https://github.com/p4inz-code/mink/blob/main/docs/specs/DOC_AND_DEBUG_SPEC.md"><code>specs/DOC_AND_DEBUG_SPEC.md</code></a>.</td></tr>
+<tr><td>L6</td><td>No package registry. Packages install from local folders.</td><td>Planned. Spec: <a href="https://github.com/p4inz-code/mink/blob/main/docs/specs/PACKAGE_REGISTRY_SPEC.md"><code>specs/PACKAGE_REGISTRY_SPEC.md</code></a>.</td></tr>
+<tr><td>L7</td><td>No <code>mink doc</code>.</td><td>Planned. Spec: <a href="https://github.com/p4inz-code/mink/blob/main/docs/specs/DOC_AND_DEBUG_SPEC.md"><code>specs/DOC_AND_DEBUG_SPEC.md</code></a>.</td></tr>
 </tbody></table></div>
 <h2 id="platform-and-distribution">Platform and distribution</h2>
 <div class="tablewrap"><table><thead><tr><th>ID</th><th>What</th><th>Status</th></tr></thead><tbody>
 <tr><td>P1</td><td>Windows 10 and newer only. Linux is frozen.</td><td>By design.</td></tr>
 <tr><td>P2</td><td>The installer and <code>mink.exe</code> are unsigned. Windows SmartScreen may warn on first run.</td><td>Planned.</td></tr>
-<tr><td>P3</td><td>Setup uses a local window in Microsoft Edge, so its title bar and border are Edge's. If Edge is missing it prints a local address to open instead.</td><td>Planned: <a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/implementation/SETUP_WINDOW_PLAN.md"><code>implementation/SETUP_WINDOW_PLAN.md</code></a>.</td></tr>
+<tr><td>P3</td><td>Setup uses a local window in Microsoft Edge, so its title bar and border are Edge's. If Edge is missing it prints a local address to open instead.</td><td>Planned: <a href="https://github.com/p4inz-code/mink/blob/main/docs/implementation/SETUP_WINDOW_PLAN.md"><code>implementation/SETUP_WINDOW_PLAN.md</code></a>.</td></tr>
 </tbody></table></div>
 <h2 id="editor-tooling">Editor tooling</h2>
 <div class="tablewrap"><table><thead><tr><th>ID</th><th>What</th><th>Status</th></tr></thead><tbody>

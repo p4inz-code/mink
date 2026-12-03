@@ -73,7 +73,7 @@
     <article class="docs-body prose">
       <div class="kicker">Tools</div>
 <h1 id="windows-installation-and-first-run">Windows Installation and First Run</h1>
-<p><strong>Platform:</strong> Windows x64 only. Linux is not supported by this package. <strong>Audited:</strong> 2026-11-05 against the published <code>@p4inz-code/mink@1.0.4</code> artifact and the then-current 1.0.4 repository build. <strong>Current repository build:</strong> <strong>1.0.5</strong>, unpublished. The install examples below intentionally pin the published <code>1.0.4</code> artifact, which is what the registry still serves; a repository build prints <code>mink 1.0.5</code>. <strong>Companion documents:</strong> <a href="doc-language-basics.html"><code>LANGUAGE_BASICS.md</code></a>, <a href="doc-standard-library.html"><code>STANDARD_LIBRARY_REFERENCE.md</code></a>, <a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/language/DEBUGGING_AND_TESTING.md"><code>DEBUGGING_AND_TESTING.md</code></a>.</p>
+<p><strong>Platform:</strong> Windows x64 only. Linux is not supported by this package. <strong>Audited:</strong> 2026-11-05 against the published <code>@p4inz-code/mink@1.0.4</code> artifact and the then-current 1.0.4 repository build. <strong>Current repository build:</strong> <strong>1.0.5</strong>, unpublished. The install examples below intentionally pin the published <code>1.0.4</code> artifact, which is what the registry still serves; a repository build prints <code>mink 1.0.5</code>. <strong>Companion documents:</strong> <a href="doc-language-basics.html"><code>LANGUAGE_BASICS.md</code></a>, <a href="doc-standard-library.html"><code>STANDARD_LIBRARY_REFERENCE.md</code></a>, <a href="https://github.com/p4inz-code/mink/blob/main/docs/language/DEBUGGING_AND_TESTING.md"><code>DEBUGGING_AND_TESTING.md</code></a>.</p>
 <blockquote><p><strong>Published 1.0.4 caveat (important).</strong></p>
 <p>npm <code>1.0.4</code> is the tag <code>v1.0.4</code> artifact: 28 files, no <code>windows/</code></p>
 <p>directory, and pre-fix <code>strings.mink</code> / <code>environment.mink</code>. On that artifact</p>
@@ -194,7 +194,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\npm\mink\windows\register-
 <tr><td><code>--log &lt;file&gt;</code></td><td>write what happened to a file</td></tr>
 <tr><td><code>--uninstall</code></td><td>remove MINK</td></tr>
 </tbody></table></div>
-<p>It exits with 0 when it worked. A folder that already holds other files is refused, and a damaged download is refused before anything is written. The full list of switches and exit codes is in <a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/implementation/INSTALLER.md"><code>docs/implementation/INSTALLER.md</code></a>.</p>
+<p>It exits with 0 when it worked. A folder that already holds other files is refused, and a damaged download is refused before anything is written. The full list of switches and exit codes is in <a href="https://github.com/p4inz-code/mink/blob/main/docs/implementation/INSTALLER.md"><code>docs/implementation/INSTALLER.md</code></a>.</p>
 <h3 id="more-than-one-version">More than one version</h3>
 <p>The installer keeps every version in its own folder, so a new version never overwrites one that is running. <code>mink versions</code> lists them and <code>mink use &lt;version&gt;</code> changes the default. To pin a project, put the version on the first line of a <code>.mink-version</code> file in the project folder, for example <code>1.0.4</code>. The <code>MINK_VERSION</code> variable overrides both. A <code>mink.exe</code> that did not come from the installer (an npm install, a portable folder) is just the version it is.</p>
 <h3 id="updating">Updating</h3>
@@ -217,7 +217,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\npm\mink\windows\register-
 <li><strong>Linux:</strong> not supported by this package.</li>
 </ul>
 
-      <p class="note" style="margin-top:56px">This page is generated from <a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/language/WINDOWS_INSTALLATION.md">the file in the repository</a>, which is the source of truth. Found a mistake? <a href="https://github.com/p4inz-code/mink/issues/new/choose">Open an issue</a>.</p>
+      <p class="note" style="margin-top:56px">This page is generated from <a href="https://github.com/p4inz-code/mink/blob/main/docs/language/WINDOWS_INSTALLATION.md">the file in the repository</a>, which is the source of truth. Found a mistake? <a href="https://github.com/p4inz-code/mink/issues/new/choose">Open an issue</a>.</p>
     </article>
   </div>
 </main>
@@ -231,7 +231,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\npm\mink\windows\register-
       <div><h4>More by P4inz</h4><ul><li><a href="https://atharvapatil.tech">Portfolio</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
       <div><h4>Legal</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Apache License 2.0</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">Notice and credit</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">Security</a></li></ul></div>
     </div>
-    <div class="credit">This page was built by a MINK program, <a href="https://github.com/p4inz-code/mink/tree/next-1.0.6/testapps/sitegen">testapps/sitegen</a>, from a template and a data file. The code samples above are the real files.<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a> &nbsp;|&nbsp; P4inz Interactive Labs. MINK and the MINK logo belong to their creator. Fonts: Atkinson Hyperlegible Next, Familjen Grotesk and IBM Plex Mono, all under the SIL Open Font License 1.1 (licenses in <a href="fonts/">fonts</a>).</div>
+    <div class="credit">This page was built by a MINK program, <a href="https://github.com/p4inz-code/mink/tree/main/testapps/sitegen">testapps/sitegen</a>, from a template and a data file. The code samples above are the real files.<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a> &nbsp;|&nbsp; P4inz Interactive Labs. MINK and the MINK logo belong to their creator. Fonts: Atkinson Hyperlegible Next, Familjen Grotesk and IBM Plex Mono, all under the SIL Open Font License 1.1 (licenses in <a href="fonts/">fonts</a>).</div>
   </div>
 </footer>
 

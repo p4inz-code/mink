@@ -90,17 +90,17 @@
 <h2 id="what-110-contains">What 1.1.0 contains</h2>
 <p>Ordered by how much each item removes a reason not to use MINK (see <a href="doc-positioning.html"><code>../strategy/POSITIONING.md</code></a>).</p>
 <div class="tablewrap"><table><thead><tr><th>#</th><th>Work</th><th>Plan or spec</th><th>Removes</th></tr></thead><tbody>
-<tr><td>1</td><td><strong>Callbacks</strong> (<code>rt_callback</code>, a pool of thunks)</td><td><a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/roadmap/CALLBACKS_AND_UI_PLAN.md">CALLBACKS_AND_UI_PLAN</a> C1, C2</td><td>"MINK cannot make a real app"</td></tr>
+<tr><td>1</td><td><strong>Callbacks</strong> (<code>rt_callback</code>, a pool of thunks)</td><td><a href="https://github.com/p4inz-code/mink/blob/main/docs/roadmap/CALLBACKS_AND_UI_PLAN.md">CALLBACKS_AND_UI_PLAN</a> C1, C2</td><td>"MINK cannot make a real app"</td></tr>
 <tr><td>2</td><td><strong><code>ui</code> module</strong>: window, label, button, text box, checkbox, list, progress bar, timer, paint hook, tray icon</td><td>same plan, C3, C4</td><td>No UI</td></tr>
 <tr><td>3</td><td><strong>HTML builder and templating</strong> in the standard library; <code>sitegen</code> and <code>mdgen</code> become short programs on top</td><td>same plan, H1, H2</td><td>Writing web pages by gluing strings</td></tr>
 <tr><td>4</td><td><strong>Less manual memory</strong>: intrinsics accept borrowed strings (<code>&amp;Str</code>), a path-sensitive ownership check, a scoped-string helper</td><td>new, see below</td><td>The biggest day-to-day cost</td></tr>
 <tr><td>5</td><td><strong>Faster arrays</strong>: remove checks that can be proven safe, keep loop values in registers</td><td>new, see below</td><td>The speed gap to Go and Rust</td></tr>
 <tr><td>6</td><td><strong>Real modules and visibility</strong>: a namespace per file, enforced <code>pub</code></td><td>new, see below</td><td>Name clashes</td></tr>
-<tr><td>7</td><td><strong><code>mink doc</code></strong> and <strong>debug information</strong> (PDB, lines and function names first)</td><td><a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/specs/DOC_AND_DEBUG_SPEC.md">DOC_AND_DEBUG_SPEC</a></td><td>"I cannot debug it"</td></tr>
-<tr><td>8</td><td><strong>Package registry, first version</strong>: <code>mink pack</code>, <code>mink install &lt;name&gt;</code>, an index on GitHub</td><td><a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/specs/PACKAGE_REGISTRY_SPEC.md">PACKAGE_REGISTRY_SPEC</a></td><td>"No ecosystem"</td></tr>
+<tr><td>7</td><td><strong><code>mink doc</code></strong> and <strong>debug information</strong> (PDB, lines and function names first)</td><td><a href="https://github.com/p4inz-code/mink/blob/main/docs/specs/DOC_AND_DEBUG_SPEC.md">DOC_AND_DEBUG_SPEC</a></td><td>"I cannot debug it"</td></tr>
+<tr><td>8</td><td><strong>Package registry, first version</strong>: <code>mink pack</code>, <code>mink install &lt;name&gt;</code>, an index on GitHub</td><td><a href="https://github.com/p4inz-code/mink/blob/main/docs/specs/PACKAGE_REGISTRY_SPEC.md">PACKAGE_REGISTRY_SPEC</a></td><td>"No ecosystem"</td></tr>
 <tr><td>9</td><td><strong>Standard library additions for tools</strong>: command-line parsing, INI and TOML, dates and time zones, the Windows registry, clipboard, notifications, services</td><td>new</td><td>"I cannot write my tool with it"</td></tr>
 <tr><td>10</td><td><strong>Distribution</strong>: winget, the VS Code extension on the Marketplace, <code>mink upgrade</code> for side-by-side versions</td><td>existing tools</td><td>Install and trust friction</td></tr>
-<tr><td>11</td><td><strong>Hosted docs with search</strong>, the downloads page, real screenshots</td><td><a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/website/WEBSITE_PLAN.md">WEBSITE_PLAN</a></td><td>"Where are the docs?"</td></tr>
+<tr><td>11</td><td><strong>Hosted docs with search</strong>, the downloads page, real screenshots</td><td><a href="https://github.com/p4inz-code/mink/blob/main/docs/website/WEBSITE_PLAN.md">WEBSITE_PLAN</a></td><td>"Where are the docs?"</td></tr>
 </tbody></table></div>
 <h3 id="details-for-the-new-items">Details for the new items</h3>
 <p><strong>4. Memory ergonomics.</strong> The twelve test apps are the measure. Today a function that only reads a string must be handed a copy and must free it; the intrinsics (<code>rt_str_len</code>, <code>rt_str_byte</code>) will not take <code>&amp;Str</code>; and the ownership check does not see that a variable freed and then assigned in both branches of an <code>if</code> is valid. Changes: let intrinsics and user functions borrow with <code>&amp;Str</code>; make the check path-sensitive; add a scoped helper so a temporary is freed at the end of its block. Done when the twelve apps need at least half as many <code>rt_str_free</code> calls and still end with no leak report. Backward compatibility: existing programs keep compiling.</p>
@@ -152,7 +152,7 @@
 <li>Should the <code>next-1.1.0</code> branch start from <code>next-1.0.6</code> now?</li>
 </ol>
 
-      <p class="note" style="margin-top:56px">This page is generated from <a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/roadmap/V1_1_0_PLAN.md">the file in the repository</a>, which is the source of truth. Found a mistake? <a href="https://github.com/p4inz-code/mink/issues/new/choose">Open an issue</a>.</p>
+      <p class="note" style="margin-top:56px">This page is generated from <a href="https://github.com/p4inz-code/mink/blob/main/docs/roadmap/V1_1_0_PLAN.md">the file in the repository</a>, which is the source of truth. Found a mistake? <a href="https://github.com/p4inz-code/mink/issues/new/choose">Open an issue</a>.</p>
     </article>
   </div>
 </main>
@@ -166,7 +166,7 @@
       <div><h4>More by P4inz</h4><ul><li><a href="https://atharvapatil.tech">Portfolio</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
       <div><h4>Legal</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Apache License 2.0</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">Notice and credit</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">Security</a></li></ul></div>
     </div>
-    <div class="credit">This page was built by a MINK program, <a href="https://github.com/p4inz-code/mink/tree/next-1.0.6/testapps/sitegen">testapps/sitegen</a>, from a template and a data file. The code samples above are the real files.<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a> &nbsp;|&nbsp; P4inz Interactive Labs. MINK and the MINK logo belong to their creator. Fonts: Atkinson Hyperlegible Next, Familjen Grotesk and IBM Plex Mono, all under the SIL Open Font License 1.1 (licenses in <a href="fonts/">fonts</a>).</div>
+    <div class="credit">This page was built by a MINK program, <a href="https://github.com/p4inz-code/mink/tree/main/testapps/sitegen">testapps/sitegen</a>, from a template and a data file. The code samples above are the real files.<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a> &nbsp;|&nbsp; P4inz Interactive Labs. MINK and the MINK logo belong to their creator. Fonts: Atkinson Hyperlegible Next, Familjen Grotesk and IBM Plex Mono, all under the SIL Open Font License 1.1 (licenses in <a href="fonts/">fonts</a>).</div>
   </div>
 </footer>
 

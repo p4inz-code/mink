@@ -80,15 +80,15 @@
 <tr><td>L2</td><td><code>pub</code> is parsed but not enforced. Every name in a loaded module is visible.</td><td>Accepted for 1.0.5. Planned with namespaces.</td></tr>
 <tr><td>L3</td><td>A local <code>foo.mink</code> next to your program used to silently replace the standard-library <code>foo</code> module and break the program in confusing ways.</td><td>Fixed in 1.0.5. The compiler now says which module won and which one lost.</td></tr>
 <tr><td>L4</td><td><code>module::name</code> calls work, but the module must be declared with <code>mod module;</code> in the same file.</td><td>Accepted.</td></tr>
-<tr><td>L5</td><td>No debug information in built programs, so a debugger shows no source lines.</td><td>Planned. Spec: <a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/specs/DOC_AND_DEBUG_SPEC.md"><code>specs/DOC_AND_DEBUG_SPEC.md</code></a>.</td></tr>
-<tr><td>L6</td><td>No package registry. Packages install from local folders.</td><td>Planned. Spec: <a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/specs/PACKAGE_REGISTRY_SPEC.md"><code>specs/PACKAGE_REGISTRY_SPEC.md</code></a>.</td></tr>
-<tr><td>L7</td><td>No <code>mink doc</code>.</td><td>Planned. Spec: <a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/specs/DOC_AND_DEBUG_SPEC.md"><code>specs/DOC_AND_DEBUG_SPEC.md</code></a>.</td></tr>
+<tr><td>L5</td><td>No debug information in built programs, so a debugger shows no source lines.</td><td>Planned. Spec: <a href="https://github.com/p4inz-code/mink/blob/main/docs/specs/DOC_AND_DEBUG_SPEC.md"><code>specs/DOC_AND_DEBUG_SPEC.md</code></a>.</td></tr>
+<tr><td>L6</td><td>No package registry. Packages install from local folders.</td><td>Planned. Spec: <a href="https://github.com/p4inz-code/mink/blob/main/docs/specs/PACKAGE_REGISTRY_SPEC.md"><code>specs/PACKAGE_REGISTRY_SPEC.md</code></a>.</td></tr>
+<tr><td>L7</td><td>No <code>mink doc</code>.</td><td>Planned. Spec: <a href="https://github.com/p4inz-code/mink/blob/main/docs/specs/DOC_AND_DEBUG_SPEC.md"><code>specs/DOC_AND_DEBUG_SPEC.md</code></a>.</td></tr>
 </tbody></table></div>
 <h2 id="platform-and-distribution">Platform and distribution</h2>
 <div class="tablewrap"><table><thead><tr><th>ID</th><th>What</th><th>Status</th></tr></thead><tbody>
 <tr><td>P1</td><td>Windows 10 and newer only. Linux is frozen.</td><td>By design.</td></tr>
 <tr><td>P2</td><td>The installer and <code>mink.exe</code> are unsigned. Windows SmartScreen may warn on first run.</td><td>Planned.</td></tr>
-<tr><td>P3</td><td>Setup uses a local window in Microsoft Edge, so its title bar and border are Edge's. If Edge is missing it prints a local address to open instead.</td><td>Planned: <a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/implementation/SETUP_WINDOW_PLAN.md"><code>implementation/SETUP_WINDOW_PLAN.md</code></a>.</td></tr>
+<tr><td>P3</td><td>Setup uses a local window in Microsoft Edge, so its title bar and border are Edge's. If Edge is missing it prints a local address to open instead.</td><td>Planned: <a href="https://github.com/p4inz-code/mink/blob/main/docs/implementation/SETUP_WINDOW_PLAN.md"><code>implementation/SETUP_WINDOW_PLAN.md</code></a>.</td></tr>
 </tbody></table></div>
 <h2 id="editor-tooling">Editor tooling</h2>
 <div class="tablewrap"><table><thead><tr><th>ID</th><th>What</th><th>Status</th></tr></thead><tbody>
@@ -111,7 +111,7 @@
 <li>After a full test run, check <code>git status</code> for files you did not mean to change.</li>
 </ul>
 
-      <p class="note" style="margin-top:56px">This page is generated from <a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/KNOWN_LIMITATIONS.md">the file in the repository</a>, which is the source of truth. Found a mistake? <a href="https://github.com/p4inz-code/mink/issues/new/choose">Open an issue</a>.</p>
+      <p class="note" style="margin-top:56px">This page is generated from <a href="https://github.com/p4inz-code/mink/blob/main/docs/KNOWN_LIMITATIONS.md">the file in the repository</a>, which is the source of truth. Found a mistake? <a href="https://github.com/p4inz-code/mink/issues/new/choose">Open an issue</a>.</p>
     </article>
   </div>
 </main>
@@ -125,7 +125,7 @@
       <div><h4>More by P4inz</h4><ul><li><a href="https://atharvapatil.tech">Portfolio</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
       <div><h4>Legal</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Apache License 2.0</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">Notice and credit</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">Security</a></li></ul></div>
     </div>
-    <div class="credit">This page was built by a MINK program, <a href="https://github.com/p4inz-code/mink/tree/next-1.0.6/testapps/sitegen">testapps/sitegen</a>, from a template and a data file. The code samples above are the real files.<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a> &nbsp;|&nbsp; P4inz Interactive Labs. MINK and the MINK logo belong to their creator. Fonts: Atkinson Hyperlegible Next, Familjen Grotesk and IBM Plex Mono, all under the SIL Open Font License 1.1 (licenses in <a href="fonts/">fonts</a>).</div>
+    <div class="credit">This page was built by a MINK program, <a href="https://github.com/p4inz-code/mink/tree/main/testapps/sitegen">testapps/sitegen</a>, from a template and a data file. The code samples above are the real files.<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a> &nbsp;|&nbsp; P4inz Interactive Labs. MINK and the MINK logo belong to their creator. Fonts: Atkinson Hyperlegible Next, Familjen Grotesk and IBM Plex Mono, all under the SIL Open Font License 1.1 (licenses in <a href="fonts/">fonts</a>).</div>
   </div>
 </footer>
 
