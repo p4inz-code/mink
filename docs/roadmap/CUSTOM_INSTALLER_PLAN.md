@@ -64,8 +64,37 @@ Do **C**, and do A now so nothing is blocked.
 No page or release note says the installer is fully custom until option C ships. Until then it is "a custom
 setup window", which is true.
 
-## Open questions for the owner
+## Decisions (owner, 2026-12-03)
 
-- Is option A acceptable as the interim for the next release, or should the next release wait?
-- Do you want the Doctor page (checks for PATH, file association and VS Code with one-click fixes) in the first
-  version, as Kinoz has it?
+- The Edge window is acceptable as the interim. The fully custom window waits for 1.1.0 (option C).
+- The installer should hold everything a user needs, with strong support. Research is in
+  [INSTALLER_RESEARCH.md](INSTALLER_RESEARCH.md).
+- **Doctor:** reports first, then fixes on a click per item. No change happens until the user presses a button.
+- **Updates:** checked only when the user clicks "Check for updates". No background request.
+- **Support:** both an email address and a prefilled GitHub issue. The report is shown to the user and copied;
+  nothing is sent automatically. The report holds no user name or personal paths when it goes into a public issue.
+
+## Scope of the first installer rebuild
+
+1. Pages: Choose, Maintenance (repair, change, remove), Doctor, Versions, Update, Starter project, Working,
+   Done, Failed, Remove with a report of what was deleted and what was kept.
+2. Doctor checks: the Kinoz list plus the MINK checks in the research file.
+3. Support report button, with the email and the prefilled issue link.
+4. Every option as a documented switch with stable exit codes, for scripted and team installs.
+5. An offline bundle: one setup file with everything inside, for PCs with no internet.
+6. Keyboard-only use, screen-reader labels and a high-contrast check; more languages later.
+7. A winget manifest after the next release has a stable URL and hash.
+
+## Still needed from the owner
+
+- The support email address to show (not guessed here).
+- Which language to add first after English, if any.
+
+## Order of work
+
+1. Doctor and its fixes, with tests that break an install on purpose and check each fix.
+2. Maintenance page (repair, change) and the remove report.
+3. Support report and silent switches documented.
+4. Versions, update check, starter project.
+5. Offline bundle, then accessibility pass, then the winget manifest.
+6. 1.1.0: the MINK-written window replaces the Edge window (option C).
