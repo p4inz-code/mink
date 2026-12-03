@@ -85,9 +85,10 @@ setup window", which is true.
 6. Keyboard-only use, screen-reader labels and a high-contrast check; more languages later.
 7. A winget manifest after the next release has a stable URL and hash.
 
+- **Support email:** atharva.patil.cg@gmail.com (given by the owner for the public installer and site).
+
 ## Still needed from the owner
 
-- The support email address to show (not guessed here).
 - Which language to add first after English, if any.
 
 ## Order of work
@@ -98,3 +99,36 @@ setup window", which is true.
 4. Versions, update check, starter project.
 5. Offline bundle, then accessibility pass, then the winget manifest.
 6. 1.1.0: the MINK-written window replaces the Edge window (option C).
+
+## Audit of this plan (2026-12-03)
+
+What is strong: it reuses the existing engine (staging, rollback, manifest, host trait), copies a design that
+already works in Kinoz, keeps every change behind a click, and sends nothing without the user seeing it.
+
+Weak spots found, and the fix for each:
+
+| Weak spot | Fix |
+| --- | --- |
+| The installer is Rust with no dependencies, so it cannot make an HTTPS request for the update check | Ask PowerShell through `host.rs` (`Invoke-RestMethod` to the GitHub releases API). Tests use the fake host. |
+| An update that downloads and runs a file is an attack surface | Download the setup file and its `.sha256`, compare, and only then start it. Refuse on mismatch. Show the hash to the user. |
+| The support report could leak a user name or personal paths into a public issue | Replace the user profile path with `%USERPROFILE%` and the user name with `<user>` before showing it. The user can read and edit the text first. |
+| Too much for one release; the list could block 1.0.6 | Cut line below. |
+| "Fix" buttons could damage a working install | Every fix goes through the same staging and rollback as install. A fix that fails leaves the files as they were. |
+| No pass or fail definition | Acceptance tests below. |
+| Offline bundle makes the setup file bigger | The payload is about 4 MB today, so this costs little. Measure before promising a size on the site. |
+| Versions page depends on `mink use` being solid | Add tests for switching and removing the active version before building the page. |
+
+**Cut line.** Release A: Doctor, Maintenance (repair, change, remove report), support report, silent switches
+documented. Release B: Versions, update check, starter project, offline bundle. Release C: accessibility pass,
+second language, winget. The MINK-written window (option C) lands with 1.1.0 regardless.
+
+**Acceptance tests.**
+1. For each Doctor check, break the install in exactly that way on a temp copy and assert the check fails, the
+   fix repairs it, and the check then passes.
+2. A fix that fails midway leaves the install unchanged.
+3. Silent install, repair and remove return the documented exit codes and change nothing outside the install
+   folder and `HKCU`.
+4. The support report contains no user name and no profile path.
+5. Update check: a wrong hash is refused, a right hash proceeds (fake host).
+6. Keyboard-only run through every page; every control has an accessible name.
+7. A clean Windows 10 and Windows 11 run of install, change, repair, remove, checked by hand by the owner.

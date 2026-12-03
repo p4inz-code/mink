@@ -37,6 +37,8 @@ on the other machine.
 - **A standard library.** 27 modules ship with the compiler, including files, processes, networking, TLS,
   SQLite, ZIP, threads and async.
 
+The website at [p4inz-code.github.io/mink](https://p4inz-code.github.io/mink/) has the docs with search, the downloads, examples and benchmarks.
+
 MINK is young and runs on Windows 10 and newer only. Linux and macOS are not supported. Read the
 [Limitations](#limitations) before you pick it for real work.
 
