@@ -5,13 +5,15 @@
   <img alt="MINK" src="assets/brand/web/github/mink-readme-header-light.png" width="640">
 </picture>
 
-**A systems-oriented native programming language for Windows x86_64.**
+**A programming language that compiles to one native Windows .exe.**
 
 ![License](https://img.shields.io/badge/license-Apache%202.0-blue)
-![npm](https://img.shields.io/badge/npm-1.0.4-brightgreen)
-![Platform](https://img.shields.io/badge/platform-Windows%20x64-lightgrey)
+![npm](https://img.shields.io/badge/npm-1.0.5-brightgreen)
+![Platform](https://img.shields.io/badge/platform-Windows%2010%2B%20x64-lightgrey)
 
-Created by [Atharva Patil / p4inz-code](https://github.com/p4inz-code). Stewarded by P4inz Interactive Labs.
+[Website](https://p4inz-code.github.io/mink/) · [Docs](https://p4inz-code.github.io/mink/docs.html) · [Download](https://p4inz-code.github.io/mink/download.html) · [Examples](https://p4inz-code.github.io/mink/examples.html) · [Benchmarks](https://p4inz-code.github.io/mink/benchmarks.html)
+
+Created by [Atharva Patil](https://atharvapatil.tech) ([p4inz-code](https://github.com/p4inz-code)) at P4inz Interactive Labs.
 
 </div>
 
@@ -19,141 +21,53 @@ Created by [Atharva Patil / p4inz-code](https://github.com/p4inz-code). Stewarde
 
 ## What is MINK?
 
-MINK is a systems-oriented native programming language for **Windows x86_64**. It compiles
-straight to standalone `.exe` files — no interpreter, no virtual machine, no external
-toolchain — and reaches the operating system directly for files, processes, sockets,
-threads and time.
+MINK is a programming language for Windows x86-64. It compiles straight to a standalone `.exe`, with no
+interpreter, no virtual machine and no linker. The compiler is written in Rust and has no dependencies.
+Programs reach Windows directly for files, processes, sockets, threads and time.
 
-MINK is for programmers writing native Windows tools: utilities that read and write real
-files, spawn and supervise child processes, talk TCP or UDP, run work on OS threads, and
-ship as a single executable with no runtime to install on the target machine.
+It suits people who write native Windows tools: programs that read and write real files, start and watch child
+processes, talk over TCP or UDP, or run work on OS threads, and ship as one executable with nothing to install
+on the other machine.
 
-What MINK provides:
+- **Compiled all the way.** MINK has its own lexer, parser, type system, optimizer, x86-64 code generator and
+  runtime. The compiler has no Rust crate dependencies.
+- **Explicit ownership.** You free memory yourself. The compiler checks moves and borrows, and a program that
+  exits with memory still allocated stops with error E-R06.
+- **One file out.** The `.exe` imports only Windows system libraries. Copy it to any Windows 10 or newer x64 PC.
+- **A standard library.** 27 modules ship with the compiler, including files, processes, networking, TLS,
+  SQLite, ZIP, threads and async.
 
-- **Natively compiled, end to end.** Its own lexer, parser, type system, HIR, MIR,
-  optimizer, x86-64 code generator and runtime. The compiler has zero Rust crate
-  dependencies.
-- **Explicit ownership.** Move semantics, `&`/`&mut` borrows and compile-time borrow
-  checking, over a heap that is tracked and leak-checked at exit.
-- **Standalone output.** A generated executable imports only Windows system libraries —
-  no CRT DLL and no third-party runtime. Copy it to any Windows 10+ x86_64 machine.
-- **A real standard library.** 27 modules bundled beside the compiler, including
-  filesystem, process, network, TLS, SQLite, ZIP/DEFLATE, threads and async.
-
-> **Platform:** Windows x86_64 only. Linux and macOS are not supported yet — see
-> [Limitations](#limitations).
+MINK is young and runs on Windows 10 and newer only. Linux and macOS are not supported. Read the
+[Limitations](#limitations) before you pick it for real work.
 
 ## Install MINK
 
-**Requires Windows x64** and **Node.js 18 or newer** (which includes npm). MINK is
-distributed through npm.
+Version 1.0.5 is the current release. You need Windows 10 or newer, 64-bit. You do not need administrator
+rights, Rust, or any build tools.
 
-> **Published package state.** The registry serves **1.0.4** (`npm view
-> @p4inz-code/mink version` → `1.0.4`, `latest: 1.0.4`, published 2026-09-30). The release
-> candidate prepared in this repository is **1.0.5** — the defect closure described in
-> [What's New](#whats-new). Its tarball is built and verified here (`npm pack` → 35 files:
-> the compiler binary, 27 `stdlib/` modules, 5 `windows/` assets, `package.json` and
-> `LICENSE`, with the packaged `stdlib/` byte-identical to the repository copy), and proven
-> by fresh isolated installs of exactly that tarball — including directories whose paths
-> contain spaces and non-ASCII characters — where `mink --version` reports `mink 1.0.5`,
-> the standard library resolves from the installed package rather than the repository, and
-> the Session 180 `invsync` verifier passes all 12 cases. **1.0.5 is not published.** Until
-> a maintainer runs `npm publish ./npm/mink --access public` with a valid token, the
-> registry keeps serving 1.0.4, so `npm install -g @p4inz-code/mink` installs 1.0.4 and
-> `mink --version` prints `mink 1.0.4`.
+**Setup file.** Download `mink-Setup-1.0.5.exe` from the
+[download page](https://p4inz-code.github.io/mink/download.html) and run it. It installs for your account,
+shows a window with options (PATH, the `.mink` file type, the VS Code extension), and can be removed from
+Settings > Apps. The files are not code-signed, so Windows SmartScreen may ask you to confirm. Compare the
+SHA-256 shown on the download page with `Get-FileHash`.
 
-### Already have Node.js / npm?
+**Portable zip.** Unzip it anywhere and run `bin\mink.exe`. Nothing is written to your account.
+
+**npm.** If you already use Node.js 18 or newer:
 
 ```bash
 npm install -g @p4inz-code/mink
-```
-
-Verify:
-
-```bash
 mink --version
 ```
 
-Expected output:
+The last command prints `mink 1.0.5`.
 
-```text
-mink 1.0.4
-```
-
-(1.0.4 is what the registry currently serves. The 1.0.5 candidate in this repository prints
-`mink 1.0.5`; see the published package state note above.)
-
-### Don't have Node.js / npm?
-
-1. Install Node.js 18+ from the [official Node.js website](https://nodejs.org/). npm is included — no separate install needed.
-2. Open a **new terminal** (or restart your current one).
-3. Verify:
-
-```bash
-node --version
-npm --version
-```
-
-4. Install MINK:
-
-```bash
-npm install -g @p4inz-code/mink
-```
-
-5. Verify:
-
-```bash
-mink --version
-```
-
-> **Do I need Rust?** No. The npm package ships a pre-built compiler binary. You do not need Rust, Cargo, or any build tools.
->
-> **Do I need to download `mink.exe` manually?** No. `npm install` handles everything.
-
-### Optional: give `.mink` files their own Windows identity
-
-The official MINK source-file icon and a per-user registration script make `.mink` a real
-Windows file type, **MINK Source File**, with the MINK icon at every size. It applies to your
-account only and needs no administrator rights. The same script adds:
-
-- **Right-click entries**: Run with MINK, Check with MINK, Build executable, Edit.
-- **New > MINK Source File**, which starts you from a small hello-world program.
-- **Preview pane and search** support, so `.mink` is read as plain text like `.txt`.
-- A **MINK** entry under Settings > Apps > Default apps.
-
-Double-clicking a `.mink` file opens it in an editor (Notepad, or the one you choose). It never
-compiles or runs the file; only the right-click entries you pick do that. Another program that
-already owns `.mink` is left alone unless you pass `-Force`. In 1.0.5 you do not have to run the
-script yourself: `mink setup` asks a few questions and runs it, and `npm install -g` will run
-`mink setup --auto` for you. (Neither exists in the published 1.0.4.)
-
-**The published 1.0.4 package does not include this kit** — its 28 files are the compiler
-binary, `stdlib/`, `package.json` and `LICENSE`, with no `windows/` directory. The 1.0.5
-candidate in this repository ships it, so today this optional step runs from a repository
-clone:
-
-```powershell
-git clone https://github.com/p4inz-code/mink.git
-powershell -ExecutionPolicy Bypass -File .\mink\npm\mink\windows\register-mink-filetype.ps1
-# remove it again:
-powershell -ExecutionPolicy Bypass -File .\mink\npm\mink\windows\register-mink-filetype.ps1 -Uninstall
-```
-
-Once a version that ships the kit is installed, the same script runs from the package:
-
-```powershell
-$package = Join-Path (npm root -g) '@p4inz-code\mink'
-powershell -ExecutionPolicy Bypass -File "$package\windows\register-mink-filetype.ps1"
-```
-
-The registration stores the icon's absolute path, so run the script from the copy of MINK you
-intend to keep.
-
-Bind one editor immediately with `-Editor "C:\Program Files\Microsoft VS Code\Code.exe"`, or
-take over an existing `.mink` association with `-Force` (the previous owner is restored by
-`-Uninstall`). Leave out parts you do not want with `-NoContextMenu`, `-NoNewMenu`,
-`-NoPreview` and `-NoDefaultApps`. Registry layout, open behaviour and limitations:
-[`docs/brand/BRAND_AND_WINDOWS_INTEGRATION.md`](docs/brand/BRAND_AND_WINDOWS_INTEGRATION.md).
+After an install, `mink setup` asks a few questions and registers the `.mink` file type, with the MINK icon,
+right-click entries (Run, Check, Build, Edit) and **New > MINK Source File**. `npm install -g` runs
+`mink setup --auto` for you. Double-clicking a `.mink` file opens it in an editor. It never runs the file.
+Details and the registry layout are in
+[`docs/brand/BRAND_AND_WINDOWS_INTEGRATION.md`](docs/brand/BRAND_AND_WINDOWS_INTEGRATION.md), and the setup
+file is described in [`docs/implementation/INSTALLER.md`](docs/implementation/INSTALLER.md).
 
 ## Quick Start
 

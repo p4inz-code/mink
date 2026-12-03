@@ -158,4 +158,43 @@
       if (ev.key === 'Escape' && document.activeElement === box) { box.value = ''; list.textContent = ''; box.blur(); }
     });
   }
+
+  // Hero line: each word eases in once. Skipped for reduced motion.
+  var h1 = document.querySelector('.hero h1');
+  if (h1 && !reduce && !h1.dataset.split) {
+    h1.dataset.split = '1';
+    var words = h1.textContent.trim().split(/\s+/);
+    h1.setAttribute('aria-label', words.join(' '));
+    h1.textContent = '';
+    words.forEach(function (word, i) {
+      var span = document.createElement('span');
+      span.className = 'w'; span.setAttribute('aria-hidden', 'true'); span.style.setProperty('--i', i);
+      span.textContent = word;
+      h1.appendChild(span);
+      if (i < words.length - 1) h1.appendChild(document.createTextNode(' '));
+    });
+  }
+
+  // Figures count up once when they scroll into view.
+  if (!reduce && 'IntersectionObserver' in window) {
+    var figs = document.querySelectorAll('.stats b');
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        var node = e.target, m = node.textContent.match(/^(\d+(?:\.\d+)?)(.*)$/);
+        if (!m) return;
+        var end = parseFloat(m[1]), dec = (m[1].split('.')[1] || '').length, tail = m[2], t0 = null;
+        if (end === 0) return;
+        var step = function (t) {
+          if (t0 === null) t0 = t;
+          var k = Math.min(1, (t - t0) / 900), v = end * (1 - Math.pow(1 - k, 3));
+          node.textContent = v.toFixed(dec) + tail;
+          if (k < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      });
+    }, { threshold: 0.6 });
+    figs.forEach(function (n) { io.observe(n); });
+  }
 })();
