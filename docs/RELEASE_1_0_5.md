@@ -25,7 +25,7 @@ outside world and wait for the owner's go-ahead.
 | Credit travels | `LICENSE` and `NOTICE` are in the npm file list and the portable zip |
 | Setup works silently | Run the setup file from PowerShell with `Start-Process -Wait` and `/VERYSILENT` into a test folder, check `mink --version`, then remove it |
 | Setup works on screen | Open it, go through every page, go back and forward, check About and Help |
-| Unsigned notice | The release notes say the file is unsigned for now |
+| Unsigned notice | The release notes say the file is unsigned |
 
 ## Release notes
 

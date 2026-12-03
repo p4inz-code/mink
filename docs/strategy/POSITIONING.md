@@ -36,7 +36,7 @@ measured, and where it can honestly win.
 | Language | One flat namespace (name clashes), `pub` is not enforced, no real modules or visibility, no macros. |
 | SQL | The built-in SQL engine supports only `SELECT *` and `COUNT(*)`, no joins. |
 | Speed | Slower than Go and Rust. Array reads and writes are the weak spot: each one is checked. |
-| Trust | Unsigned files (SmartScreen warns), one maintainer, young, no users yet. |
+| Trust | Files are not code-signed (SmartScreen may ask to confirm), one maintainer, young, no users yet. The owner has decided not to pursue code signing. |
 | Distribution | winget not published yet. |
 
 ## 3. What we measured against the others
@@ -95,7 +95,7 @@ Each item says which weakness it removes and how we will know it worked.
 | 4 | **Faster arrays**: remove checks that can be proven safe, keep loop counters in registers | The speed gap to Go and Rust | Sieve within 2 times of Go |
 | 5 | **Less manual memory**: scoped strings freed automatically (`defer` exists), borrowing for library calls, a path-sensitive ownership check | The biggest day-to-day cost | The twelve apps need half as many `rt_str_free` calls |
 | 6 | **Real modules and visibility** | Name clashes, `pub` not enforced | Two modules with the same function name in one program |
-| 7 | **Trust**: code signing, winget, Marketplace extension, a public roadmap | "Is this safe to run?" | No SmartScreen warning, `winget install MINK` works |
+| 7 | **Trust without a certificate**: winget, a Marketplace extension, published checksums, a public roadmap, reproducible release files | "Is this safe to run?" | `winget install MINK` works and every download has a published checksum |
 | 8 | **A larger standard library where tools need it**: command-line parsing, `.ini`/TOML, dates and time zones, Windows registry and services, clipboard, notifications | "I cannot write my tool with it" | Rewrite five common PowerShell or Python admin scripts as MINK programs |
 | 9 | **Documentation and learning**: a guided tour, a book, examples for every module | Learning cost | A new user ships a tool in an afternoon, measured by watching one |
 | 10 | **Community**: Discussions, a showcase of tools people built, a contributor guide that works | One maintainer | First ten outside contributions |

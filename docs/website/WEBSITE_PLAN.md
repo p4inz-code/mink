@@ -28,7 +28,7 @@ and short sections. Same pattern, our own look.
 | Page | What is on it |
 |---|---|
 | **Home** | Headline, one sentence, two buttons (Download for Windows, Read the docs), a real program with its output beside it, six short feature blocks, a line about the license and credit |
-| **Download** | Setup file, portable zip and `npm i -g`, each with its SHA-256, a note that files are unsigned for now, and how to check a hash |
+| **Download** | Setup file, portable zip and `npm i -g`, each with its SHA-256, a note that files are unsigned, and how to check a hash |
 | **Learn** | Getting started in ten minutes, the language basics, the standard library reference, from the docs already in the repository |
 | **Examples** | The twelve test apps once they exist, each with source, a screenshot or output, and run instructions |
 | **Tools** | `mink fmt`, `mink lsp`, the VS Code extension, file association, `mink setup` |
@@ -43,7 +43,7 @@ and short sections. Same pattern, our own look.
 3. Code sample (the 55 program) beside the commands that build and run it.
 4. Six blocks: one small `.exe`; clear errors; one format; editor support; Windows file support; a
    standard library with files, JSON, SQLite, HTTP and threads.
-5. "Honest limits": Windows only, young, you manage memory, unsigned for now.
+5. "Honest limits": Windows only, young, you manage memory, unsigned.
 6. Footer: GitHub, releases, issues, license, credit.
 
 ## How it is built
@@ -112,3 +112,36 @@ Order: P2, P1, P14 (quick), then P3 and P4, then P5. P6, P7 and P8 wait for the 
 `bench`. P9 to P12 fill in around them.
 
 Rules: nothing on the site that was not run; no speed claims before P8; plain language throughout.
+
+## Phase 3 (2026-12-03): decided by the owner, and the downloads page
+
+- **Hosted docs with search** (was item 1) and the **GitHub Pages go-live**: next working day.
+- **Real screenshots** (was item 2): mockups stay for now. They are replaced when 1.1.0 has real things to show.
+- **Code signing:** dropped. The site says the files are not signed and does not promise anything about it.
+- **Flagship demo** (was item 5): made for 1.1.0, see [`../roadmap/V1_1_0_PLAN.md`](../roadmap/V1_1_0_PLAN.md).
+- **Downloads page:** planned below.
+
+### The downloads page (`download.html`)
+
+A page of its own, linked from the header, the hero and the footer, because "where do I get it and is it safe" is
+the first question and the home page section is only a summary.
+
+| Part | What is on it | Where the data comes from |
+|---|---|---|
+| Latest release | Version, date, size, a primary Download button, what is new in two lines | `tools/update_site_data.ps1`, from the newest GitHub release |
+| Choose how to install | Setup file, portable zip, npm, winget (once published), build from source. One short paragraph and one command for each | Written once |
+| Verify it | The SHA-256 of every file with a copy button, and the PowerShell command to check it. Plain statement that the files are not code-signed and why Windows may ask to confirm | The `.sha256` files of the release |
+| System requirements | Windows 10 or newer, 64-bit, no administrator rights, about 6 MB of disk | Written once, checked by the release gates |
+| Upgrade and remove | `mink upgrade`, side-by-side versions with `mink use`, removal from Apps and features, and what setup leaves behind (nothing outside its folder, your registry entries removed) | Docs |
+| All releases | A table of every release: version, date, notes link, setup file, zip, checksums. Newest first, the first row is the latest | `gh api repos/p4inz-code/mink/releases`, written to a data file at build time |
+| Release feed | A link to `feed.xml`, generated from the same data instead of by hand | Same |
+
+Built by `sitegen` from a template and the generated data, like the other pages.
+
+**Done when:**
+1. Every link and every hash on the page is generated from the real release files, and a script check fails the
+   build if a hash does not match the file at its link.
+2. The release table lists every release on GitHub with no gaps.
+3. A person can go from the home page to a verified install in three clicks.
+4. The page works with JavaScript off, on a phone, and with a keyboard.
+5. `feed.xml` is generated and validates.

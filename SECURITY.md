@@ -23,4 +23,4 @@ Please include the MINK version (`mink --version`), your Windows version and the
 
 ## Known gaps
 
-- `mink.exe` and the installer are unsigned for now, so Windows may show a warning. Signing is coming.
+- `mink.exe` and the installer are unsigned, so Windows may show a warning.

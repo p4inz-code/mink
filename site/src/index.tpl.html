@@ -216,7 +216,7 @@ hello from mink</pre></div>
         <div class="card dlcard"><h3>Portable zip</h3><p>Unzip anywhere and run. Nothing is written to your account.</p><div class="hash">SHA-256<br>{{ZIP_SHA}}</div><a class="btn glass" href="https://github.com/p4inz-code/mink/releases/download/v{{VERSION}}/mink-{{VERSION}}-portable.zip">Download zip &nbsp;&middot;&nbsp; {{ZIP_SIZE}}</a></div>
         <div class="card dlcard"><h3>npm</h3><p>If you already use Node.js and npm.</p><div class="cmd">npm install -g @p4inz-code/mink</div><a class="btn glass" href="https://www.npmjs.com/package/@p4inz-code/mink">View on npm</a></div>
       </div>
-      <div class="card warn"><p><b style="color:#fff">The files are not code-signed yet.</b> Windows SmartScreen may ask you to confirm before it runs the setup file. Signing is coming. To check a download, compare its hash: <span class="mono">Get-FileHash .\mink-Setup-{{VERSION}}.exe -Algorithm SHA256</span></p></div>
+      <div class="card warn"><p><b style="color:#fff">The files are not code-signed.</b> Windows SmartScreen may ask you to confirm before it runs the setup file. To check a download, compare its hash: <span class="mono">Get-FileHash .\mink-Setup-{{VERSION}}.exe -Algorithm SHA256</span></p></div>
       <p class="note">All releases and notes: <a href="https://github.com/p4inz-code/mink/releases">github.com/p4inz-code/mink/releases</a></p>
     </div>
   </section>
@@ -231,7 +231,7 @@ hello from mink</pre></div>
         <li><b>You manage memory.</b> Strings and buffers are freed by hand, and leaks are reported when a program ends.</li>
         <li><b>Speed is measured only on small programs.</b> Four tests so far, on one PC, against Python, Go and Rust. There was no C or C++ compiler to compare with. See <a href="benchmarks.html">Benchmarks</a>.</li>
         <li><b>VS Code only.</b> Other editors can use the language server directly. The extension is not on the Marketplace yet.</li>
-        <li><b>Unsigned.</b> Signing is coming.</li>
+        <li><b>Unsigned.</b></li>
       </ul>
       <p class="note">The full list is in <a href="https://github.com/p4inz-code/mink/blob/main/docs/KNOWN_LIMITATIONS.md">KNOWN_LIMITATIONS.md</a>.</p>
     </div>

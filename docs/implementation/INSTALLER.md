@@ -16,7 +16,7 @@ sees, read [`docs/language/WINDOWS_INSTALLATION.md`](../language/WINDOWS_INSTALL
 | `*.sha256` | the SHA-256 of each of the three files above |
 
 `mink.exe` gets its icon and version information in this step, from a copy of the compiler running
-`mink resource`. The setup file is not code-signed yet, so Windows SmartScreen may ask you to confirm it.
+`mink resource`. The setup file is not code-signed, so Windows SmartScreen may ask you to confirm it.
 Signing will be added later.
 
 ## How it runs

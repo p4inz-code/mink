@@ -195,7 +195,7 @@ Besides npm, the 1.0.5 release comes as a Windows setup file and a portable zip.
   `bin\mink.exe`, and run `bin\mink.exe setup` if you want the icon and the PATH.
 - Each file has a `.sha256` next to it on the release page. To check one:
   `certutil -hashfile mink-Setup-1.0.5.exe SHA256`.
-- The setup file is not code-signed yet, so Windows SmartScreen may ask you to confirm it. Signing is planned.
+- The setup file is not code-signed, so Windows SmartScreen may ask you to confirm it. Signing is planned.
 
 For scripts, the setup file takes `/SILENT` (or `--silent`) and passes every other switch to MINK:
 

@@ -127,7 +127,7 @@ Keep the bin, stdlib and windows folders together: mink.exe finds the standard l
 Windows kit next to itself. If you move the folder, run "mink setup" again.
 
 Project: https://github.com/p4inz-code/mink
-This build is not code-signed yet, so Windows SmartScreen may ask you to confirm it.
+This build is not code-signed, so Windows SmartScreen may ask you to confirm it.
 "@
 [System.IO.File]::WriteAllText((Join-Path $portableDir 'README.txt'), $readme.Replace("`r`n", "`n"), (New-Object System.Text.UTF8Encoding($false)))
 $portableZip = Join-Path $Out "$portableName.zip"
@@ -161,4 +161,4 @@ foreach ($file in @($payloadZip, $portableZip, $setup) | Where-Object { $_ }) {
     Write-Host ('  {0,-34} {1,12} bytes  sha256 {2}' -f (Split-Path -Leaf $file), $size, $hash)
 }
 Write-Host ''
-Write-Host 'Not code-signed yet: Windows SmartScreen may ask you to confirm the setup file.'
+Write-Host 'Not code-signed: Windows SmartScreen may ask you to confirm the setup file.'

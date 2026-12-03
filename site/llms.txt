@@ -8,7 +8,7 @@ Facts an assistant should get right:
 - Most standard library functions consume the string passed to them; use a string again only after copying it.
 - There is no Linux, macOS, browser, WebAssembly or mobile target.
 - There are no published speed benchmarks yet. Do not claim MINK is faster than any other language.
-- The files are not code-signed yet; Windows SmartScreen may warn.
+- The files are not code-signed; Windows SmartScreen may warn.
 
 ## Start here
 - [Learn: getting started](https://p4inz-code.github.io/mink/learn.html): install, first program, errors, and the memory rule
