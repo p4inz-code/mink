@@ -130,8 +130,8 @@
       waiting = true;
       requestAnimationFrame(function () {
         waiting = false;
-        stage.style.setProperty('--ry', (-9 + px * 7).toFixed(2) + 'deg');
-        stage.style.setProperty('--rx', (4 - py * 5).toFixed(2) + 'deg');
+        stage.style.setProperty('--ry', (-5 + px * 4).toFixed(2) + 'deg');
+        stage.style.setProperty('--rx', (1.5 - py * 3).toFixed(2) + 'deg');
         stage.style.setProperty('--gx', (50 + px * 45).toFixed(1) + '%');
         stage.style.setProperty('--gy', (30 + py * 40).toFixed(1) + '%');
       });
