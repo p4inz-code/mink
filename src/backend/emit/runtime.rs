@@ -2768,12 +2768,22 @@ const BUCKET_HEADER: i32 = 8;
 /// `xchg` with a memory operand is implicitly locked, so the pair
 /// acquire/release is atomic on x86-64.
 fn rt_lock_acquire(code: &mut Code) {
+    // While the program has only ever had one thread of its own code, nothing can contend for the lock, and the atomic
+    // exchange is the largest cost of a memory access. `THREADED` is set before the first thread, task or callback exists.
     let spin = code.label();
+    let locked = code.label();
+    code.mov_r_rip(Reg::Rax, PatchKind::Bss(THREADED));
+    code.test_rr(Reg::Rax, Reg::Rax);
+    code.jcc_label(0x85, locked); // jnz: more than one thread may run, take the lock
+    let skip = code.label();
+    code.jmp_label(skip);
+    code.bind_label(locked);
     code.bind_label(spin);
     code.movabs(Reg::Rax, 1);
     code.xchg_rip_r(Reg::Rax, PatchKind::Bss(BSS.rt_lock as u32));
     code.test_rr(Reg::Rax, Reg::Rax);
     code.jcc_label(0x85, spin); // jnz — another thread holds it, retry
+    code.bind_label(skip);
 }
 
 /// Releases the runtime-wide spin lock. Clobbers nothing: the store is a
@@ -11076,10 +11086,14 @@ fn emit_thread_trampoline(code: &mut Code) {
 
 /// The callback table in `.bss`.
 const CALLBACK_TABLE: u32 = BSS.callback_table as u32;
+/// Set to 1 before the program can have a second thread running its code (see [`RuntimeLayout::threaded`]).
+const THREADED: u32 = BSS.threaded as u32;
 
 /// `rt_callback(fn_ptr: Int, nargs: Int) -> Int`.
 fn emit_callback_new(code: &mut Code, offsets: &RuntimeOffsets) {
     prologue(code);
+    // Windows may call a callback from another thread, so from the first callback on the runtime takes its lock.
+    code.mov_rip_imm32(PatchKind::Bss(THREADED), 1);
     code.mov_r_mem(Reg::Rcx, Reg::Rbp, 16); // fn
     code.mov_r_mem(Reg::Rdx, Reg::Rbp, 24); // nargs
     let none = code.label();
@@ -11208,6 +11222,8 @@ fn emit_thread_spawn(code: &mut Code, offsets: &RuntimeOffsets) {
     code.xor_rr32(Reg::R11, Reg::R11);
     code.mov_mem_r(Reg::Rax, 24, Reg::R11);
 
+    // From here on the program can have two threads, so the runtime services must take their lock.
+    code.mov_rip_imm32(PatchKind::Bss(THREADED), 1);
     // CreateThread(NULL, 0, trampoline, block, 0, NULL).
     code.xor_rr32(Reg::Rcx, Reg::Rcx); // lpThreadAttributes = NULL
     code.xor_rr32(Reg::Rdx, Reg::Rdx); // dwStackSize = 0
@@ -11712,6 +11728,7 @@ fn emit_task_spawn(code: &mut Code, offsets: &RuntimeOffsets, has_arg: bool) {
     task_unlock(code);
 
     // CreateThread(NULL, 0, thread_trampoline, block, 0, NULL).
+    code.mov_rip_imm32(PatchKind::Bss(THREADED), 1);
     code.xor_rr32(Reg::Rcx, Reg::Rcx); // lpThreadAttributes = NULL
     code.xor_rr32(Reg::Rdx, Reg::Rdx); // dwStackSize = 0
     code.lea_r_rip(Reg::R8, PatchKind::Label(offsets.thread_tramp_label));

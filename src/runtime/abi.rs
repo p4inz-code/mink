@@ -341,6 +341,15 @@ pub struct RuntimeLayout {
     /// `+8` its argument count. `rt_callback` fills a slot and hands back the address of the matching thunk;
     /// `rt_callback_free` empties it. Appended last so every earlier BSS offset is unchanged.
     pub callback_table: u64,
+    /// Whether the program can have more than one thread running its code: 0 until `rt_thread_spawn`, `rt_task_spawn` or
+    /// `rt_callback` is first used, then 1. While it is 0 the runtime services skip their spin lock (an atomic
+    /// exchange on every allocation and memory access), which is the largest cost of an array access.
+    pub threaded: u64,
+    /// The start of the heap block the last `rt_mem_load` or `rt_mem_store` found live (0 when none is remembered).
+    /// Generated code checks an access against this block inline and skips the call into the runtime when it fits.
+    pub memcache_start: u64,
+    /// One past the end of that block. `rt_free` sets it to 0, so a freed block is never read through the cache.
+    pub memcache_end: u64,
     /// The total `.bss` size.
     pub size: u64,
 }
@@ -783,7 +792,7 @@ pub const BSS: RuntimeLayout = RuntimeLayout {
         + 8
         + 80
         + 224,
-    size: 1488
+    threaded: 1488
         + HEAP_BSS_BYTES
         + LIVE_TABLE_BYTES
         + 4096 * 2
@@ -802,6 +811,63 @@ pub const BSS: RuntimeLayout = RuntimeLayout {
         + 8
         + 80
         + 224 + 256,
+    memcache_start: 1488
+        + HEAP_BSS_BYTES
+        + LIVE_TABLE_BYTES
+        + 4096 * 2
+        + 16
+        + 17 * 8
+        + 4096
+        + 8
+        + 24
+        + 8
+        + 4096
+        + 8
+        + 16
+        + 64 * 16
+        + 4096
+        + 65536
+        + 8
+        + 80
+        + 224 + 256 + 8,
+    memcache_end: 1488
+        + HEAP_BSS_BYTES
+        + LIVE_TABLE_BYTES
+        + 4096 * 2
+        + 16
+        + 17 * 8
+        + 4096
+        + 8
+        + 24
+        + 8
+        + 4096
+        + 8
+        + 16
+        + 64 * 16
+        + 4096
+        + 65536
+        + 8
+        + 80
+        + 224 + 256 + 16,
+    size: 1488
+        + HEAP_BSS_BYTES
+        + LIVE_TABLE_BYTES
+        + 4096 * 2
+        + 16
+        + 17 * 8
+        + 4096
+        + 8
+        + 24
+        + 8
+        + 4096
+        + 8
+        + 16
+        + 64 * 16
+        + 4096
+        + 65536
+        + 8
+        + 80
+        + 224 + 256 + 24,
 };
 
 /// The arithmetic performed on sizes: round up to [`ALLOC_ALIGNMENT`].

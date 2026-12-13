@@ -31,6 +31,8 @@ All notable changes to MINK. The newest release is first.
   `mod time`. Example: `examples/time_zone`.
 
 ### Changed
+- **Faster memory access in single-threaded programs.** The runtime skips its spin lock until the program first starts a
+  thread, a task or a callback. The benchmark sieve went from about 56 ms to about 36 ms on this PC (Go: 14.5 ms).
 - **Less manual memory for strings.** A function that only reads a string can take `&Str`, and the runtime intrinsics
   (`rt_str_len`, `rt_str_byte`, `rt_str_eq`, `rt_to_cstr` and the rest that read a string) accept the borrow
   directly. No copy, no `rt_str_free` in the helper. `rt_str_len(*s)` still works.
