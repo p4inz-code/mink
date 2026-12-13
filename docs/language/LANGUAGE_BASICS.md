@@ -258,8 +258,9 @@ Module rules:
   reports `cannot find doubel in module helper`. Declare the module in the file
   that uses the path; a module declared in another file does not make the path
   valid here. A module and an enum with the same name resolve to the module.
-- `pub` is parsed but visibility is not enforced in 1.0.4. Loaded items are
-  reachable even without `pub`.
+- In a module that marks anything `pub`, the unmarked items are private:
+  `helper::secret` and `use helper::secret;` are errors. A module with no `pub`
+  keeps everything visible. Plain, unqualified names are shared by all modules.
 - Standard-library modules are loaded the same way: `mod filesystem;`, then
   call `fs_write(...)` unqualified.
 

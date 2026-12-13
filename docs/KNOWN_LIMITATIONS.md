@@ -8,7 +8,7 @@ machine. Each line says whether it is fixed, planned or accepted.
 | ID | What | Status |
 |---|---|---|
 | L1 | All modules are flattened into one namespace. Two modules that declare the same name collide (`E-S02`). | Accepted for 1.0.5. Real namespaces are planned. |
-| L2 | `pub` is parsed but not enforced. Every name in a loaded module is visible. | Accepted for 1.0.5. Planned with namespaces. |
+| L2 | `pub` is enforced only for `module::name` and `use`, and only in modules that mark something `pub`. Plain names are shared by all modules, so two modules cannot use one function name. | Real namespaces are planned. |
 | L3 | A local `foo.mink` next to your program used to silently replace the standard-library `foo` module and break the program in confusing ways. | Fixed in 1.0.5. The compiler now says which module won and which one lost. |
 | L4 | `module::name` calls work, but the module must be declared with `mod module;` in the same file. | Accepted. |
 | L5 | No debug information in built programs, so a debugger shows no source lines. | Planned. Spec: [`specs/DOC_AND_DEBUG_SPEC.md`](specs/DOC_AND_DEBUG_SPEC.md). |

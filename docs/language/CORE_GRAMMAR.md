@@ -844,17 +844,16 @@ Session 34.
 PubItem     = "pub" Item ;
 ```
 
-`pub` on a top-level declaration is parsed and recorded, but visibility
-is not enforced in the current implementation. All items from all loaded
-modules are included in the combined AST, so private items are also
-accessible, both unqualified and through `use`. True private-vs-public
-enforcement is a later milestone.
+In a module that marks at least one declaration `pub`, the unmarked declarations are
+private: naming one from another module with `module::name` or `use module::name;` is an
+error. A module with no `pub` declaration keeps everything visible, so programs written
+before this rule, and the standard library (which marks nothing), behave as they did.
 
-This is a deliberate design decision, not an open defect (Session 279).
-The standard library declares no `pub fn` at all, while every documented
-public API is reached through `use`; enforcing `pub` today would reject
-the documented standard-library usage and the language as it is currently
-taught. What `pub` does change in this implementation:
+Two limits remain. All modules still share one flattened namespace, so a plain unqualified
+name is not checked, and two modules cannot each define a function with the same name.
+Real per-module namespaces are a later milestone.
+
+Also:
 
 - `pub mod x;` loads `x` exactly like `mod x;` — the qualifier does not
   hide or skip the file (it did before Session 279, which silently turned
@@ -863,10 +862,6 @@ taught. What `pub` does change in this implementation:
   re-exports, so the qualifier carries no additional meaning;
 - `pub` on anything else is accepted and ignored, including
   `pub fn main`.
-
-Enforcement would need a visibility model with re-exports, per-module name
-spaces (the language has one flattened namespace), and a standard-library
-migration to `pub`. None of that is in this milestone.
 
 ## §31  Closures / lambdas
 

@@ -690,9 +690,10 @@ fn sort_errors(errors: &mut [CheckError]) {
 /// compilation.
 ///
 /// `use module::item;` must name a module loaded by a `mod` declaration and
-/// an item that module declares. Nothing else is checked: items share one
-/// flattened namespace and `pub` is not enforced (see `CORE_GRAMMAR.md`
-/// §30), so importing a non-public item stays valid.
+/// an item that module declares. In a module that marks anything `pub`, the
+/// unmarked items are private: naming one with `module::item` or `use` is
+/// refused. Items still share one namespace after flattening, so a plain,
+/// unqualified name is not checked (see `CORE_GRAMMAR.md` §30).
 fn validate_imports(modules: &[ModuleSource]) -> Vec<CheckError> {
     use std::collections::{HashMap, HashSet};
 
@@ -709,6 +710,34 @@ fn validate_imports(modules: &[ModuleSource]) -> Vec<CheckError> {
             }
         }
     }
+
+    // A module that marks anything `pub` has chosen what it shows: its other items are private and cannot
+    // be named from outside. A module with no `pub` at all keeps everything visible, as before.
+    let mut private: HashMap<&str, HashSet<&str>> = HashMap::new();
+    for module in modules {
+        if !module.parsed.is_valid() {
+            continue;
+        }
+        let items = module.parsed.ast().items();
+        let uses_pub = items.iter().any(|item| {
+            matches!(item.kind, crate::ast::ItemKind::Pub(_)) && module_level_name(&item.kind).is_some()
+        });
+        if uses_pub {
+            private.entry(module.name.as_str()).or_default().extend(
+                items
+                    .iter()
+                    .filter(|item| !matches!(item.kind, crate::ast::ItemKind::Pub(_)))
+                    .filter_map(|item| module_level_name(&item.kind)),
+            );
+        }
+    }
+    let is_private = |module: &str, name: &str| private.get(module).is_some_and(|names| names.contains(name));
+    let refused = |module: &str, name: &str, span: Span| {
+        CheckError::Semantic(SemanticError::module_not_found(
+            format!("`{name}` is private to module `{module}`; mark it `pub` to use it from outside"),
+            span,
+        ))
+    };
 
     let mut errors = Vec::new();
     // `module::member` written against a module the file declares must name
@@ -731,6 +760,8 @@ fn validate_imports(modules: &[ModuleSource]) -> Vec<CheckError> {
                     ),
                     member.span,
                 )));
+            } else if module_ident.name != module.name && is_private(&module_ident.name, &member.name) {
+                errors.push(refused(&module_ident.name, &member.name, member.span));
             }
         }
     }
@@ -780,6 +811,8 @@ fn validate_imports(modules: &[ModuleSource]) -> Vec<CheckError> {
                     format!("cannot find `{item_name}` in module `{module_name}`"),
                     use_decl.path[1].span,
                 )));
+            } else if is_private(module_name, item_name) {
+                errors.push(refused(module_name, item_name, use_decl.path[1].span));
             }
         }
     }
