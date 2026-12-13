@@ -1,0 +1,29 @@
+// A window with a label and a button, drawn by MINK's ui module. Click the button and the count goes up.
+mod ui;
+
+// The click function gets the id of the button. Its window and count live in a small block the program keeps
+// in the thread-local word, so the function can reach them.
+fn on_click(id: Int) -> Int {
+    let cell = rt_int_to_ptr(rt_thread_local_get());
+    let count = rt_mem_load(cell + 8) + 1;
+    rt_mem_store(cell + 8, count);
+    let number = rt_str_from_int(count);
+    let text = rt_str_concat("Clicked ", number);
+    ui_set_text(rt_mem_load(cell), 1, text);
+    rt_str_free(number);
+    return 0;
+}
+
+fn main() -> Int {
+    let win = ui_window("MINK counter", 360, 200);
+    let cell = rt_alloc(16);
+    rt_mem_store(cell, win);
+    rt_mem_store(cell + 8, 0);
+    rt_thread_local_set(rt_ptr_to_int(cell));
+    ui_label(win, 1, 20, 56, 320, 28, "Clicked 0");
+    ui_button(win, 2, 20, 120, 140, 40, "Click me", on_click);
+    ui_run(win);
+    ui_free(win);
+    rt_free(cell);
+    return 0;
+}

@@ -1,0 +1,713 @@
+// A small window toolkit for Windows programs, drawn by MINK itself (MINK 1.1).
+//
+// Every pixel is drawn here with GDI: the window has no Windows title bar or border, and the buttons, labels and
+// text are drawn by this module, not by Windows controls. The look is black with hairlines and one accent
+// colour. It is built on `rt_callback` (so Windows can call back into this file) and `rt_sys_call`.
+//
+// A program looks like this:
+//
+//   fn on_hello(id: Int) -> Int { ... return 0; }
+//
+//   fn main() -> Int {
+//       let win = ui_window("Hello", 360, 200);
+//       ui_label(win, 1, 20, 56, 320, 28, "Press the button");
+//       ui_button(win, 2, 20, 120, 140, 40, "Say hello", on_hello);
+//       ui_run(win);
+//       ui_free(win);
+//       return 0;
+//   }
+//
+// `win` is a handle (an Int). Every widget has an id you choose; ids are used to change a widget later and are
+// passed to the click function. Names start with `ui_` because MINK modules share one namespace.
+//
+// What it does not have yet: a text box, check boxes, lists and a tray icon. They come next.
+
+// ---- the state block (byte offsets of the words in it) ----------------------------------------------------
+const UI_S_HWND = 0;
+const UI_S_COUNT = 8;
+const UI_S_WIDGETS = 16;
+const UI_S_HOVER = 24;
+const UI_S_PRESSED = 32;
+const UI_S_FONT = 40;
+const UI_S_FONT_BIG = 48;
+const UI_S_PROC = 56;
+const UI_S_FUNCS = 64;
+const UI_S_ARGV = 72;
+const UI_S_TITLE = 80;
+const UI_S_WIDTH = 88;
+const UI_S_HEIGHT = 96;
+const UI_S_CLASS = 104;
+const UI_S_QUIT = 112;
+const UI_S_BYTES = 128;
+
+// ---- one widget record: 8 words ---------------------------------------------------------------------------
+const UI_W_KIND = 0;
+const UI_W_ID = 8;
+const UI_W_X = 16;
+const UI_W_Y = 24;
+const UI_W_W = 32;
+const UI_W_H = 40;
+const UI_W_TEXT = 48;
+const UI_W_CLICK = 56;
+const UI_W_BYTES = 64;
+const UI_MAX_WIDGETS = 64;
+
+const UI_KIND_LABEL = 1;
+const UI_KIND_BUTTON = 2;
+
+// ---- the cached Windows functions (slot numbers in the table) ---------------------------------------------
+const UI_F_DEFWINDOWPROC = 0;
+const UI_F_BEGINPAINT = 1;
+const UI_F_ENDPAINT = 2;
+const UI_F_GETCLIENTRECT = 3;
+const UI_F_FILLRECT = 4;
+const UI_F_FRAMERECT = 5;
+const UI_F_DRAWTEXT = 6;
+const UI_F_INVALIDATE = 7;
+const UI_F_CREATESOLIDBRUSH = 8;
+const UI_F_DELETEOBJECT = 9;
+const UI_F_SELECTOBJECT = 10;
+const UI_F_SETTEXTCOLOR = 11;
+const UI_F_SETBKMODE = 12;
+const UI_F_CREATECOMPATIBLEDC = 13;
+const UI_F_CREATECOMPATIBLEBITMAP = 14;
+const UI_F_BITBLT = 15;
+const UI_F_DELETEDC = 16;
+const UI_F_POSTQUIT = 17;
+const UI_F_DESTROYWINDOW = 18;
+const UI_F_SETWINDOWLONG = 19;
+const UI_F_GETWINDOWLONG = 20;
+const UI_F_RELEASECAPTURE = 21;
+const UI_F_SENDMESSAGE = 22;
+const UI_F_SETCAPTURE = 23;
+const UI_F_GETMESSAGE = 24;
+const UI_F_TRANSLATE = 25;
+const UI_F_DISPATCH = 26;
+const UI_F_SHOWWINDOW = 27;
+const UI_F_CREATEWINDOW = 28;
+const UI_F_REGISTERCLASS = 29;
+const UI_F_UNREGISTERCLASS = 30;
+const UI_F_LOADCURSOR = 31;
+const UI_F_GETMODULEHANDLE = 32;
+const UI_F_GETSYSTEMMETRICS = 33;
+const UI_F_CREATEFONT = 34;
+const UI_F_SETWINDOWTEXT = 35;
+const UI_F_TRACKMOUSE = 36;
+const UI_F_COUNT = 37;
+
+// The palette, as Windows colours (0x00BBGGRR).
+const UI_C_BG = 0;
+const UI_C_TEXT = 14871533;
+const UI_C_MUTED = 11842740;
+const UI_C_LINE = 4146758;
+const UI_C_PANEL = 658444;
+const UI_C_ACCENT = 14078287;
+
+const UI_TITLE_H = 36;
+
+// ---- small helpers ----------------------------------------------------------------------------------------
+fn _ui_proc(lib: Int, name: Str) -> Int {
+    return rt_sys_get_proc(lib, name);
+}
+
+// Calls Windows function number `slot` with `n` arguments already written to the scratch argument block.
+fn _ui_sys(st: Ptr<Int>, slot: Int, n: Int) -> Int {
+    let table = rt_int_to_ptr(rt_mem_load(st + UI_S_FUNCS));
+    let argv = rt_int_to_ptr(rt_mem_load(st + UI_S_ARGV));
+    return rt_sys_call(rt_mem_load(table + slot * 8), argv, n);
+}
+
+fn _ui_arg(st: Ptr<Int>, index: Int, value: Int) {
+    let argv = rt_int_to_ptr(rt_mem_load(st + UI_S_ARGV));
+    rt_mem_store(argv + index * 8, value);
+}
+
+// Two 32-bit values packed in one word: low half first.
+fn _ui_pack(low: Int, high: Int) -> Int {
+    return low + high * 4294967296;
+}
+
+fn _ui_rect(rect: Ptr<Int>, left: Int, top: Int, right: Int, bottom: Int) {
+    rt_mem_store(rect, _ui_pack(left, top));
+    rt_mem_store(rect + 8, _ui_pack(right, bottom));
+}
+
+fn _ui_widget(st: Ptr<Int>, index: Int) -> Ptr<Int> {
+    let widgets = rt_int_to_ptr(rt_mem_load(st + UI_S_WIDGETS));
+    return widgets + index * UI_W_BYTES;
+}
+
+fn _ui_state_of(hwnd: Int) -> Ptr<Int> {
+    let scratch = rt_alloc(32);
+    let user = rt_sys_load_lib("user32.dll");
+    rt_mem_store(scratch, hwnd);
+    rt_mem_store(scratch + 8, 0 - 21);
+    rt_mem_store(scratch + 16, 0);
+    rt_mem_store(scratch + 24, 0);
+    let value = rt_sys_call(rt_sys_get_proc(user, "GetWindowLongPtrA"), scratch, 2);
+    rt_free(scratch);
+    return rt_int_to_ptr(value);
+}
+
+// ---- drawing ----------------------------------------------------------------------------------------------
+fn _ui_fill(st: Ptr<Int>, hdc: Int, left: Int, top: Int, right: Int, bottom: Int, colour: Int) {
+    let rect = rt_alloc(16);
+    _ui_rect(rect, left, top, right, bottom);
+    _ui_arg(st, 0, colour);
+    let brush = _ui_sys(st, UI_F_CREATESOLIDBRUSH, 1);
+    _ui_arg(st, 0, hdc);
+    _ui_arg(st, 1, rt_ptr_to_int(rect));
+    _ui_arg(st, 2, brush);
+    _ui_sys(st, UI_F_FILLRECT, 3);
+    _ui_arg(st, 0, brush);
+    _ui_sys(st, UI_F_DELETEOBJECT, 1);
+    rt_free(rect);
+}
+
+fn _ui_frame(st: Ptr<Int>, hdc: Int, left: Int, top: Int, right: Int, bottom: Int, colour: Int) {
+    let rect = rt_alloc(16);
+    _ui_rect(rect, left, top, right, bottom);
+    _ui_arg(st, 0, colour);
+    let brush = _ui_sys(st, UI_F_CREATESOLIDBRUSH, 1);
+    _ui_arg(st, 0, hdc);
+    _ui_arg(st, 1, rt_ptr_to_int(rect));
+    _ui_arg(st, 2, brush);
+    _ui_sys(st, UI_F_FRAMERECT, 3);
+    _ui_arg(st, 0, brush);
+    _ui_sys(st, UI_F_DELETEOBJECT, 1);
+    rt_free(rect);
+}
+
+// Draws the C string `text` inside the rectangle with the given DrawText flags and colour.
+fn _ui_text(st: Ptr<Int>, hdc: Int, text: Int, left: Int, top: Int, right: Int, bottom: Int, flags: Int, colour: Int, font: Int) {
+    let rect = rt_alloc(16);
+    _ui_rect(rect, left, top, right, bottom);
+    _ui_arg(st, 0, hdc);
+    _ui_arg(st, 1, font);
+    let old = _ui_sys(st, UI_F_SELECTOBJECT, 2);
+    _ui_arg(st, 0, hdc);
+    _ui_arg(st, 1, colour);
+    _ui_sys(st, UI_F_SETTEXTCOLOR, 2);
+    _ui_arg(st, 0, hdc);
+    _ui_arg(st, 1, 1);
+    _ui_sys(st, UI_F_SETBKMODE, 2);
+    _ui_arg(st, 0, hdc);
+    _ui_arg(st, 1, text);
+    _ui_arg(st, 2, 0 - 1);
+    _ui_arg(st, 3, rt_ptr_to_int(rect));
+    _ui_arg(st, 4, flags);
+    _ui_sys(st, UI_F_DRAWTEXT, 5);
+    _ui_arg(st, 0, hdc);
+    _ui_arg(st, 1, old);
+    _ui_sys(st, UI_F_SELECTOBJECT, 2);
+    rt_free(rect);
+}
+
+fn _ui_paint_widget(st: Ptr<Int>, hdc: Int, index: Int) {
+    let w = _ui_widget(st, index);
+    let kind = rt_mem_load(w + UI_W_KIND);
+    let x = rt_mem_load(w + UI_W_X);
+    let y = rt_mem_load(w + UI_W_Y);
+    let wd = rt_mem_load(w + UI_W_W);
+    let ht = rt_mem_load(w + UI_W_H);
+    let text = rt_mem_load(w + UI_W_TEXT);
+    let font = rt_mem_load(st + UI_S_FONT);
+    if kind == UI_KIND_LABEL {
+        _ui_text(st, hdc, text, x, y, x + wd, y + ht, 36, UI_C_TEXT, font);
+    }
+    if kind == UI_KIND_BUTTON {
+        let hover = rt_mem_load(st + UI_S_HOVER);
+        let pressed = rt_mem_load(st + UI_S_PRESSED);
+        let mut fill = UI_C_PANEL;
+        let mut edge = UI_C_LINE;
+        if hover == index {
+            edge = UI_C_ACCENT;
+        }
+        if pressed == index {
+            fill = UI_C_LINE;
+        }
+        _ui_fill(st, hdc, x, y, x + wd, y + ht, fill);
+        _ui_frame(st, hdc, x, y, x + wd, y + ht, edge);
+        _ui_text(st, hdc, text, x, y, x + wd, y + ht, 37, UI_C_TEXT, font);
+    }
+}
+
+fn _ui_paint(st: Ptr<Int>, hwnd: Int) {
+    let ps = rt_alloc(80);
+    _ui_arg(st, 0, hwnd);
+    _ui_arg(st, 1, rt_ptr_to_int(ps));
+    let hdc = _ui_sys(st, UI_F_BEGINPAINT, 2);
+    let width = rt_mem_load(st + UI_S_WIDTH);
+    let height = rt_mem_load(st + UI_S_HEIGHT);
+
+    // Draw into a memory bitmap and copy it over in one go, so nothing flickers.
+    _ui_arg(st, 0, hdc);
+    let mem = _ui_sys(st, UI_F_CREATECOMPATIBLEDC, 1);
+    _ui_arg(st, 0, hdc);
+    _ui_arg(st, 1, width);
+    _ui_arg(st, 2, height);
+    let bitmap = _ui_sys(st, UI_F_CREATECOMPATIBLEBITMAP, 3);
+    _ui_arg(st, 0, mem);
+    _ui_arg(st, 1, bitmap);
+    let old = _ui_sys(st, UI_F_SELECTOBJECT, 2);
+
+    _ui_fill(st, mem, 0, 0, width, height, UI_C_BG);
+    _ui_frame(st, mem, 0, 0, width, height, UI_C_LINE);
+    // The title bar: the title on the left, a close box on the right.
+    _ui_text(st, mem, rt_mem_load(st + UI_S_TITLE), 14, 0, width - UI_TITLE_H, UI_TITLE_H, 36, UI_C_MUTED, rt_mem_load(st + UI_S_FONT));
+    _ui_fill(st, mem, 14, UI_TITLE_H, width - 14, UI_TITLE_H + 1, UI_C_LINE);
+    let close_text = rt_to_cstr("x");
+    _ui_text(st, mem, rt_ptr_to_int(close_text), width - UI_TITLE_H, 0, width, UI_TITLE_H, 37, UI_C_TEXT, rt_mem_load(st + UI_S_FONT));
+    rt_free_cstr(close_text);
+
+    let count = rt_mem_load(st + UI_S_COUNT);
+    let mut i = 0;
+    while i < count {
+        _ui_paint_widget(st, mem, i);
+        i = i + 1;
+    }
+
+    _ui_arg(st, 0, hdc);
+    _ui_arg(st, 1, 0);
+    _ui_arg(st, 2, 0);
+    _ui_arg(st, 3, width);
+    _ui_arg(st, 4, height);
+    _ui_arg(st, 5, mem);
+    _ui_arg(st, 6, 0);
+    _ui_arg(st, 7, 0);
+    _ui_arg(st, 8, 13369376);
+    _ui_sys(st, UI_F_BITBLT, 9);
+
+    _ui_arg(st, 0, mem);
+    _ui_arg(st, 1, old);
+    _ui_sys(st, UI_F_SELECTOBJECT, 2);
+    _ui_arg(st, 0, bitmap);
+    _ui_sys(st, UI_F_DELETEOBJECT, 1);
+    _ui_arg(st, 0, mem);
+    _ui_sys(st, UI_F_DELETEDC, 1);
+    _ui_arg(st, 0, hwnd);
+    _ui_arg(st, 1, rt_ptr_to_int(ps));
+    _ui_sys(st, UI_F_ENDPAINT, 2);
+    rt_free(ps);
+}
+
+fn _ui_redraw(st: Ptr<Int>) {
+    _ui_arg(st, 0, rt_mem_load(st + UI_S_HWND));
+    _ui_arg(st, 1, 0);
+    _ui_arg(st, 2, 0);
+    _ui_sys(st, UI_F_INVALIDATE, 3);
+}
+
+// ---- input ------------------------------------------------------------------------------------------------
+// The index of the button under the point, or -1.
+fn _ui_hit(st: Ptr<Int>, x: Int, y: Int) -> Int {
+    let count = rt_mem_load(st + UI_S_COUNT);
+    let mut i = 0;
+    let mut found = 0 - 1;
+    while i < count {
+        let w = _ui_widget(st, i);
+        if rt_mem_load(w + UI_W_KIND) == UI_KIND_BUTTON {
+            let left = rt_mem_load(w + UI_W_X);
+            let top = rt_mem_load(w + UI_W_Y);
+            if x >= left && x < left + rt_mem_load(w + UI_W_W) && y >= top && y < top + rt_mem_load(w + UI_W_H) {
+                found = i;
+            }
+        }
+        i = i + 1;
+    }
+    return found;
+}
+
+fn _ui_click(st: Ptr<Int>, index: Int) {
+    let w = _ui_widget(st, index);
+    let callback = rt_mem_load(w + UI_W_CLICK);
+    if callback != 0 {
+        let argv = rt_alloc(32);
+        rt_mem_store(argv, rt_mem_load(w + UI_W_ID));
+        rt_mem_store(argv + 8, 0);
+        rt_mem_store(argv + 16, 0);
+        rt_mem_store(argv + 24, 0);
+        rt_sys_call(callback, argv, 1);
+        rt_free(argv);
+    }
+}
+
+// The window procedure Windows calls for every message of the window.
+fn _ui_wnd_proc(hwnd: Int, msg: Int, wparam: Int, lparam: Int) -> Int {
+    let st = _ui_state_of(hwnd);
+    if rt_ptr_to_int(st) == 0 {
+        // Before the state is attached (WM_NCCREATE and the messages around it), let Windows do the default.
+        let user = rt_sys_load_lib("user32.dll");
+        let argv = rt_alloc(32);
+        if msg == 129 {
+            // WM_NCCREATE: lparam points at CREATESTRUCT; its first word is our state pointer.
+            let params = rt_sys_load64(lparam);
+            rt_mem_store(argv, hwnd);
+            rt_mem_store(argv + 8, 0 - 21);
+            rt_mem_store(argv + 16, params);
+            rt_mem_store(argv + 24, 0);
+            rt_sys_call(rt_sys_get_proc(user, "SetWindowLongPtrA"), argv, 3);
+        }
+        rt_mem_store(argv, hwnd);
+        rt_mem_store(argv + 8, msg);
+        rt_mem_store(argv + 16, wparam);
+        rt_mem_store(argv + 24, lparam);
+        let result = rt_sys_call(rt_sys_get_proc(user, "DefWindowProcA"), argv, 4);
+        rt_free(argv);
+        return result;
+    }
+    if msg == 15 {
+        _ui_paint(st, hwnd);
+        return 0;
+    }
+    if msg == 20 {
+        return 1;
+    }
+    if msg == 512 {
+        let x = lparam % 65536;
+        let y = (lparam / 65536) % 65536;
+        let hit = _ui_hit(st, x, y);
+        if hit != rt_mem_load(st + UI_S_HOVER) {
+            rt_mem_store(st + UI_S_HOVER, hit);
+            _ui_redraw(st);
+        }
+        return 0;
+    }
+    if msg == 513 {
+        let x = lparam % 65536;
+        let y = (lparam / 65536) % 65536;
+        let width = rt_mem_load(st + UI_S_WIDTH);
+        if y < UI_TITLE_H {
+            if x >= width - UI_TITLE_H {
+                _ui_arg(st, 0, hwnd);
+                _ui_sys(st, UI_F_DESTROYWINDOW, 1);
+                return 0;
+            }
+            // Start dragging the window by its title bar.
+            _ui_sys(st, UI_F_RELEASECAPTURE, 0);
+            _ui_arg(st, 0, hwnd);
+            _ui_arg(st, 1, 161);
+            _ui_arg(st, 2, 2);
+            _ui_arg(st, 3, 0);
+            _ui_sys(st, UI_F_SENDMESSAGE, 4);
+            return 0;
+        }
+        let hit = _ui_hit(st, x, y);
+        rt_mem_store(st + UI_S_PRESSED, hit);
+        if hit >= 0 {
+            _ui_arg(st, 0, hwnd);
+            _ui_sys(st, UI_F_SETCAPTURE, 1);
+        }
+        _ui_redraw(st);
+        return 0;
+    }
+    if msg == 514 {
+        let x = lparam % 65536;
+        let y = (lparam / 65536) % 65536;
+        let pressed = rt_mem_load(st + UI_S_PRESSED);
+        rt_mem_store(st + UI_S_PRESSED, 0 - 1);
+        _ui_sys(st, UI_F_RELEASECAPTURE, 0);
+        _ui_redraw(st);
+        if pressed >= 0 && _ui_hit(st, x, y) == pressed {
+            _ui_click(st, pressed);
+        }
+        return 0;
+    }
+    if msg == 2 {
+        _ui_arg(st, 0, 0);
+        _ui_sys(st, UI_F_POSTQUIT, 1);
+        return 0;
+    }
+    _ui_arg(st, 0, hwnd);
+    _ui_arg(st, 1, msg);
+    _ui_arg(st, 2, wparam);
+    _ui_arg(st, 3, lparam);
+    return _ui_sys(st, UI_F_DEFWINDOWPROC, 4);
+}
+
+// ---- the public calls -------------------------------------------------------------------------------------
+fn _ui_load_functions(table: Ptr<Int>) {
+    let user = rt_sys_load_lib("user32.dll");
+    let gdi = rt_sys_load_lib("gdi32.dll");
+    let kern = rt_sys_load_lib("kernel32.dll");
+    rt_mem_store(table + UI_F_DEFWINDOWPROC * 8, _ui_proc(user, "DefWindowProcA"));
+    rt_mem_store(table + UI_F_BEGINPAINT * 8, _ui_proc(user, "BeginPaint"));
+    rt_mem_store(table + UI_F_ENDPAINT * 8, _ui_proc(user, "EndPaint"));
+    rt_mem_store(table + UI_F_GETCLIENTRECT * 8, _ui_proc(user, "GetClientRect"));
+    rt_mem_store(table + UI_F_FILLRECT * 8, _ui_proc(user, "FillRect"));
+    rt_mem_store(table + UI_F_FRAMERECT * 8, _ui_proc(user, "FrameRect"));
+    rt_mem_store(table + UI_F_DRAWTEXT * 8, _ui_proc(user, "DrawTextA"));
+    rt_mem_store(table + UI_F_INVALIDATE * 8, _ui_proc(user, "InvalidateRect"));
+    rt_mem_store(table + UI_F_CREATESOLIDBRUSH * 8, _ui_proc(gdi, "CreateSolidBrush"));
+    rt_mem_store(table + UI_F_DELETEOBJECT * 8, _ui_proc(gdi, "DeleteObject"));
+    rt_mem_store(table + UI_F_SELECTOBJECT * 8, _ui_proc(gdi, "SelectObject"));
+    rt_mem_store(table + UI_F_SETTEXTCOLOR * 8, _ui_proc(gdi, "SetTextColor"));
+    rt_mem_store(table + UI_F_SETBKMODE * 8, _ui_proc(gdi, "SetBkMode"));
+    rt_mem_store(table + UI_F_CREATECOMPATIBLEDC * 8, _ui_proc(gdi, "CreateCompatibleDC"));
+    rt_mem_store(table + UI_F_CREATECOMPATIBLEBITMAP * 8, _ui_proc(gdi, "CreateCompatibleBitmap"));
+    rt_mem_store(table + UI_F_BITBLT * 8, _ui_proc(gdi, "BitBlt"));
+    rt_mem_store(table + UI_F_DELETEDC * 8, _ui_proc(gdi, "DeleteDC"));
+    rt_mem_store(table + UI_F_POSTQUIT * 8, _ui_proc(user, "PostQuitMessage"));
+    rt_mem_store(table + UI_F_DESTROYWINDOW * 8, _ui_proc(user, "DestroyWindow"));
+    rt_mem_store(table + UI_F_SETWINDOWLONG * 8, _ui_proc(user, "SetWindowLongPtrA"));
+    rt_mem_store(table + UI_F_GETWINDOWLONG * 8, _ui_proc(user, "GetWindowLongPtrA"));
+    rt_mem_store(table + UI_F_RELEASECAPTURE * 8, _ui_proc(user, "ReleaseCapture"));
+    rt_mem_store(table + UI_F_SENDMESSAGE * 8, _ui_proc(user, "SendMessageA"));
+    rt_mem_store(table + UI_F_SETCAPTURE * 8, _ui_proc(user, "SetCapture"));
+    rt_mem_store(table + UI_F_GETMESSAGE * 8, _ui_proc(user, "GetMessageA"));
+    rt_mem_store(table + UI_F_TRANSLATE * 8, _ui_proc(user, "TranslateMessage"));
+    rt_mem_store(table + UI_F_DISPATCH * 8, _ui_proc(user, "DispatchMessageA"));
+    rt_mem_store(table + UI_F_SHOWWINDOW * 8, _ui_proc(user, "ShowWindow"));
+    rt_mem_store(table + UI_F_CREATEWINDOW * 8, _ui_proc(user, "CreateWindowExA"));
+    rt_mem_store(table + UI_F_REGISTERCLASS * 8, _ui_proc(user, "RegisterClassA"));
+    rt_mem_store(table + UI_F_UNREGISTERCLASS * 8, _ui_proc(user, "UnregisterClassA"));
+    rt_mem_store(table + UI_F_LOADCURSOR * 8, _ui_proc(user, "LoadCursorA"));
+    rt_mem_store(table + UI_F_GETMODULEHANDLE * 8, _ui_proc(kern, "GetModuleHandleA"));
+    rt_mem_store(table + UI_F_GETSYSTEMMETRICS * 8, _ui_proc(user, "GetSystemMetrics"));
+    rt_mem_store(table + UI_F_CREATEFONT * 8, _ui_proc(gdi, "CreateFontA"));
+    rt_mem_store(table + UI_F_SETWINDOWTEXT * 8, _ui_proc(user, "SetWindowTextA"));
+    rt_mem_store(table + UI_F_TRACKMOUSE * 8, _ui_proc(user, "TrackMouseEvent"));
+}
+
+// Creates a window (not shown until `ui_run`) and returns its handle. The size is the whole window.
+fn ui_window(title: Str, width: Int, height: Int) -> Int {
+    let st = rt_alloc(UI_S_BYTES);
+    let mut i = 0;
+    while i < UI_S_BYTES / 8 {
+        rt_mem_store(st + i * 8, 0);
+        i = i + 1;
+    }
+    let table = rt_alloc(UI_F_COUNT * 8 + 8);
+    _ui_load_functions(table);
+    rt_mem_store(st + UI_S_FUNCS, rt_ptr_to_int(table));
+    let argv = rt_alloc(128);
+    let mut k = 0;
+    while k < 16 {
+        rt_mem_store(argv + k * 8, 0);
+        k = k + 1;
+    }
+    rt_mem_store(st + UI_S_ARGV, rt_ptr_to_int(argv));
+    rt_mem_store(st + UI_S_WIDGETS, rt_ptr_to_int(rt_alloc(UI_MAX_WIDGETS * UI_W_BYTES)));
+    rt_mem_store(st + UI_S_COUNT, 0);
+    rt_mem_store(st + UI_S_HOVER, 0 - 1);
+    rt_mem_store(st + UI_S_PRESSED, 0 - 1);
+    rt_mem_store(st + UI_S_WIDTH, width);
+    rt_mem_store(st + UI_S_HEIGHT, height);
+    rt_mem_store(st + UI_S_TITLE, rt_ptr_to_int(rt_to_cstr(title)));
+    rt_str_free(title);
+
+    // The font: 15 pixels high, regular weight, Windows picks a sans-serif for the name.
+    let face = rt_to_cstr("Segoe UI");
+    _ui_arg(st, 0, 0 - 20);
+    _ui_arg(st, 1, 0);
+    _ui_arg(st, 2, 0);
+    _ui_arg(st, 3, 0);
+    _ui_arg(st, 4, 400);
+    _ui_arg(st, 5, 0);
+    _ui_arg(st, 6, 0);
+    _ui_arg(st, 7, 0);
+    _ui_arg(st, 8, 1);
+    _ui_arg(st, 9, 0);
+    _ui_arg(st, 10, 0);
+    _ui_arg(st, 11, 5);
+    _ui_arg(st, 12, 0);
+    _ui_arg(st, 13, rt_ptr_to_int(face));
+    rt_mem_store(st + UI_S_FONT, _ui_sys(st, UI_F_CREATEFONT, 14));
+    rt_free_cstr(face);
+    return rt_ptr_to_int(st);
+}
+
+fn _ui_grow(win: Int) -> Int {
+    let st = rt_int_to_ptr(win);
+    let count = rt_mem_load(st + UI_S_COUNT);
+    if count >= UI_MAX_WIDGETS {
+        return 0 - 1;
+    }
+    rt_mem_store(st + UI_S_COUNT, count + 1);
+    return count;
+}
+
+// Adds a text label. Returns 0, or -1 when the window is full.
+fn ui_label(win: Int, id: Int, x: Int, y: Int, width: Int, height: Int, text: Str) -> Int {
+    let st = rt_int_to_ptr(win);
+    let index = _ui_grow(win);
+    if index < 0 {
+        rt_str_free(text);
+        return 0 - 1;
+    }
+    let w = _ui_widget(st, index);
+    rt_mem_store(w + UI_W_KIND, UI_KIND_LABEL);
+    rt_mem_store(w + UI_W_ID, id);
+    rt_mem_store(w + UI_W_X, x);
+    rt_mem_store(w + UI_W_Y, y);
+    rt_mem_store(w + UI_W_W, width);
+    rt_mem_store(w + UI_W_H, height);
+    rt_mem_store(w + UI_W_TEXT, rt_ptr_to_int(rt_to_cstr(text)));
+    rt_mem_store(w + UI_W_CLICK, 0);
+    rt_str_free(text);
+    return 0;
+}
+
+// Adds a button. `on_click` is a function `fn(id: Int) -> Int`; it is called when the button is clicked.
+fn ui_button(win: Int, id: Int, x: Int, y: Int, width: Int, height: Int, text: Str, on_click) -> Int {
+    let st = rt_int_to_ptr(win);
+    let index = _ui_grow(win);
+    if index < 0 {
+        rt_str_free(text);
+        return 0 - 1;
+    }
+    let w = _ui_widget(st, index);
+    rt_mem_store(w + UI_W_KIND, UI_KIND_BUTTON);
+    rt_mem_store(w + UI_W_ID, id);
+    rt_mem_store(w + UI_W_X, x);
+    rt_mem_store(w + UI_W_Y, y);
+    rt_mem_store(w + UI_W_W, width);
+    rt_mem_store(w + UI_W_H, height);
+    rt_mem_store(w + UI_W_TEXT, rt_ptr_to_int(rt_to_cstr(text)));
+    rt_mem_store(w + UI_W_CLICK, rt_callback(on_click, 1));
+    rt_str_free(text);
+    return 0;
+}
+
+// Finds the widget with this id, or -1.
+fn _ui_find(st: Ptr<Int>, id: Int) -> Int {
+    let count = rt_mem_load(st + UI_S_COUNT);
+    let mut i = 0;
+    let mut found = 0 - 1;
+    while i < count {
+        if rt_mem_load(_ui_widget(st, i) + UI_W_ID) == id {
+            found = i;
+        }
+        i = i + 1;
+    }
+    return found;
+}
+
+// Changes the text of the label or button with this id. Returns 0, or -1 when there is no such widget.
+fn ui_set_text(win: Int, id: Int, text: Str) -> Int {
+    let st = rt_int_to_ptr(win);
+    let index = _ui_find(st, id);
+    if index < 0 {
+        rt_str_free(text);
+        return 0 - 1;
+    }
+    let w = _ui_widget(st, index);
+    rt_free_cstr(rt_int_to_ptr(rt_mem_load(w + UI_W_TEXT)));
+    rt_mem_store(w + UI_W_TEXT, rt_ptr_to_int(rt_to_cstr(text)));
+    rt_str_free(text);
+    if rt_mem_load(st + UI_S_HWND) != 0 {
+        _ui_redraw(st);
+    }
+    return 0;
+}
+
+// Shows the window and runs until it is closed.
+fn ui_run(win: Int) -> Int {
+    let st = rt_int_to_ptr(win);
+    let width = rt_mem_load(st + UI_S_WIDTH);
+    let height = rt_mem_load(st + UI_S_HEIGHT);
+    let proc = rt_callback(_ui_wnd_proc, 4);
+    rt_mem_store(st + UI_S_PROC, proc);
+
+    let class_name = rt_to_cstr("MinkUiWindow");
+    rt_mem_store(st + UI_S_CLASS, rt_ptr_to_int(class_name));
+    _ui_arg(st, 0, 0);
+    let hinst = _ui_sys(st, UI_F_GETMODULEHANDLE, 1);
+    _ui_arg(st, 0, 0);
+    _ui_arg(st, 1, 32512);
+    let cursor = _ui_sys(st, UI_F_LOADCURSOR, 2);
+    let wc = rt_alloc(80);
+    let mut i = 0;
+    while i < 10 {
+        rt_mem_store(wc + i * 8, 0);
+        i = i + 1;
+    }
+    rt_mem_store(wc + 8, proc);
+    rt_mem_store(wc + 24, hinst);
+    rt_mem_store(wc + 40, cursor);
+    rt_mem_store(wc + 64, rt_ptr_to_int(class_name));
+    _ui_arg(st, 0, rt_ptr_to_int(wc));
+    _ui_sys(st, UI_F_REGISTERCLASS, 1);
+    rt_free(wc);
+
+    // Centre the window on the screen.
+    _ui_arg(st, 0, 0);
+    let screen_w = _ui_sys(st, UI_F_GETSYSTEMMETRICS, 1);
+    _ui_arg(st, 0, 1);
+    let screen_h = _ui_sys(st, UI_F_GETSYSTEMMETRICS, 1);
+
+    // WS_POPUP | WS_MINIMIZEBOX, and WS_EX_APPWINDOW so it has a taskbar button.
+    _ui_arg(st, 0, 262144);
+    _ui_arg(st, 1, rt_ptr_to_int(class_name));
+    _ui_arg(st, 2, rt_mem_load(st + UI_S_TITLE));
+    _ui_arg(st, 3, 2147549184);
+    _ui_arg(st, 4, (screen_w - width) / 2);
+    _ui_arg(st, 5, (screen_h - height) / 2);
+    _ui_arg(st, 6, width);
+    _ui_arg(st, 7, height);
+    _ui_arg(st, 8, 0);
+    _ui_arg(st, 9, 0);
+    _ui_arg(st, 10, hinst);
+    _ui_arg(st, 11, win);
+    let hwnd = _ui_sys(st, UI_F_CREATEWINDOW, 12);
+    if hwnd == 0 {
+        rt_free_cstr(class_name);
+        rt_callback_free(proc);
+        return 0 - 1;
+    }
+    rt_mem_store(st + UI_S_HWND, hwnd);
+    _ui_arg(st, 0, hwnd);
+    _ui_arg(st, 1, 5);
+    _ui_sys(st, UI_F_SHOWWINDOW, 2);
+
+    let msg = rt_alloc(64);
+    let mut running = 1;
+    while running == 1 {
+        _ui_arg(st, 0, rt_ptr_to_int(msg));
+        _ui_arg(st, 1, 0);
+        _ui_arg(st, 2, 0);
+        _ui_arg(st, 3, 0);
+        let got = _ui_sys(st, UI_F_GETMESSAGE, 4);
+        if got <= 0 {
+            running = 0;
+        } else {
+            _ui_arg(st, 0, rt_ptr_to_int(msg));
+            _ui_sys(st, UI_F_TRANSLATE, 1);
+            _ui_arg(st, 0, rt_ptr_to_int(msg));
+            _ui_sys(st, UI_F_DISPATCH, 1);
+        }
+    }
+    rt_free(msg);
+    _ui_arg(st, 0, rt_ptr_to_int(class_name));
+    _ui_arg(st, 1, hinst);
+    _ui_sys(st, UI_F_UNREGISTERCLASS, 2);
+    rt_free_cstr(class_name);
+    rt_mem_store(st + UI_S_CLASS, 0);
+    rt_mem_store(st + UI_S_HWND, 0);
+    rt_callback_free(proc);
+    rt_mem_store(st + UI_S_PROC, 0);
+    return 0;
+}
+
+// Releases everything the window holds. Call it once, after `ui_run` returns.
+fn ui_free(win: Int) {
+    let st = rt_int_to_ptr(win);
+    let count = rt_mem_load(st + UI_S_COUNT);
+    let mut i = 0;
+    while i < count {
+        let w = _ui_widget(st, i);
+        rt_free_cstr(rt_int_to_ptr(rt_mem_load(w + UI_W_TEXT)));
+        let callback = rt_mem_load(w + UI_W_CLICK);
+        if callback != 0 {
+            rt_callback_free(callback);
+        }
+        i = i + 1;
+    }
+    _ui_arg(st, 0, rt_mem_load(st + UI_S_FONT));
+    _ui_sys(st, UI_F_DELETEOBJECT, 1);
+    rt_free_cstr(rt_int_to_ptr(rt_mem_load(st + UI_S_TITLE)));
+    rt_free(rt_int_to_ptr(rt_mem_load(st + UI_S_WIDGETS)));
+    rt_free(rt_int_to_ptr(rt_mem_load(st + UI_S_ARGV)));
+    rt_free(rt_int_to_ptr(rt_mem_load(st + UI_S_FUNCS)));
+    rt_free(st);
+}

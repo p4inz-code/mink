@@ -1176,3 +1176,28 @@ grows. `tests/stdlib_signatures.rs` extracts every signature above and compares
 it with the corresponding top-level source `fn`, so a stale name, parameter
 type or return type fails the suite instead of merely being mentioned
 (Session 208).
+
+## 27. Windows toolkit (`mod ui`)
+
+Added in MINK 1.1. A small window toolkit drawn by MINK itself with GDI: no Windows title bar, border, button or
+label controls. It uses [callbacks](CALLBACKS.md) and `rt_sys_call`. Names begin with `ui_` because all modules share
+one namespace. Windows only.
+
+| Function | What it does |
+| --- | --- |
+| `ui_window(title, width, height) -> Int` | Creates a window (not shown yet) and returns its handle. `width` and `height` are the whole window. |
+| `ui_label(win, id, x, y, width, height, text) -> Int` | Adds a text label. Returns 0, or -1 when the window is full (64 widgets). |
+| `ui_button(win, id, x, y, width, height, text, on_click) -> Int` | Adds a button. `on_click` is `fn(id: Int) -> Int`; it is called when the button is clicked. |
+| `ui_set_text(win, id, text) -> Int` | Changes the text of the label or button with this id. Returns 0, or -1 when there is no such widget. |
+| `ui_run(win) -> Int` | Shows the window and runs until it is closed. Returns 0, or -1 when the window could not be created. |
+| `ui_free(win)` | Releases everything the window holds. Call it once, after `ui_run` returns. |
+
+Ownership: the `text` and `title` strings are consumed by the call. The handle, and every callback the toolkit claims for
+buttons, is released by `ui_free`; a program that forgets it ends with E-R06. The window itself uses one callback slot
+while it runs and each button uses one more, out of the 16 a program has.
+
+The click function and the window share data through a block the program keeps; `rt_thread_local_set` and
+`rt_thread_local_get` give one word per thread for the pointer to it (the counter example in `examples/ui_counter`
+does this). The toolkit itself does not use that word.
+
+Not there yet: text boxes, check boxes, lists, a progress bar, a timer, a tray icon and keyboard focus.

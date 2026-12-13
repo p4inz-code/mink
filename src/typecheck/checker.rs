@@ -1564,6 +1564,7 @@ impl<'a> Checker<'a> {
         if !matches!(
             name,
             "rt_dbg_word0"
+                | "rt_callback"
                 | "rt_dbg_word8"
                 | "rt_vec_new"
                 | "rt_vec_push"
@@ -1618,6 +1619,9 @@ impl<'a> Checker<'a> {
             K::VecOfKey => key_vec,
             K::VecOfValue => value_vec,
             K::VecOfElem => elem_vec,
+            // Each call gets its own function type, so `rt_callback` can be used with functions of different
+            // shapes in one program.
+            K::Fn => self.types.push(TypeKind::Infer(None)),
             _ => self.types.push(TypeKind::Error),
         };
         let intrinsic = crate::runtime::intrinsics::by_name(name)

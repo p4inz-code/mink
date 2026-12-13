@@ -9,6 +9,14 @@ All notable changes to MINK. The newest release is first.
   function, and `rt_callback_free(address)` gives the slot back. Up to 16 at once, up to four integer arguments.
   This is what window procedures, timers and `EnumWindows` need. A slot left claimed at exit is reported as a
   leak (E-R06). See `docs/language/CALLBACKS.md`.
+- **A window toolkit, `mod ui`.** A window with no Windows title bar or controls: MINK draws the title bar, the
+  labels and the buttons itself with GDI (black, hairlines, one accent colour), handles hover, press and click,
+  and lets the window be dragged by its title bar. `ui_window`, `ui_label`, `ui_button`, `ui_set_text`, `ui_run`
+  and `ui_free`. The example is `examples/ui_counter`. Text boxes, check boxes, lists, a progress bar, a timer and
+  a tray icon are next. See the standard library reference, section 27.
+
+### Changed
+- `rt_callback` now takes functions of different shapes in one program (each call is typed on its own).
 
 ## 1.0.7 (next)
 
