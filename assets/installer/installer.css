@@ -169,6 +169,20 @@ button.step:hover { background: var(--panel); color: var(--text); }
 .sheet p.strong { color: var(--text); font-size: 1.05rem; }
 .about-logo { width: 8.4rem; height: auto; }
 
+/* the Doctor */
+.dgroup { margin: 1.1rem 0 .2rem; font: 600 .76rem/1.4 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--faint); }
+.dlist, .dall { max-width: 46rem; border-top: 1px solid var(--line); }
+.drow, .dallrow { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr) auto; gap: .9rem; align-items: center; padding: .7rem .2rem; border-bottom: 1px solid var(--line); }
+.dallrow { grid-template-columns: minmax(0, 1fr) auto; }
+.dtext { display: grid; gap: .1rem; min-width: 0; }
+.dtext strong { font-weight: 600; }
+.dtext span { color: var(--muted); font-size: .92rem; line-height: 1.45; overflow-wrap: anywhere; }
+.dstate { font: 600 .78rem/1 var(--body); letter-spacing: .08em; text-transform: uppercase; padding: .35rem .5rem; border: 1px solid var(--line-strong); border-radius: 4px; text-align: center; color: var(--muted); }
+.dstate.ok { border-color: var(--ok); color: var(--ok); }
+.dstate.warning { border-color: var(--accent); color: var(--accent); }
+.dstate.problem { border-color: var(--danger); color: var(--danger); }
+@media (max-width: 760px) { .drow { grid-template-columns: 1fr; } }
+
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--line); border-radius: 4px; }

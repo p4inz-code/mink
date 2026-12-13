@@ -1346,3 +1346,38 @@ fn the_doctor_api_reports_fixes_one_check_and_one_risk_group() {
     running.handle.join().unwrap();
     let _ = fs::remove_dir_all(work);
 }
+
+/// Not a test: serves the Doctor page on port 47690 for a look in a browser, against a throwaway install with a
+/// few things broken. Run it with `cargo test doctor_preview -- --ignored --nocapture` and open
+/// http://127.0.0.1:47690/?t=preview. It never touches a real install.
+#[test]
+#[ignore]
+fn doctor_preview() {
+    let (work, root, payload, host) = installed_sim("preview");
+    let layout = Layout::new(&root);
+    fs::write(layout.shim(), "garbage").unwrap();
+    fs::write(layout.version_dir("1.0.5").join("stdlib").join("json.mink"), "tampered").unwrap();
+    let other = work.join("old mink");
+    fs::create_dir_all(&other).unwrap();
+    fs::write(other.join("mink.exe"), "MZ").unwrap();
+    *host.user_path.lock().unwrap() = Some(format!("{};{}", other.display(), layout.bin_dir().display()));
+    *host.location.lock().unwrap() = None;
+    let listener = TcpListener::bind(("127.0.0.1", 47690)).unwrap();
+    let existing = Record::read(&layout.record_path()).map(|r| (root.clone(), r));
+    let config = server::Config {
+        token: "preview".to_string(),
+        version: "1.0.5".to_string(),
+        task: server::Task::Install,
+        payload: Some(payload),
+        payload_size: 4_000_000,
+        default_root: root.clone(),
+        existing,
+        uninstall_root: Some(root),
+        editors: Vec::new(),
+        on_path: true,
+        allow_elevated: false,
+        idle_limit: Duration::from_secs(900),
+    };
+    server::serve(config, Arc::new(host), listener);
+    let _ = fs::remove_dir_all(work);
+}

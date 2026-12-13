@@ -232,7 +232,10 @@
       );
     }
     lines.push(h('div', { class: 'spacer' }));
-    lines.push(h('div', { class: 'footer' }, button('Cancel', closeWindow), button('Continue', license, 'primary')));
+    const actions = [button('Cancel', closeWindow)];
+    if (state.existing) actions.push(button('Check this install', () => doctor()));
+    actions.push(button('Continue', license, 'primary'));
+    lines.push(h('div', { class: 'footer' }, ...actions));
     show('welcome', INSTALL_STEPS, 0, lines, 'Everything is installed under one folder in your profile.');
     if (state.elevated) page.querySelector('.btn.primary').disabled = true;
   }
@@ -513,6 +516,77 @@
       if (p.state === 'error') { busy = false; failed(p.error); return; }
       pollRemoval();
     }, 200);
+  }
+
+  // ---------------------------------------------------------------- the Doctor
+  const DOCTOR_STEPS = ['Doctor'];
+  const GROUPS = ['Files', 'Windows', 'Editor', 'Other'];
+  const RISKS = [
+    ['Safe', 'Changes only MINK\u2019s own files and entries.'],
+    ['Careful', 'Changes something shared, such as the order of your PATH.'],
+    ['Risky', 'Deletes something. Read each line first.'],
+  ];
+
+  async function doctor(message) {
+    if (typeof message !== 'string') message = '';
+    let report;
+    try {
+      report = await call('/api/doctor');
+    } catch (error) {
+      show('doctor', DOCTOR_STEPS, 0, [h('h1', { text: 'The check could not run' }), h('p', { text: error.message }), h('div', { class: 'spacer' }), h('div', { class: 'footer' }, button('Back', welcome))]);
+      return;
+    }
+    const rows = report.checks;
+    const children = [h('h1', { text: 'Check this install' })];
+    const problems = rows.filter((r) => r.state !== 'OK').length;
+    children.push(h('p', { class: 'strong', text: problems === 0 ? 'Everything checked is fine.' : problems + (problems === 1 ? ' thing needs a look.' : ' things need a look.') }));
+    if (message) children.push(h('div', { class: 'notice' }, h('span', { text: message })));
+    for (const group of GROUPS) {
+      const inGroup = rows.filter((r) => r.group === group);
+      if (!inGroup.length) continue;
+      children.push(h('h2', { class: 'dgroup', text: group }));
+      const list = h('div', { class: 'dlist' });
+      for (const r of inGroup) {
+        const fix = r.fix
+          ? h('button', { class: 'btn small', type: 'button', text: r.fix.label + ' (' + r.fix.risk + ')', onclick: () => runFix(r) })
+          : null;
+        list.append(h('div', { class: 'drow' },
+          h('span', { class: 'dstate ' + r.state.toLowerCase(), text: r.state }),
+          h('div', { class: 'dtext' }, h('strong', { text: r.title }), h('span', { text: r.detail })),
+          fix));
+      }
+      children.push(list);
+    }
+    const fixable = RISKS.map(([risk, note]) => [risk, note, rows.filter((r) => r.state !== 'OK' && r.fix && r.fix.risk === risk).length]).filter((x) => x[2] > 0);
+    if (fixable.length) {
+      children.push(h('h2', { class: 'dgroup', text: 'Fix everything in a group' }));
+      const bar = h('div', { class: 'dall' });
+      for (const [risk, note, count] of fixable) {
+        bar.append(h('div', { class: 'dallrow' }, h('span', { class: 'dtext' }, h('strong', { text: risk + ' (' + count + ')' }), h('span', { text: note })), button('Fix all ' + risk.toLowerCase(), () => runGroup(risk), 'small')));
+      }
+      children.push(bar);
+    }
+    if (!report.canRestore) children.push(h('p', { class: 'hint', text: 'Restoring program files needs the setup files, so it is only offered when this window was opened from the setup program.' }));
+    children.push(h('div', { class: 'spacer' }), h('div', { class: 'footer' }, button('Back', welcome), button('Check again', () => doctor()), button('Close', closeWindow, 'primary')));
+    show('doctor', DOCTOR_STEPS, 0, children);
+  }
+
+  async function runFix(row) {
+    try {
+      const result = await call('/api/fix', { index: row.index, id: row.id });
+      doctor(result.message + (result.after === 'OK' ? ' Checked again: fine.' : ' Checked again: ' + result.after + '.'));
+    } catch (error) {
+      doctor('Not fixed: ' + error.message);
+    }
+  }
+
+  async function runGroup(risk) {
+    try {
+      const result = await call('/api/fixgroup', { risk });
+      doctor(result.results.map((r) => r.check + ': ' + r.message + ' (' + r.after + ')').join('  '));
+    } catch (error) {
+      doctor('Not fixed: ' + error.message);
+    }
   }
 
   // ---------------------------------------------------------------- start and stop
