@@ -167,5 +167,13 @@
  "Checked again: fine.": "再チェックしました：問題ありません。",
  "Checked again: {0}.": "再チェックしました：{0}。",
  "Not fixed: {0}": "修正されませんでした：{0}",
- "Setup could not start": "Setup を起動できませんでした"
+ "Setup could not start": "Setup を起動できませんでした",
+ "Versions": "バージョン",
+ "Installed versions": "インストール済みのバージョン",
+ "default": "既定",
+ "Make default": "既定にする",
+ "MINK {0} is now the default.": "MINK {0} が既定になりました。",
+ "MINK {0} was removed.": "MINK {0} を削除しました。",
+ "Only one version is installed. To remove MINK itself, use Remove.": "インストールされているバージョンは 1 つだけです。MINK 自体を削除するには「削除」を使ってください。",
+ "Several versions can live side by side. The default is the one that runs unless a project asks for another with a .mink-version file.": "複数のバージョンを並べて置けます。プロジェクトが .mink-version ファイルで別のものを指定しない限り、既定のバージョンが実行されます。"
 }

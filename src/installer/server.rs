@@ -15,7 +15,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use super::doctor::{self, Check, Risk, State};
-use super::engine::{Choices, InstallError, Layout, Progress, Record};
+use super::engine::{self, Choices, InstallError, Layout, Progress, Record};
 use super::fixes;
 use super::support;
 use super::flow::{self, InstallRequest};
@@ -194,6 +194,22 @@ fn respond(stream: &mut TcpStream, status: &str, content_type: &str, body: &[u8]
     let _ = stream.write_all(head.as_bytes());
     let _ = stream.write_all(body);
     let _ = stream.flush();
+}
+
+/// The installed versions for the Versions page: newest first, with the default marked.
+fn versions_json(layout: &Layout) -> Value {
+    let default = engine::default_version(layout);
+    let installed = engine::list_versions(layout);
+    let list = installed
+        .iter()
+        .map(|v| {
+            Value::object(vec![
+                ("version", Value::text(v.clone())),
+                ("default", Value::Bool(default.as_deref() == Some(v.as_str()))),
+            ])
+        })
+        .collect();
+    Value::object(vec![("versions", Value::List(list)), ("canRemove", Value::Bool(installed.len() > 1))])
 }
 
 fn json_reply(stream: &mut TcpStream, status: &str, value: &Value) {
@@ -544,6 +560,28 @@ impl Server {
                     Some("Careful") => json_reply(stream, "200 OK", &self.fix_group(Risk::Careful)),
                     Some("Risky") => json_reply(stream, "200 OK", &self.fix_group(Risk::Risky)),
                     _ => error_reply(stream, "400 Bad Request", "the request was not understood"),
+                }
+            }
+            ("GET", "/api/versions") => {
+                let layout = self.doctor_layout();
+                json_reply(stream, "200 OK", &versions_json(&layout));
+            }
+            ("POST", "/api/useversion") | ("POST", "/api/removeversion") => {
+                let body = std::str::from_utf8(&request.body).ok().and_then(json::parse_object);
+                let version = body.as_ref().and_then(|b| b.get("version")).and_then(Value::as_str).map(str::to_string);
+                let layout = self.doctor_layout();
+                let Some(version) = version else {
+                    error_reply(stream, "400 Bad Request", "the request was not understood");
+                    return;
+                };
+                let done = if request.path == "/api/useversion" {
+                    engine::set_default(&layout, &version)
+                } else {
+                    engine::remove_version(&layout, &version)
+                };
+                match done {
+                    Ok(()) => json_reply(stream, "200 OK", &versions_json(&layout)),
+                    Err(error) => error_reply(stream, "400 Bad Request", &error.to_string()),
                 }
             }
             ("GET", "/api/support") => {

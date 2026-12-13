@@ -234,7 +234,7 @@
   // Draw the current screen again after a language change.
   function redraw() {
     if (!state || busy) return;
-    const again = { welcome, license, location, options, maintenance: () => maintenance(), doctor: () => doctor(), remove: () => confirmRemove() };
+    const again = { welcome, license, location, options, maintenance: () => maintenance(), doctor: () => doctor(), versions: () => versions(), remove: () => confirmRemove() };
     (again[screen] || welcome)();
   }
 
@@ -648,6 +648,7 @@
       h('h2', { class: 'dgroup', text: t('Look after the install') }),
       h('div', { class: 'quick' },
         button(t('Check this install'), () => doctor(), 'small'),
+        button(t('Versions'), () => versions(), 'small'),
         button(t('Reinstall {0} from the setup files', state.version), license, 'small'),
         button(t('Remove MINK'), () => confirmRemove(true), 'small')),
       h('div', { class: 'spacer' }),
@@ -655,6 +656,48 @@
     );
     show('maintenance', [tk('Maintenance')], 0, children);
     sync();
+  }
+
+  // ---------------------------------------------------------------- the Versions page
+  async function changeVersion(path, version, done) {
+    try {
+      await call(path, { version });
+      versions(done);
+    } catch (error) {
+      versions(t('Not changed: {0}', error.message));
+    }
+  }
+
+  async function versions(message) {
+    if (typeof message !== 'string') message = '';
+    let data;
+    try {
+      data = await call('/api/versions');
+    } catch (error) {
+      maintenance(t('Not changed: {0}', error.message));
+      return;
+    }
+    const children = [
+      h('h1', { text: t('Installed versions') }),
+      h('p', { text: t('Several versions can live side by side. The default is the one that runs unless a project asks for another with a .mink-version file.') }),
+    ];
+    if (message) children.push(h('div', { class: 'notice' }, h('span', { text: message })));
+    const list = h('div', { class: 'dlist' });
+    for (const v of data.versions) {
+      const actions = [];
+      if (!v.default) {
+        actions.push(button(t('Make default'), () => changeVersion('/api/useversion', v.version, t('MINK {0} is now the default.', v.version)), 'small'));
+        if (data.canRemove) actions.push(button(t('Remove'), () => changeVersion('/api/removeversion', v.version, t('MINK {0} was removed.', v.version)), 'small'));
+      }
+      list.append(h('div', { class: 'drow' },
+        h('span', { class: 'dstate ' + (v.default ? 'ok' : ''), text: v.default ? t('default') : '' }),
+        h('div', { class: 'dtext' }, h('strong', { text: 'MINK ' + v.version })),
+        ...actions));
+    }
+    children.push(list);
+    if (!data.canRemove) children.push(h('p', { class: 'hint', text: t('Only one version is installed. To remove MINK itself, use Remove.') }));
+    children.push(h('div', { class: 'spacer' }), h('div', { class: 'footer' }, button(t('Back'), () => maintenance()), button(t('Close'), closeWindow, 'primary')));
+    show('versions', [tk('Versions')], 0, children);
   }
 
   // ---------------------------------------------------------------- the Doctor

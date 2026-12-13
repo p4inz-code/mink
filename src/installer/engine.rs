@@ -516,6 +516,26 @@ pub fn set_default(layout: &Layout, version: &str) -> Result<(), InstallError> {
     Ok(())
 }
 
+/// Removes one installed version. The default version cannot be removed (choose another first), nor can the only one
+/// (use the uninstaller for that); only a folder directly inside `versions` with a real version name is touched.
+pub fn remove_version(layout: &Layout, version: &str) -> Result<(), InstallError> {
+    if !is_version_name(version) {
+        return Err(InstallError::Folder(format!("'{version}' is not a version name")));
+    }
+    let installed = list_versions(layout);
+    if !installed.iter().any(|v| v == version) {
+        return Err(InstallError::Folder(format!("MINK {version} is not installed")));
+    }
+    if default_version(layout).as_deref() == Some(version) {
+        return Err(InstallError::Folder(format!("MINK {version} is the default; make another version the default first")));
+    }
+    if installed.len() < 2 {
+        return Err(InstallError::Folder("this is the only installed version; remove MINK itself with Remove instead".to_string()));
+    }
+    let dir = layout.version_dir(version);
+    fs::remove_dir_all(&dir).map_err(|e| InstallError::io(&dir, &e))
+}
+
 /// Removes everything the installer put in the folder, then the folder if it is empty.
 ///
 /// Only the paths of the layout are removed. Anything else that happens to be in

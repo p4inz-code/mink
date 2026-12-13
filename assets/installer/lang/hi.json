@@ -167,5 +167,13 @@
  "Checked again: fine.": "दोबारा जाँचा: ठीक।",
  "Checked again: {0}.": "दोबारा जाँचा: {0}।",
  "Not fixed: {0}": "ठीक नहीं हुआ: {0}",
- "Setup could not start": "Setup शुरू नहीं हो सका"
+ "Setup could not start": "Setup शुरू नहीं हो सका",
+ "Versions": "संस्करण",
+ "Installed versions": "इंस्टॉल किए गए संस्करण",
+ "default": "डिफ़ॉल्ट",
+ "Make default": "डिफ़ॉल्ट बनाएँ",
+ "MINK {0} is now the default.": "MINK {0} अब डिफ़ॉल्ट है।",
+ "MINK {0} was removed.": "MINK {0} हटा दिया गया।",
+ "Only one version is installed. To remove MINK itself, use Remove.": "सिर्फ़ एक संस्करण इंस्टॉल है। MINK को ही हटाने के लिए \"हटाएँ\" इस्तेमाल करें।",
+ "Several versions can live side by side. The default is the one that runs unless a project asks for another with a .mink-version file.": "कई संस्करण साथ-साथ रह सकते हैं। डिफ़ॉल्ट वही चलता है जब तक कोई प्रोजेक्ट .mink-version फ़ाइल से दूसरा न माँगे।"
 }

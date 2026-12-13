@@ -1765,3 +1765,52 @@ fn the_window_serves_each_language_file_and_refuses_others() {
     let _ = running.handle.join();
     let _ = fs::remove_dir_all(work);
 }
+
+#[test]
+fn the_versions_page_lists_switches_and_removes_only_what_is_safe() {
+    let (work, root, payload, host) = installed_sim("api_versions");
+    let layout = Layout::new(&root);
+    let host = Arc::new(host);
+    let running = start_server_with(host.clone(), Some(payload), root.clone());
+    let p = running.port;
+    let get = |path: &str| http(p, "GET", path, &api(&running), "");
+    let post = |path: &str, body: &str| http(p, "POST", path, &api(&running), body);
+
+    let first = json::parse(&get("/api/versions").body).unwrap();
+    let Some(Value::List(list)) = first.get("versions") else { panic!("no list") };
+    assert_eq!(list.len(), 1);
+    assert_eq!(first.get("canRemove").and_then(|v| v.as_bool()), Some(false), "the only version cannot be removed");
+    assert_eq!(post("/api/removeversion", "{\"version\":\"1.0.5\"}").status, 400);
+
+    // A second version appears next to it.
+    let other = layout.version_dir("1.0.4");
+    fs::create_dir_all(other.join("bin")).unwrap();
+    fs::write(other.join("bin").join("mink.exe"), "stub").unwrap();
+    let two = json::parse(&get("/api/versions").body).unwrap();
+    let Some(Value::List(list)) = two.get("versions") else { panic!("no list") };
+    assert_eq!(list.len(), 2);
+    assert_eq!(list[0].get("version").and_then(Value::as_str), Some("1.0.5"), "newest first");
+    assert_eq!(list[0].get("default").and_then(|v| v.as_bool()), Some(true));
+
+    // The default cannot be removed; names that are not versions are refused; nothing is touched.
+    assert_eq!(post("/api/removeversion", "{\"version\":\"1.0.5\"}").status, 400);
+    for bad in ["..", "..\\x", "1.0", "1.0.9", ""] {
+        let reply = post("/api/removeversion", &format!("{{\"version\":\"{bad}\"}}"));
+        assert_eq!(reply.status, 400, "{bad}");
+    }
+    assert!(layout.version_dir("1.0.5").join("bin").join("mink.exe").is_file());
+
+    // Switch, then the old default can go.
+    assert_eq!(post("/api/useversion", "{\"version\":\"1.0.4\"}").status, 200);
+    assert_eq!(engine::default_version(&layout).as_deref(), Some("1.0.4"));
+    assert_eq!(post("/api/useversion", "{\"version\":\"9.9.9\"}").status, 400);
+    let removed = post("/api/removeversion", "{\"version\":\"1.0.5\"}");
+    assert_eq!(removed.status, 200, "{}", removed.body);
+    assert!(!layout.version_dir("1.0.5").exists());
+    assert!(layout.version_dir("1.0.4").exists());
+
+    assert_eq!(http(p, "POST", "/api/useversion", &[], "{\"version\":\"1.0.4\"}").status, 403, "the token is needed");
+    http(p, "POST", "/api/finish", &api(&running), "{}");
+    running.handle.join().unwrap();
+    let _ = fs::remove_dir_all(work);
+}

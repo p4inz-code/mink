@@ -167,5 +167,13 @@
  "Checked again: fine.": "已重新检查：正常。",
  "Checked again: {0}.": "已重新检查：{0}。",
  "Not fixed: {0}": "未修复：{0}",
- "Setup could not start": "安装程序无法启动"
+ "Setup could not start": "安装程序无法启动",
+ "Versions": "版本",
+ "Installed versions": "已安装的版本",
+ "default": "默认",
+ "Make default": "设为默认",
+ "MINK {0} is now the default.": "MINK {0} 现在是默认版本。",
+ "MINK {0} was removed.": "MINK {0} 已卸载。",
+ "Only one version is installed. To remove MINK itself, use Remove.": "只安装了一个版本。要卸载 MINK 本身，请使用“卸载”。",
+ "Several versions can live side by side. The default is the one that runs unless a project asks for another with a .mink-version file.": "多个版本可以并存。除非项目用 .mink-version 文件指定了其他版本，否则运行的是默认版本。"
 }

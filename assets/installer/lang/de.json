@@ -167,5 +167,13 @@
  "Checked again: fine.": "Erneut geprüft: in Ordnung.",
  "Checked again: {0}.": "Erneut geprüft: {0}.",
  "Not fixed: {0}": "Nicht behoben: {0}",
- "Setup could not start": "Setup konnte nicht starten"
+ "Setup could not start": "Setup konnte nicht starten",
+ "Versions": "Versionen",
+ "Installed versions": "Installierte Versionen",
+ "default": "Standard",
+ "Make default": "Zum Standard machen",
+ "MINK {0} is now the default.": "MINK {0} ist jetzt der Standard.",
+ "MINK {0} was removed.": "MINK {0} wurde entfernt.",
+ "Only one version is installed. To remove MINK itself, use Remove.": "Es ist nur eine Version installiert. Um MINK selbst zu entfernen, nutze Entfernen.",
+ "Several versions can live side by side. The default is the one that runs unless a project asks for another with a .mink-version file.": "Mehrere Versionen können nebeneinander liegen. Der Standard läuft, außer ein Projekt verlangt per .mink-version-Datei eine andere."
 }
