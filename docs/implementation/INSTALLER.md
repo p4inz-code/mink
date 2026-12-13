@@ -181,5 +181,6 @@ not allowed, 7 damaged installer files, 8 cancelled.
 Every check has a test that breaks an install in exactly that way. Every fix has a test that breaks, fixes and
 looks again, a test that a failing fix leaves things as they were, and the deletion fix has tests for each refusal.
 The window's API, the report and the command line are tested through the real local server and `run()` with a
-host that remembers what the fixes do to it. The registry and PowerShell scripts themselves are not run by these
-tests; they are covered by a clean-machine run (see `docs/roadmap/OWNER_TODO.md`).
+host that remembers what the fixes do to it. The real `mink-path.ps1` is run by `tests/installer_path_script.rs` against a throwaway registry key (never
+the real PATH). The file-type script is not run by the tests; it is covered by a clean-machine run (see
+`docs/roadmap/OWNER_TODO.md`).
