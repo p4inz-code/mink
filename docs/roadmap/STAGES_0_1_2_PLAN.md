@@ -204,4 +204,5 @@ To be planned in its own session once Stage 2 is done and audited, before Stage 
 | 2.7 Language server | Partly done: workspace symbols and a format code action. Semantic highlighting and per-error quick fixes are not built | `src/lsp/tests.rs`, `docs/toolchain/LANGUAGE_SERVER.md` |
 | Stage 2 audit extra | Done: threat model for the update check and the registry | `docs/security/NETWORK_FETCH_THREAT_MODEL.md` |
 | 2.9 Contributor guide | Partly done: clean-clone walkthrough in `CONTRIBUTING.md`, support wording issue-first. Labels, Discussions and the contributors page need the owner or the new website | `CONTRIBUTING.md`, `SUPPORT.md` |
-| 2.4, 2.5, 2.10, 2.11 | Not started | |
+| 2.11 Accessibility | Setup window measured: names, contrast, target size, focus, landmarks (see `docs/implementation/INSTALLER.md`). The site and a screen reader run are not done | `docs/implementation/INSTALLER.md` |
+| 2.4, 2.5, 2.10 | Not started | |

@@ -196,3 +196,17 @@ The window can show English, Hindi, Spanish, Simplified Chinese, Brazilian Portu
 - Every translation is shown as "Not yet read by a person" until the owner has a person who reads that language review it. After that, change its flag in `LANGUAGES` in the script.
 - Doctor check titles, fix labels and progress lines are produced by the program in English and are not translated yet.
 - The bundled Latin fonts have no Devanagari, Chinese or Japanese letters, so those languages use the fonts Windows already has.
+
+## Accessibility check (1.1)
+
+Measured on the running page for the Welcome, License, Location, Options, Maintenance, Versions, Update and About screens
+(a script in the browser, not a screenshot): every button, link and checkbox has a name; every text and control colour
+has at least 4.5:1 contrast on its background; every button is at least 24 pixels high (inline links in a sentence are
+22 pixels, which WCAG 2.2 allows); the page language is set and follows the chosen installer language; the side panel,
+the page and the footer are landmarks; the step list marks the current step; an open sheet makes the page behind it
+inert and Esc closes it; every control has a visible focus ring (`:focus-visible`); the progress bar is a
+`progressbar` with a value; motion stops under `prefers-reduced-motion`. The text box on the Location screen is named by
+its `<label for>`.
+
+Not covered: a real screen reader run (NVDA or Narrator), and high-contrast mode. Both need a person; they are listed in
+`docs/roadmap/OWNER_TODO.md`.
