@@ -59,7 +59,9 @@ Tray 0x205                      # a right click: the menu opens
 $null = Pick 1                  # Say hi
 "MENU_CLOSED_AFTER_PICK=$((Find 'MINK menu') -eq [IntPtr]::Zero)"
 Tray 0x205
-$null = Pick 2                  # Quit
+$null = Pick 2                  # Show a notice
+Tray 0x205
+$null = Pick 3                  # Quit
 if (-not $p.WaitForExit(5000)) { Stop-Process -Id $p.Id -Force; 'EXIT=timeout' } else { "EXIT=$($p.ExitCode)" }
 "#;
 
@@ -103,6 +105,7 @@ fn a_tray_program_shows_on_click_opens_a_popup_menu_and_quits_from_it() {
     assert!(driver.contains("EXIT=0"), "quitting from the menu ended the program with no leak report: {driver} / {printed}");
     assert!(flat.contains("click;"), "{printed}");
     assert!(flat.contains("hi;"), "the menu line ran its function: {printed}");
+    assert!(flat.contains("notify=0;"), "Windows took the notice from the tray icon: {printed}");
     assert!(flat.contains("quit;"), "{printed}");
     assert!(flat.contains("tray=0"), "Windows accepted the tray icon: {printed}");
 }

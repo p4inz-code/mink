@@ -1210,6 +1210,7 @@ one namespace. Windows only.
 | `ui_run(win) -> Int` | Shows the window and runs until it is closed. Returns 0, or -1 when the window could not be created. |
 | `ui_tray(win, tip, on_event) -> Int` | Puts an icon for the window in the notification area, with this hover text (up to 127 plain characters). `on_event` is `fn(code: Int) -> Int`: 1 for a click, 2 for a right click, 3 for a double click. Returns 0, or -1 when Windows refused the icon. |
 | `ui_tray_tip(win, tip) -> Int` | Changes the hover text of the tray icon. |
+| `ui_notify(win, title, text) -> Int` | Shows a notice from the tray icon (a balloon, or a toast on Windows 10 and newer) with a title (up to 63 plain characters) and a message (up to 255). Call `ui_tray` first. Windows decides whether to show it. Returns 0, or -1 when there is no icon or Windows refused. |
 | `ui_tray_remove(win) -> Int` | Takes the tray icon away without closing the window. The icon also goes when the window closes. |
 | `ui_start_hidden(win) -> Int` | Makes `ui_run` start with the window hidden, for a program that lives in the tray. |
 | `ui_hide(win) -> Int` | Hides the window; the program and its tray icon keep running. |
@@ -1232,7 +1233,7 @@ from a tray click. Hovering a line highlights it, a click on a line runs the lis
 clicking anywhere else closes it. Build it fresh each time and `ui_free` it when `ui_popup_at_cursor` returns.
 `examples/ui_tray` is a complete program (hidden window, tray icon, menu with Show, Say hi and Quit).
 
-Not there yet: a custom tray icon picture (the standard application icon is used), balloon notifications, scrolling in lists, selecting or pasting text in a text box, Tab to move
+Not there yet: a custom tray icon picture (the standard application icon is used), scrolling in lists, selecting or pasting text in a text box, Tab to move
 between text boxes, and text outside plain ASCII.
 
 ## 28. Command-line arguments (`mod cli`)
@@ -1300,3 +1301,21 @@ removes what it wrote.
 
 `key` is the path under the root, written with doubled backslashes in a MINK string: `"Software\MyApp"`. Text values up to
 4,095 bytes are read.
+
+## 32. Clipboard (`mod clip`)
+
+Added in MINK 1.1. Reads and writes plain text on the Windows clipboard. Text is Unicode: a MINK string is UTF-8 and is
+converted to the clipboard's UTF-16 text format and back, so accents and non-Latin scripts survive. Every `Str` argument
+is consumed by the call and every `Str` result is new. Windows only. Another program can hold the clipboard for a
+moment, so each call tries a few times before it gives up.
+
+| Function | What it does |
+| --- | --- |
+| `clip_get() -> Str` | The text on the clipboard, or an empty string when it holds no text. |
+| `clip_set(text) -> Int` | Replaces the clipboard with this text. 0 on success, -1 when Windows refused. Everything else on the clipboard (pictures, files) is replaced too. |
+| `clip_clear() -> Int` | Empties the clipboard. 0 on success, -1 when Windows refused. |
+| `clip_has_text() -> Int` | 1 when the clipboard holds text, else 0. |
+| `clip_formats() -> Int` | How many kinds of data the clipboard holds; 0 when it is empty. A program that must not destroy a picture checks this first. |
+
+`tests/clip_lib.rs` checks the module against the real clipboard and skips itself when the clipboard holds something that
+is not text; otherwise it puts the original text back.

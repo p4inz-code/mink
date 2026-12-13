@@ -1,0 +1,202 @@
+// MINK clipboard access (MINK 1.1)
+//
+// Read and write plain text on the Windows clipboard. Text is Unicode: a MINK string is UTF-8 and is converted to
+// and from the clipboard's UTF-16 text format, so accents, Hindi, Chinese and the like survive. Every `Str`
+// argument is consumed by the call and every `Str` result is a new string the caller frees with `rt_str_free`.
+// Windows only.
+//
+// API:
+//   clip_get() -> Str            the text on the clipboard, or "" when it holds no text
+//   clip_set(text) -> Int        replaces the clipboard with this text: 0 on success, -1 when Windows refused
+//   clip_clear() -> Int          empties the clipboard: 0 on success, -1 when Windows refused
+//   clip_has_text() -> Int       1 when the clipboard holds text, else 0
+//   clip_formats() -> Int        how many kinds of data the clipboard holds (0 when it is empty)
+//
+// Another program can hold the clipboard for a moment; each call tries a few times before it gives up.
+// Setting the clipboard replaces everything on it, pictures and files included.
+
+const CLIP_CF_UNICODETEXT = 13;
+const CLIP_CP_UTF8 = 65001;
+const CLIP_GMEM_MOVEABLE = 2;
+const CLIP_TRIES = 8;
+const CLIP_TEXT_MAX = 4194304;
+
+fn _clip_user(name: Str) -> Int {
+    let lib = rt_sys_load_lib("user32.dll");
+    let proc = rt_sys_get_proc(lib, name);
+    rt_str_free(name);
+    return proc;
+}
+
+fn _clip_kern(name: Str) -> Int {
+    let lib = rt_sys_load_lib("kernel32.dll");
+    let proc = rt_sys_get_proc(lib, name);
+    rt_str_free(name);
+    return proc;
+}
+
+// Calls a Windows function with up to eight arguments.
+fn _clip_call(proc: Int, n: Int, a: Int, b: Int, c: Int, d: Int, e: Int, f: Int, g: Int, h: Int) -> Int {
+    let argv = rt_alloc(64);
+    rt_mem_store(argv, a);
+    rt_mem_store(argv + 8, b);
+    rt_mem_store(argv + 16, c);
+    rt_mem_store(argv + 24, d);
+    rt_mem_store(argv + 32, e);
+    rt_mem_store(argv + 40, f);
+    rt_mem_store(argv + 48, g);
+    rt_mem_store(argv + 56, h);
+    let result = rt_sys_call(proc, argv, n);
+    rt_free(argv);
+    return result;
+}
+
+// Opens the clipboard, trying a few times because another program may have it for a moment. 1 when open.
+fn _clip_open() -> Int {
+    let mut tries = 0;
+    while tries < CLIP_TRIES {
+        if _clip_call(_clip_user("OpenClipboard"), 1, 0, 0, 0, 0, 0, 0, 0, 0) != 0 {
+            return 1;
+        }
+        _clip_call(_clip_kern("Sleep"), 1, 15, 0, 0, 0, 0, 0, 0, 0);
+        tries = tries + 1;
+    }
+    return 0;
+}
+
+fn _clip_close() {
+    _clip_call(_clip_user("CloseClipboard"), 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+// Byte `index` of the heap block `buffer`, read as little-endian words.
+fn _clip_byte(buffer: Ptr<Int>, index: Int) -> Int {
+    let word = rt_mem_load(buffer + (index / 8) * 8);
+    // Split the word into two non-negative 32-bit halves (the division truncates toward zero, so a negative word
+    // needs its low half lifted by 2^32 and its high half lowered by one first).
+    let mut low = word % 4294967296;
+    let mut high = word / 4294967296;
+    if low < 0 {
+        low = low + 4294967296;
+        high = high - 1;
+    }
+    if high < 0 {
+        high = high + 4294967296;
+    }
+    let mut half = low;
+    let mut shift = index % 8;
+    if shift >= 4 {
+        half = high;
+        shift = shift - 4;
+    }
+    while shift > 0 {
+        half = half / 256;
+        shift = shift - 1;
+    }
+    return half % 256;
+}
+
+fn clip_formats() -> Int {
+    return _clip_call(_clip_user("CountClipboardFormats"), 0, 0, 0, 0, 0, 0, 0, 0, 0);
+}
+
+fn clip_has_text() -> Int {
+    if _clip_call(_clip_user("IsClipboardFormatAvailable"), 1, CLIP_CF_UNICODETEXT, 0, 0, 0, 0, 0, 0, 0) != 0 {
+        return 1;
+    }
+    return 0;
+}
+
+fn clip_clear() -> Int {
+    if _clip_open() == 0 {
+        return 0 - 1;
+    }
+    let done = _clip_call(_clip_user("EmptyClipboard"), 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    _clip_close();
+    if done == 0 {
+        return 0 - 1;
+    }
+    return 0;
+}
+
+fn clip_get() -> Str {
+    if clip_has_text() == 0 {
+        return rt_str_alloc(0);
+    }
+    if _clip_open() == 0 {
+        return rt_str_alloc(0);
+    }
+    let handle = _clip_call(_clip_user("GetClipboardData"), 1, CLIP_CF_UNICODETEXT, 0, 0, 0, 0, 0, 0, 0);
+    if handle == 0 {
+        _clip_close();
+        return rt_str_alloc(0);
+    }
+    let wide = _clip_call(_clip_kern("GlobalLock"), 1, handle, 0, 0, 0, 0, 0, 0, 0);
+    if wide == 0 {
+        _clip_close();
+        return rt_str_alloc(0);
+    }
+    // How many UTF-8 bytes the text needs, counting the ending zero.
+    let convert = _clip_kern("WideCharToMultiByte");
+    let need = _clip_call(convert, 8, CLIP_CP_UTF8, 0, wide, 0 - 1, 0, 0, 0, 0);
+    let mut text = rt_str_alloc(0);
+    if need > 1 && need <= CLIP_TEXT_MAX {
+        let words = (need + 7) / 8 + 1;
+        let buffer = rt_alloc(words * 8);
+        let mut z = 0;
+        while z < words {
+            rt_mem_store(buffer + z * 8, 0);
+            z = z + 1;
+        }
+        _clip_call(convert, 8, CLIP_CP_UTF8, 0, wide, 0 - 1, rt_ptr_to_int(buffer), need, 0, 0);
+        rt_str_free(text);
+        text = rt_str_alloc(need - 1);
+        let mut i = 0;
+        while i < need - 1 {
+            rt_str_set_byte(text, i, _clip_byte(buffer, i));
+            i = i + 1;
+        }
+        rt_free(buffer);
+    }
+    _clip_call(_clip_kern("GlobalUnlock"), 1, handle, 0, 0, 0, 0, 0, 0, 0);
+    _clip_close();
+    return text;
+}
+
+fn clip_set(text: Str) -> Int {
+    let c = rt_to_cstr(text);
+    rt_str_free(text);
+    let convert = _clip_kern("MultiByteToWideChar");
+    // How many UTF-16 units the text needs, counting the ending zero.
+    let units = _clip_call(convert, 6, CLIP_CP_UTF8, 0, rt_ptr_to_int(c), 0 - 1, 0, 0, 0, 0);
+    if units <= 0 || units > CLIP_TEXT_MAX {
+        rt_free_cstr(c);
+        return 0 - 1;
+    }
+    let memory = _clip_call(_clip_kern("GlobalAlloc"), 2, CLIP_GMEM_MOVEABLE, units * 2, 0, 0, 0, 0, 0, 0);
+    if memory == 0 {
+        rt_free_cstr(c);
+        return 0 - 1;
+    }
+    let target = _clip_call(_clip_kern("GlobalLock"), 1, memory, 0, 0, 0, 0, 0, 0, 0);
+    if target == 0 {
+        _clip_call(_clip_kern("GlobalFree"), 1, memory, 0, 0, 0, 0, 0, 0, 0);
+        rt_free_cstr(c);
+        return 0 - 1;
+    }
+    _clip_call(convert, 6, CLIP_CP_UTF8, 0, rt_ptr_to_int(c), 0 - 1, target, units, 0, 0);
+    rt_free_cstr(c);
+    _clip_call(_clip_kern("GlobalUnlock"), 1, memory, 0, 0, 0, 0, 0, 0, 0);
+    if _clip_open() == 0 {
+        _clip_call(_clip_kern("GlobalFree"), 1, memory, 0, 0, 0, 0, 0, 0, 0);
+        return 0 - 1;
+    }
+    _clip_call(_clip_user("EmptyClipboard"), 0, 0, 0, 0, 0, 0, 0, 0, 0);
+    let placed = _clip_call(_clip_user("SetClipboardData"), 2, CLIP_CF_UNICODETEXT, memory, 0, 0, 0, 0, 0, 0);
+    _clip_close();
+    if placed == 0 {
+        // Windows did not take the memory, so it is still ours to free.
+        _clip_call(_clip_kern("GlobalFree"), 1, memory, 0, 0, 0, 0, 0, 0, 0);
+        return 0 - 1;
+    }
+    return 0;
+}

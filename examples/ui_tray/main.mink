@@ -1,5 +1,5 @@
 // A program that lives in the notification area. The window starts hidden; a click on the tray icon shows it,
-// a right click opens a popup menu drawn by MINK (Show, Say hi, Quit). The test drives it with posted messages.
+// a right click opens a popup menu drawn by MINK (Show, Say hi, Show a notice, Quit). The test drives it with posted messages.
 mod ui;
 
 fn menu_pick(id: Int) -> Int {
@@ -14,6 +14,11 @@ fn menu_pick(id: Int) -> Int {
         rt_print_str("hi;");
     }
     if row == 2 {
+        rt_print_str("notify=");
+        rt_print_int(ui_notify(rt_mem_load(cell), "MINK tray test", "Hello from a program that lives in the tray."));
+        rt_print_str(";");
+    }
+    if row == 3 {
         rt_print_str("quit;");
         ui_close(rt_mem_load(cell));
     }
@@ -22,11 +27,12 @@ fn menu_pick(id: Int) -> Int {
 
 fn open_menu(main: Int) {
     let cell = rt_int_to_ptr(rt_thread_local_get());
-    let menu = ui_window("MINK menu", 160, 84);
+    let menu = ui_window("MINK menu", 160, 110);
     rt_mem_store(cell + 8, menu);
-    ui_list(menu, 1, 0, 0, 160, 84, menu_pick);
+    ui_list(menu, 1, 0, 0, 160, 110, menu_pick);
     ui_list_add(menu, 1, "Show window");
     ui_list_add(menu, 1, "Say hi");
+    ui_list_add(menu, 1, "Show a notice");
     ui_list_add(menu, 1, "Quit");
     ui_popup_at_cursor(menu);
     ui_free(menu);

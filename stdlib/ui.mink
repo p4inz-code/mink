@@ -1096,16 +1096,16 @@ fn _ui_set_flag(st: Ptr<Int>, bit: Int, on: Int) {
     }
 }
 
-// Sends NIM_ADD (0), NIM_MODIFY (1) or NIM_DELETE (2) for this window's icon. The record is the first version of
-// NOTIFYICONDATA, 168 bytes, which every Windows accepts.
+// Sends NIM_ADD (0), NIM_MODIFY (1) or NIM_DELETE (2) for this window's icon. The record is the second version of
+// NOTIFYICONDATA, 504 bytes (it has room for a balloon notice), which every Windows since 2000 accepts.
 fn _ui_tray_send(st: Ptr<Int>, command: Int) -> Int {
-    let nid = rt_alloc(176);
+    let nid = rt_alloc(528);
     let mut i = 0;
-    while i < 22 {
+    while i < 66 {
         rt_mem_store(nid + i * 8, 0);
         i = i + 1;
     }
-    rt_mem_store(nid, 168);
+    rt_mem_store(nid, 504);
     rt_mem_store(nid + 8, rt_mem_load(st + UI_S_HWND));
     // uID is 1; uFlags is NIF_MESSAGE | NIF_ICON | NIF_TIP (7) in the next four bytes.
     rt_mem_store(nid + 16, 1 + 7 * 4294967296);
@@ -1191,6 +1191,104 @@ fn ui_tray_tip(win: Int, tip: Str) -> Int {
         _ui_tray_send(st, 1);
     }
     return 0;
+}
+
+// Packs the first `limit` bytes of the text into zero-filled words at `at`, 8 bytes to a word, then frees the text.
+fn _ui_pack_text(at: Ptr<Int>, limit: Int, text: Str) {
+    let mut length = rt_str_len(text);
+    if length > limit {
+        length = limit;
+    }
+    let mut i = 0;
+    while i < length {
+        let word = at + (i / 8) * 8;
+        let mut scale = 1;
+        let mut s = 0;
+        while s < i % 8 {
+            scale = scale * 256;
+            s = s + 1;
+        }
+        rt_mem_store(word, rt_mem_load(word) + rt_str_byte(text, i) * scale);
+        i = i + 1;
+    }
+    rt_str_free(text);
+}
+
+// Shows a notice from the tray icon (a "balloon", or a toast on Windows 10 and newer) with a bold title (up to 63
+// plain characters) and a message (up to 255). The window needs a tray icon: call `ui_tray` first. Windows decides
+// whether to show it (focus assist or the user's settings can hold it back). Returns 0, or -1 when there is no icon
+// or Windows refused.
+fn ui_notify(win: Int, title: Str, text: Str) -> Int {
+    let st = rt_int_to_ptr(win);
+    if _ui_flag(st, UI_FLAG_TRAY) == 0 || rt_mem_load(st + UI_S_HWND) == 0 {
+        rt_str_free(title);
+        rt_str_free(text);
+        return 0 - 1;
+    }
+    let nid = rt_alloc(528);
+    let mut i = 0;
+    while i < 66 {
+        rt_mem_store(nid + i * 8, 0);
+        i = i + 1;
+    }
+    rt_mem_store(nid, 504);
+    rt_mem_store(nid + 8, rt_mem_load(st + UI_S_HWND));
+    // uID is 1; uFlags is NIF_INFO (16).
+    rt_mem_store(nid + 16, 1 + 16 * 4294967296);
+    // szInfo at 176 (256 bytes), szInfoTitle at 436 (64 bytes) and dwInfoFlags at 500 (NIIF_INFO is 1). The title
+    // starts 4 bytes past a word boundary, so it is packed in a scratch block and moved in with shifts.
+    _ui_pack_text(nid + 176, 255, text);
+    let scratch = rt_alloc(72);
+    let mut z = 0;
+    while z < 9 {
+        rt_mem_store(scratch + z * 8, 0);
+        z = z + 1;
+    }
+    _ui_pack_text(scratch, 63, title);
+    // Words of the title are moved to byte offset 436 = word 54 plus 4 bytes: low half of each source word goes to
+    // the high half of word 54 + k, the high half to the low half of word 55 + k.
+    let mut k = 0;
+    while k < 8 {
+        let word = rt_mem_load(scratch + k * 8);
+        let low = _ui_low32(word);
+        let high = _ui_high32(word);
+        let at = nid + 432 + k * 8;
+        rt_mem_store(at, rt_mem_load(at) + low * 4294967296);
+        rt_mem_store(at + 8, rt_mem_load(at + 8) + high);
+        k = k + 1;
+    }
+    // dwInfoFlags (offset 500) is the high half of word 62; it was not touched by the title because the title has
+    // at most 64 bytes and ends before byte 500.
+    rt_mem_store(nid + 496, rt_mem_load(nid + 496) + 1 * 4294967296);
+    rt_free(scratch);
+    _ui_arg(st, 0, 1);
+    _ui_arg(st, 1, rt_ptr_to_int(nid));
+    let done = _ui_sys(st, UI_F_SHELLNOTIFY, 2);
+    rt_free(nid);
+    if done == 0 {
+        return 0 - 1;
+    }
+    return 0;
+}
+
+// The low and high 32 bits of a word as unsigned numbers.
+fn _ui_low32(word: Int) -> Int {
+    let mut low = word % 4294967296;
+    if low < 0 {
+        low = low + 4294967296;
+    }
+    return low;
+}
+
+fn _ui_high32(word: Int) -> Int {
+    let mut high = word / 4294967296;
+    if word < 0 && word % 4294967296 != 0 {
+        high = high - 1;
+    }
+    if high < 0 {
+        high = high + 4294967296;
+    }
+    return high;
 }
 
 // Takes the tray icon away without closing the window.
