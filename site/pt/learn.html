@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aprender MINK | MINK</title>
+<meta name="description" content="Instale o MINK, escreva um primeiro programa, leia um erro e aprenda a liberar o que você aloca.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/pt/learn.html">
+<meta property="og:title" content="Aprender MINK | MINK">
+<meta property="og:description" content="Instale o MINK, escreva um primeiro programa, leia um erro e aprenda a liberar o que você aloca.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://p4inz-code.github.io/mink/pt/learn.html">
+<meta property="og:image" content="https://p4inz-code.github.io/mink/img/og.png">
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg">
+<link rel="preload" href="../fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-copy="Copiar" data-copied="Copiado" data-press="Pressione Ctrl+C">
+<a class="skip" href="#main">Ir para o conteúdo</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK"><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">Aprender</a>
+      <a href="examples.html">Exemplos</a>
+      <a href="releases.html">Versões</a>
+      <a href="../docs.html">Documentação</a>
+      <a href="support.html">Ajuda</a>
+      <a class="cta" href="download.html">Baixar</a>
+    </nav>
+    <details class="lang"><summary aria-label="Idioma">PT</summary><div><a href="../learn.html" lang="en">English</a><a href="../zh/learn.html" lang="zh">中文</a><a href="../es/learn.html" lang="es">Español</a><a href="../fr/learn.html" lang="fr">Français</a><a href="../de/learn.html" lang="de">Deutsch</a><a href="../ja/learn.html" lang="ja">日本語</a><a href="../pt/learn.html" lang="pt" aria-current="true">Português</a></div></details>
+    <details class="menu">
+      <summary aria-label="Menu"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">Aprender</a>
+        <a href="examples.html">Exemplos</a>
+        <a href="releases.html">Versões</a>
+        <a href="../docs.html">Documentação</a>
+        <a href="support.html">Ajuda</a>
+        <a class="cta" href="download.html">Baixar</a>
+      </div>
+    </details>
+  </div>
+</header>
+<p class="unreviewed wrap">Esta tradução ainda não foi revisada por um falante nativo. Você pode ajudar a melhorá-la.</p>
+
+<main id="main">
+  <section class="pagehead"><div class="wrap"><h1>Aprender MINK</h1><p class="lead">Um passeio curto da instalação ao primeiro programa, ao primeiro erro e à regra que surpreende todo mundo.</p></div></section>
+  <section class="tight"><div class="wrap prose"><h2>1. Instalar</h2><p>Execute o instalador da página de download ou use npm. Depois abra um terminal novo e confira.</p><div class="card"><pre class="plain">npm install -g @p4inz-code/mink
+mink --version</pre></div><h2>2. Seu primeiro programa</h2><p>Crie um arquivo chamado hello.mink com este texto:</p><div class="card"><pre class="code">fn square(n: Int) -&gt; Int {
+    return n * n;
+}
+
+fn main() {
+    let mut total = 0;
+    for i in 1..6 {
+        total = total + square(i);
+    }
+    rt_print_int(total);
+}
+</pre></div><p>Execute ou compile em um programa próprio. Os dois imprimem 55, e hello.exe não precisa de mais nada.</p><div class="card"><pre class="plain">mink run hello.mink
+mink build hello.mink
+.\hello.exe</pre></div><h2 id="errors">3. Erros que se explicam</h2><p>Troque let mut total por let total e verifique o arquivo:</p><div class="card"><pre class="plain">mink check hello.mink
+mink: error[E-S03]: cannot assign to `total`: it is not mutable
+  --&gt; hello.mink:8:9</pre></div><p>Todo erro tem um código, um lugar no seu arquivo e uma explicação: mink explain E-S03. Recoloque mut para corrigir.</p><h2 id="memory">4. Libere o que você alocar</h2><p>O MINK não coleta lixo. Textos e buffers que você cria, ou que a biblioteca entrega, são seus para liberar. Se algum ainda existir no fim, o MINK para com um erro de vazamento e código de saída 106. Este programa vaza uma string:</p><div class="card"><pre class="code">fn main() {
+    let s = rt_str_concat("hello", " world");
+    rt_print_str(s);
+}</pre></div><div class="card"><pre class="plain">hello world
+mink: runtime error[E-R06]: memory leak: live allocations remain at exit</pre></div><p>A correção é uma linha, depois do último uso da string:</p><div class="card"><pre class="code">fn main() {
+    let s = rt_str_concat("hello", " world");
+    rt_print_str(s);
+    rt_str_free(s);
+}</pre></div><p>A maioria das funções consome a string recebida; se for precisar dela de novo, copie antes com rt_str_concat(s, "").</p><h2>5. Use a biblioteca padrão</h2><p>Carregue um módulo com mod. Isto lê valores de um JSON e imprime mink, 4 e o documento:</p><div class="card"><pre class="code">// Configuration: read a JSON document and print what it says.
+mod json;
+
+fn main() -&gt; Int {
+    let arena = rt_alloc(65536);
+    let v = json_parse("{\"name\":\"mink\",\"workers\":4,\"debug\":true}", arena);
+    if v == 0 {
+        rt_print_str("bad json");
+        return 1;
+    }
+    let name = json_as_str(arena, json_obj_get_val(arena, v, 0));
+    rt_print_str(name);
+    rt_str_free(name);
+    rt_print_int(json_as_int(arena, json_obj_get_val(arena, v, 1)));
+    let out = json_to_str(arena, v);
+    rt_print_str(out);
+    rt_str_free(out);
+    rt_free(arena);
+    return 0;
+}
+</pre></div><h2>6. Um formato e um editor</h2><p>mink fmt hello.mink coloca o arquivo no único formato do MINK. A extensão para VS Code no repositório mostra erros enquanto você digita, autocompletar, dicas e renomeação.</p><h2>E depois</h2><ul class="points"><li><a href="examples.html">Ler e copiar os programas de exemplo</a></li><li><a href="../docs.html">Ler a documentação completa (em inglês)</a></li></ul></div></section>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>Programas nativos para Windows a partir de um código curto e legível.</div></div>
+      <div><h4>Aprender</h4><ul><li><a href="learn.html">Aprender</a></li><li><a href="examples.html">Exemplos</a></li><li><a href="../docs.html">Documentação</a></li><li><a href="../faq.html">Perguntas frequentes</a></li><li><a href="../benchmarks.html">Desempenho</a></li></ul></div>
+      <div><h4>Projeto</h4><ul><li><a href="download.html">Baixar</a></li><li><a href="releases.html">Versões</a></li><li><a href="report.html">Relatar um problema</a></li><li><a href="support.html">Ajuda</a></li><li><a href="https://github.com/p4inz-code/mink">Código no GitHub</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">Registro de mudanças</a></li></ul></div>
+      <div><h4>Mais da P4inz</h4><ul><li><a href="https://atharvapatil.tech">Portfólio</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>Jurídico</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Licença Apache 2.0</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">Aviso e créditos</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">Segurança</a></li><li><a href="../brand.html">Marca</a></li></ul></div>
+    </div>
+    <div class="credit">Este site é gerado por um programa escrito em MINK. Sem cookies, sem rastreadores, nada carregado de outros sites.<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a>, P4inz Interactive Labs. MINK e o logotipo MINK pertencem ao seu criador. Atkinson Hyperlegible Next, Familjen Grotesk, IBM Plex Mono: SIL Open Font License 1.1 (<a href="../fonts/OFL-AtkinsonHyperlegibleNext.txt">1</a>, <a href="../fonts/OFL-FamiljenGrotesk.txt">2</a>, <a href="../fonts/OFL-IBMPlexMono.txt">3</a>).</div>
+  </div>
+</footer>
+<script src="../site.js" defer></script>
+
+</body>
+</html>

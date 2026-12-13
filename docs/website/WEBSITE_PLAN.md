@@ -1,6 +1,8 @@
 # Plan: the MINK website on GitHub Pages
 
-**Status:** Plan. The owner has chosen the address and the look (2026-11-22). Nothing here is built yet.
+**Status:** Built 2026-12-13 in `site/` (seven languages, release centre, report form; see `tools/build_site.ps1` and `tools/check_site.ps1`). The text below is the first plan; where it differs, the site wins.
+
+**Earlier status:** Plan. The owner has chosen the address and the look (2026-11-22). Nothing here is built yet.
 
 ## Goal
 

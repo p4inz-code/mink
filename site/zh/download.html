@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>下载 | MINK</title>
+<meta name="description" content="下载 Windows 版 MINK：安装程序、便携 zip 或 npm，附校验值。">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/zh/download.html">
+<meta property="og:title" content="下载 | MINK">
+<meta property="og:description" content="下载 Windows 版 MINK：安装程序、便携 zip 或 npm，附校验值。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://p4inz-code.github.io/mink/zh/download.html">
+<meta property="og:image" content="https://p4inz-code.github.io/mink/img/og.png">
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg">
+<link rel="preload" href="../fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-copy="复制" data-copied="已复制" data-press="请按 Ctrl+C">
+<a class="skip" href="#main">跳到正文</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK"><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">学习</a>
+      <a href="examples.html">示例</a>
+      <a href="releases.html">版本</a>
+      <a href="../docs.html">文档</a>
+      <a href="support.html">帮助</a>
+      <a class="cta" href="download.html">下载</a>
+    </nav>
+    <details class="lang"><summary aria-label="语言">ZH</summary><div><a href="../download.html" lang="en">English</a><a href="../zh/download.html" lang="zh" aria-current="true">中文</a><a href="../es/download.html" lang="es">Español</a><a href="../fr/download.html" lang="fr">Français</a><a href="../de/download.html" lang="de">Deutsch</a><a href="../ja/download.html" lang="ja">日本語</a><a href="../pt/download.html" lang="pt">Português</a></div></details>
+    <details class="menu">
+      <summary aria-label="菜单"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">学习</a>
+        <a href="examples.html">示例</a>
+        <a href="releases.html">版本</a>
+        <a href="../docs.html">文档</a>
+        <a href="support.html">帮助</a>
+        <a class="cta" href="download.html">下载</a>
+      </div>
+    </details>
+  </div>
+</header>
+<p class="unreviewed wrap">本页翻译尚未经母语者审校。欢迎帮助改进。</p>
+
+<main id="main">
+  <section class="pagehead"><div class="wrap"><h1>下载 MINK 1.0.5</h1><p class="lead">发布于 2026-11-22。支持 Windows 10 及更高版本，64 位。三种方式提供同一个编译器。</p></div></section>
+  <section class="tight"><div class="wrap"><div class="dl"><div class="card dlcard"><h3>安装程序</h3><p>最简单的方式。带选项的安装窗口，安装到你自己的账户。</p><div class="hash">SHA-256<br>3a1857275bfb2690fbbc5f84fa4f962945b9f13cb196bf5b663474f75faa2a7e</div><a class="btn metal" href="https://github.com/p4inz-code/mink/releases/download/v1.0.5/mink-Setup-1.0.5.exe">下载安装程序，4.1 MB</a></div><div class="card dlcard"><h3>便携 zip</h3><p>解压到任意位置即可运行。不会写入你的账户。</p><div class="hash">SHA-256<br>0c351b63b2d67ef584aaba6fd91270ae0d5d38b37e7b308df9f22681a55e4f93</div><a class="btn glass" href="https://github.com/p4inz-code/mink/releases/download/v1.0.5/mink-1.0.5-portable.zip">下载 zip，2.1 MB</a></div><div class="card dlcard"><h3>npm</h3><p>适合已经装有 Node.js 的用户。</p><div class="cmd">npm install -g @p4inz-code/mink</div><a class="btn glass" href="https://www.npmjs.com/package/@p4inz-code/mink">在 npm 查看</a></div></div><div class="card warn"><p>文件未做代码签名。运行安装程序前，Windows SmartScreen 可能要求确认。</p></div></div></section>
+  <section><div class="wrap prose"><h2>校验下载文件</h2><p>在 PowerShell 中运行下面的命令，并与上面的 SHA-256 对比。</p><div class="card"><pre class="plain">Get-FileHash .\mink-Setup-1.0.5.exe -Algorithm SHA256</pre></div><h2>系统要求</h2><p>Windows 10 及更高版本，64 位。无需管理员权限，无需其他软件。</p><h2>确认可以使用</h2><div class="card"><pre class="plain">mink --version</pre></div><h2>更新或卸载</h2><p>更新时直接运行新版安装程序覆盖，或更新 npm 包。卸载时使用 Windows 设置中的应用，或卸载 npm 包。你的程序不会被改动。</p><div class="card"><pre class="plain">npm install -g @p4inz-code/mink@latest
+npm uninstall -g @p4inz-code/mink</pre></div><p><a href="releases.html">需要旧版本？查看全部版本。</a></p></div></section>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>用简短易读的代码编写原生 Windows 程序。</div></div>
+      <div><h4>学习</h4><ul><li><a href="learn.html">学习</a></li><li><a href="examples.html">示例</a></li><li><a href="../docs.html">文档</a></li><li><a href="../faq.html">常见问题</a></li><li><a href="../benchmarks.html">性能测试</a></li></ul></div>
+      <div><h4>项目</h4><ul><li><a href="download.html">下载</a></li><li><a href="releases.html">版本</a></li><li><a href="report.html">反馈问题</a></li><li><a href="support.html">帮助</a></li><li><a href="https://github.com/p4inz-code/mink">GitHub 源代码</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">更新日志</a></li></ul></div>
+      <div><h4>P4inz 的其他作品</h4><ul><li><a href="https://atharvapatil.tech">作品集</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>法律信息</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Apache 2.0 许可证</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">声明与署名</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">安全</a></li><li><a href="../brand.html">品牌</a></li></ul></div>
+    </div>
+    <div class="credit">本网站由一个 MINK 程序生成。没有 Cookie，没有跟踪器，不从其他网站加载任何内容。<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a>, P4inz Interactive Labs. MINK 及其标志归创作者所有。 Atkinson Hyperlegible Next, Familjen Grotesk, IBM Plex Mono: SIL Open Font License 1.1 (<a href="../fonts/OFL-AtkinsonHyperlegibleNext.txt">1</a>, <a href="../fonts/OFL-FamiljenGrotesk.txt">2</a>, <a href="../fonts/OFL-IBMPlexMono.txt">3</a>).</div>
+  </div>
+</footer>
+<script src="../site.js" defer></script>
+
+</body>
+</html>

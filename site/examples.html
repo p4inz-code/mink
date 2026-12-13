@@ -4,87 +4,2398 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Examples | MINK</title>
-<meta name="description" content="Twelve small programs written in MINK, from a web server to a terminal game, each run and tested.">
+<meta name="description" content="Twelve small programs written in MINK, with their source to read and download.">
 <meta name="theme-color" content="#000000">
 <link rel="canonical" href="https://p4inz-code.github.io/mink/examples.html">
+<meta property="og:title" content="Examples | MINK">
+<meta property="og:description" content="Twelve small programs written in MINK, with their source to read and download.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://p4inz-code.github.io/mink/examples.html">
+<meta property="og:image" content="https://p4inz-code.github.io/mink/img/og.png">
 <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
 <link rel="preload" href="fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body data-copy="Copy" data-copied="Copied" data-press="Press Ctrl+C">
 <a class="skip" href="#main">Skip to content</a>
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="./" aria-label="MINK home"><img src="img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <a class="brand" href="./" aria-label="MINK"><img src="img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
     <nav class="nav" aria-label="Main">
       <a href="learn.html">Learn</a>
-      <a href="docs.html">Docs</a>
       <a href="examples.html">Examples</a>
-      <a href="benchmarks.html">Benchmarks</a>
-      <a href="faq.html">FAQ</a>
-      <a href="https://github.com/p4inz-code/mink">GitHub</a>
+      <a href="releases.html">Releases</a>
+      <a href="docs.html">Docs</a>
+      <a href="support.html">Support</a>
       <a class="cta" href="download.html">Download</a>
     </nav>
+    <details class="lang"><summary aria-label="Language">EN</summary><div><a href="examples.html" lang="en" aria-current="true">English</a><a href="zh/examples.html" lang="zh">中文</a><a href="es/examples.html" lang="es">Español</a><a href="fr/examples.html" lang="fr">Français</a><a href="de/examples.html" lang="de">Deutsch</a><a href="ja/examples.html" lang="ja">日本語</a><a href="pt/examples.html" lang="pt">Português</a></div></details>
     <details class="menu">
       <summary aria-label="Menu"><span class="bars"></span></summary>
       <div class="panel">
         <a href="learn.html">Learn</a>
-        <a href="docs.html">Docs</a>
         <a href="examples.html">Examples</a>
-        <a href="benchmarks.html">Benchmarks</a>
-        <a href="faq.html">FAQ</a>
-        <a href="https://github.com/p4inz-code/mink">GitHub</a>
-        <a class="cta" href="download.html">Download for Windows</a>
+        <a href="releases.html">Releases</a>
+        <a href="docs.html">Docs</a>
+        <a href="support.html">Support</a>
+        <a class="cta" href="download.html">Download</a>
       </div>
     </details>
   </div>
 </header>
+<p class="unreviewed wrap"></p>
 
 <main id="main">
-  <section class="hero" style="padding-bottom:40px">
-    <div class="wrap" style="grid-template-columns:1fr">
-      <div>
-        <span class="eyebrow">Examples</span>
-        <h1 style="font-size:clamp(34px,4.6vw,60px)">Twelve small programs, all written in MINK.</h1>
-        <p class="lead">A web server, a web app, a JSON tool, a search tool, a terminal game and more. Each one was built with the release compiler, run, checked against a reference where there is one, and tested.</p>
-      </div>
-    </div>
-  </section>
-  <section style="padding-top:20px">
-    <div class="wrap">
-      <div class="grid">
-        <a class="card feature" href="https://github.com/p4inz-code/mink/tree/next-1.0.6/testapps/sitegen"><div class="n">BUILD</div><h3>sitegen</h3><p>Builds this website from a template and a data file. The code samples on the home page are put in by this program.</p><p class="dim" style="margin-top:10px;font-size:15px">Tested: token replacement, HTML escaping, unknown tokens left alone.</p></a>
-        <a class="card feature" href="https://github.com/p4inz-code/mink/tree/next-1.0.6/testapps/jsonq"><div class="n">CLI</div><h3>jsonq</h3><p>Picks a value out of a JSON file, like a small jq: <span class="mono">.items[1].name</span>.</p><p class="dim" style="margin-top:10px;font-size:15px">551 KB queried in 28 ms. Built in 17 ms. 121 KB program.</p></a>
-        <a class="card feature" href="https://github.com/p4inz-code/mink/tree/next-1.0.6/testapps/fgrep"><div class="n">CLI</div><h3>fgrep</h3><p>Finds text in the files under a folder, with <span class="mono">-i</span> and binary-file skipping.</p><p class="dim" style="margin-top:10px;font-size:15px">Matched PowerShell Select-String exactly on 3.1 MB of source. 181 ms against 42 ms.</p></a>
-        <a class="card feature" href="https://github.com/p4inz-code/mink/tree/next-1.0.6/testapps/dupfind"><div class="n">CLI</div><h3>dupfind</h3><p>Finds duplicate files by size and SHA-256.</p><p class="dim" style="margin-top:10px;font-size:15px">Matched Get-FileHash exactly on 303 files. 1.5 s against 0.2 s.</p></a>
-        <a class="card feature" href="https://github.com/p4inz-code/mink/tree/next-1.0.6/testapps/serve"><div class="n">WEB</div><h3>serve</h3><p>A static file server for a folder, with content types and refusal of <span class="mono">..</span> paths.</p><p class="dim" style="margin-top:10px;font-size:15px">300 requests, all correct, no leaks. It can serve this site.</p></a>
-        <a class="card feature" href="https://github.com/p4inz-code/mink/tree/next-1.0.6/testapps/todo"><div class="n">WEB</div><h3>todo</h3><p>A whole web app in one .exe: a REST API, a SQLite database in a file, and the page itself.</p><p class="dim" style="margin-top:10px;font-size:15px">Add, toggle, delete and restart verified over HTTP.</p></a>
-        <a class="card feature" href="https://github.com/p4inz-code/mink/tree/next-1.0.6/testapps/paste"><div class="n">WEB</div><h3>paste</h3><p>A tiny pastebin: post text, get a six-character link back.</p><p class="dim" style="margin-top:10px;font-size:15px">Newlines, tabs, quotes and backslashes come back byte for byte.</p></a>
-        <a class="card feature" href="https://github.com/p4inz-code/mink/tree/next-1.0.6/testapps/livelog"><div class="n">WEB</div><h3>livelog</h3><p>Streams a log file to a web page live, with server-sent events.</p><p class="dim" style="margin-top:10px;font-size:15px">Last 20 lines on connect, new lines live, ends cleanly.</p></a>
-        <a class="card feature" href="https://github.com/p4inz-code/mink/tree/next-1.0.6/testapps/mini"><div class="n">LANGUAGE</div><h3>mini</h3><p>A calculator language with variables and error positions.</p><p class="dim" style="margin-top:10px;font-size:15px">177 random expressions matched a Python reference.</p></a>
-        <a class="card feature" href="https://github.com/p4inz-code/mink/tree/next-1.0.6/testapps/snake"><div class="n">APP</div><h3>snake</h3><p>The terminal game, with an autopilot mode for tests.</p><p class="dim" style="margin-top:10px;font-size:15px">Steering confirmed with a real key press.</p></a>
-        <a class="card feature" href="https://github.com/p4inz-code/mink/tree/next-1.0.6/testapps/widget"><div class="n">APP</div><h3>widget</h3><p>A real Windows window with a live clock.</p><p class="dim" style="margin-top:10px;font-size:15px">Found by its title while running. Closes cleanly.</p></a>
-        <a class="card feature" href="https://github.com/p4inz-code/mink/tree/next-1.0.6/testapps/bench"><div class="n">SPEED</div><h3>bench</h3><p>The same four programs in MINK, Python, Go and Rust.</p><p class="dim" style="margin-top:10px;font-size:15px">The numbers and the method are on the Benchmarks page.</p></a>
-      </div>
-      <p class="note">Every program ends with exit code 0 and no memory-leak report, and has automated tests. They are small on purpose, so you can read one in a sitting. They also found real bugs in MINK itself (base64 decoding, SQL updates, reading a live log); those fixes ship in 1.0.6. The full list is in the <a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/testing/FRICTION_LOG.md">friction log</a>.</p>
-    </div>
-  </section>
+  <section class="pagehead"><div class="wrap"><h1>Twelve small programs, all written in MINK</h1><p class="lead">A web server, a web app, a JSON tool, a search tool, a terminal game and more. Read the source here or download it.</p></div></section>
+  <section class="tight"><div class="wrap"><div class="examples"><article class="card example"><h3>sitegen</h3><p>Builds this website from a template and a data file.</p><details><summary>Show source</summary><pre class="code">// sitegen: builds a web page from a template and a small data file.
+//
+//   mink build testapps/sitegen/main.mink
+//   sitegen &lt;template&gt; &lt;data&gt; &lt;output&gt;
+//
+// The template holds tokens such as {{VERSION}}. Each line of the data file is NAME=value, and every
+// {{NAME}} in the template is replaced by the value. A value that starts with @ is the name of a file whose
+// text is put in, escaped for HTML (for code samples). A value that starts with @@ is put in as it is.
+// Lines that start with # are comments. This program builds the MINK website.
+mod strings;
+mod collections;
+
+fn escape_html(s: Str) -&gt; Str {
+    let a = str_replace_all(s, &quot;&amp;&quot;, &quot;&amp;amp;&quot;);
+    let b = str_replace_all(a, &quot;&lt;&quot;, &quot;&amp;lt;&quot;);
+    return str_replace_all(b, &quot;&gt;&quot;, &quot;&amp;gt;&quot;);
+}
+
+// Reads a whole file and takes the path string with it (the path is freed here).
+fn load(path: Str) -&gt; Str {
+    if !rt_fs_exists(path) {
+        rt_print_str(&quot;sitegen: cannot find the file:&quot;);
+        rt_print_str(path);
+        rt_str_free(path);
+        return &quot;&quot;;
+    }
+    let text = rt_fs_read(path);
+    rt_str_free(path);
+    return text;
+}
+
+fn resolve(value: Str) -&gt; Str {
+    let n = rt_str_len(value);
+    if n &gt; 1 &amp;&amp; rt_str_byte(value, 0) == 64 {
+        if rt_str_byte(value, 1) == 64 {
+            let raw_path = str_sub(rt_str_concat(value, &quot;&quot;), 2, n);
+            let raw = load(raw_path);
+            rt_str_free(value);
+            return raw;
+        }
+        let path = str_sub(rt_str_concat(value, &quot;&quot;), 1, n);
+        let text = load(path);
+        rt_str_free(value);
+        return escape_html(text);
+    }
+    return value;
+}
+
+fn main() -&gt; Int {
+    if rt_argc() &lt; 3 {
+        rt_print_str(&quot;usage: sitegen &lt;template&gt; &lt;data&gt; &lt;output&gt;&quot;);
+        return 2;
+    }
+    let tpl_path = rt_argv(0);
+    let data_path = rt_argv(1);
+    let out_path = rt_argv(2);
+    let mut page = load(tpl_path);
+    let data = load(data_path);
+    if rt_str_len(page) == 0 || rt_str_len(data) == 0 {
+        rt_str_free(page);
+        rt_str_free(data);
+        rt_str_free(out_path);
+        return 1;
+    }
+    let lines = str_split(data, &quot;\n&quot;);
+    let count = rt_vec_len(lines);
+    let mut used = 0;
+    let mut i = 0;
+    while i &lt; count {
+        let line = rt_str_concat(rt_vec_get(lines, i), &quot;&quot;);
+        // Find the first = on the line.
+        let mut eq = -1;
+        let mut k = 0;
+        while k &lt; rt_str_len(line) &amp;&amp; eq &lt; 0 {
+            if rt_str_byte(line, k) == 61 {
+                eq = k;
+            }
+            k = k + 1;
+        }
+        if eq &gt; 0 &amp;&amp; rt_str_byte(line, 0) != 35 {
+            let key = str_sub(rt_str_concat(line, &quot;&quot;), 0, eq);
+            let raw_value = str_sub(rt_str_concat(line, &quot;&quot;), eq + 1, rt_str_len(line));
+            let value = resolve(raw_value);
+            let open = rt_str_concat(&quot;{{&quot;, key);
+            let token = rt_str_concat(open, &quot;}}&quot;);
+            rt_str_free(open);
+            rt_str_free(key);
+            page = str_replace_all(page, token, value);
+            used = used + 1;
+        }
+        rt_str_free(line);
+        i = i + 1;
+    }
+    rt_vec_free(lines);
+    let written = rt_fs_write(out_path, page);
+    rt_print_str(&quot;sitegen: values used:&quot;);
+    rt_print_int(used);
+    rt_print_str(&quot;sitegen: bytes written:&quot;);
+    rt_print_int(written);
+    rt_str_free(page);
+    rt_str_free(out_path);
+    if written &lt; 0 {
+        return 1;
+    }
+    return 0;
+}</pre></details><a class="zip" href="downloads/sitegen.zip" download>Download zip</a></article><article class="card example"><h3>jsonq</h3><p>Picks a value out of a JSON file, like a small jq.</p><details><summary>Show source</summary><pre class="code">// jsonq: pick a value out of a JSON file from the command line, like a small jq.
+//
+//   mink build testapps/jsonq/main.mink
+//   jsonq &lt;file.json&gt; [path] [-r]
+//
+// The path is built from .key and [index], for example  .items[1].name  . With no path the whole
+// document is printed. -r prints a string without its quotes.
+mod json;
+
+// Follows `path` from `root` and takes (frees) the path string. Returns the offset of the value, or -1 when the path does not match.
+fn walk(arena: Ptr&lt;Int&gt;, root: Int, path: Str) -&gt; Int {
+    let n = rt_str_len(path);
+    let mut node = root;
+    let mut i = 0;
+    while i &lt; n &amp;&amp; node &gt;= 0 {
+        let c = rt_str_byte(path, i);
+        if c == 46 {
+            i = i + 1;
+            let start = i;
+            while i &lt; n &amp;&amp; rt_str_byte(path, i) != 46 &amp;&amp; rt_str_byte(path, i) != 91 {
+                i = i + 1;
+            }
+            let klen = i - start;
+            if klen &gt; 0 {
+                if json_tag(arena, node) != 5 {
+                    node = -1;
+                } else {
+                    let count = json_obj_len(arena, node);
+                    let mut found = -1;
+                    let mut k = 0;
+                    while k &lt; count &amp;&amp; found &lt; 0 {
+                        let key = json_obj_get_key(arena, node, k);
+                        let mut same = rt_str_len(key) == klen;
+                        let mut j = 0;
+                        while same &amp;&amp; j &lt; klen {
+                            if rt_str_byte(key, j) != rt_str_byte(path, start + j) {
+                                same = false;
+                            }
+                            j = j + 1;
+                        }
+                        if same {
+                            found = json_obj_get_val(arena, node, k);
+                        }
+                        rt_str_free(key);
+                        k = k + 1;
+                    }
+                    node = found;
+                }
+            }
+        } else if c == 91 {
+            i = i + 1;
+            let mut index = 0;
+            let mut digits = 0;
+            while i &lt; n &amp;&amp; rt_str_byte(path, i) &gt;= 48 &amp;&amp; rt_str_byte(path, i) &lt;= 57 {
+                index = index * 10 + (rt_str_byte(path, i) - 48);
+                digits = digits + 1;
+                i = i + 1;
+            }
+            if i &lt; n &amp;&amp; rt_str_byte(path, i) == 93 &amp;&amp; digits &gt; 0 {
+                i = i + 1;
+                if json_tag(arena, node) != 4 {
+                    node = -1;
+                } else if index &gt;= json_arr_len(arena, node) {
+                    node = -1;
+                } else {
+                    node = json_arr_get(arena, node, index);
+                }
+            } else {
+                node = -1;
+            }
+        } else {
+            node = -1;
+        }
+    }
+    rt_str_free(path);
+    return node;
+}
+
+fn main() -&gt; Int {
+    let argc = rt_argc();
+    let mut file = &quot;&quot;;
+    let mut path = &quot;.&quot;;
+    let mut raw = false;
+    let mut seen = 0;
+    let mut a = 0;
+    while a &lt; argc {
+        let arg = rt_argv(a);
+        if rt_str_eq(arg, &quot;-r&quot;) {
+            raw = true;
+            rt_str_free(arg);
+        } else if seen == 0 {
+            file = arg;
+            seen = 1;
+        } else {
+            path = arg;
+            seen = seen + 1;
+        }
+        a = a + 1;
+    }
+    if seen == 0 {
+        rt_print_str(&quot;usage: jsonq &lt;file.json&gt; [path] [-r]&quot;);
+        return 2;
+    }
+    if !rt_fs_exists(file) {
+        rt_print_str(&quot;jsonq: no such file&quot;);
+        rt_str_free(file);
+        rt_str_free(path);
+        return 1;
+    }
+    let size = rt_fs_file_size(file);
+    if size &gt; 2000000 {
+        rt_print_str(&quot;jsonq: file is larger than 2 MB&quot;);
+        rt_str_free(file);
+        rt_str_free(path);
+        return 1;
+    }
+    let text = rt_fs_read(file);
+    let slots = size * 4 + 64;
+    let arena = rt_alloc(slots * 8);
+    let root = json_parse_in(text, arena, slots);
+    if root == 0 {
+        rt_print_str(&quot;jsonq: not valid JSON&quot;);
+        rt_free(arena);
+        rt_str_free(file);
+        rt_str_free(path);
+        return 1;
+    }
+    let node = walk(arena, root, rt_str_concat(path, &quot;&quot;));
+    let mut code = 0;
+    if node &lt; 0 {
+        rt_print_str(&quot;jsonq: no match&quot;);
+        code = 1;
+    } else if raw &amp;&amp; json_tag(arena, node) == 3 {
+        let s = json_as_str(arena, node);
+        rt_print_str(s);
+        rt_str_free(s);
+    } else {
+        let out = json_to_str(arena, node);
+        rt_print_str(out);
+        rt_str_free(out);
+    }
+    rt_free(arena);
+    rt_str_free(file);
+    rt_str_free(path);
+    return code;
+}</pre></details><a class="zip" href="downloads/jsonq.zip" download>Download zip</a></article><article class="card example"><h3>fgrep</h3><p>Finds text in the files under a folder. It matched PowerShell Select-String on 3.1 MB of source.</p><details><summary>Show source</summary><pre class="code">// fgrep: find text in the files under a folder, like a small grep or ripgrep.
+//
+//   mink build testapps/fgrep/main.mink
+//   fgrep [-i] &lt;text&gt; &lt;folder-or-file&gt;
+//
+// Prints path:line:text for every line that contains the text. -i ignores case. Files that look binary
+// or are larger than 8 MB are skipped. Exit code 0 means something matched, 1 means nothing did.
+mod strings;
+
+fn lower(b: Int) -&gt; Int {
+    if b &gt;= 65 &amp;&amp; b &lt;= 90 {
+        return b + 32;
+    }
+    return b;
+}
+
+// Searches one file and prints its matching lines. Takes (frees) both strings. Returns the match count.
+fn scan_file(path: Str, pat: Str, ci: Int) -&gt; Int {
+    let mut hits = 0;
+    let size = rt_fs_file_size(path);
+    if size &gt; 0 &amp;&amp; size &lt;= 8000000 {
+        let text = rt_fs_read(path);
+        let n = rt_str_len(text);
+        let plen = rt_str_len(pat);
+        // Skip binary files: a zero byte in the first 512 bytes.
+        let mut binary = false;
+        let mut probe = 0;
+        while probe &lt; n &amp;&amp; probe &lt; 512 &amp;&amp; !binary {
+            if rt_str_byte(text, probe) == 0 {
+                binary = true;
+            }
+            probe = probe + 1;
+        }
+        if !binary &amp;&amp; plen &gt; 0 {
+            let mut line_start = 0;
+            let mut line_no = 1;
+            let mut i = 0;
+            while i &lt;= n {
+                if i == n || rt_str_byte(text, i) == 10 {
+                    // Look for the pattern between line_start and i.
+                    let mut end = i;
+                    if end &gt; line_start &amp;&amp; rt_str_byte(text, end - 1) == 13 {
+                        end = end - 1;
+                    }
+                    let mut found = false;
+                    let mut s = line_start;
+                    while !found &amp;&amp; s + plen &lt;= end {
+                        let mut j = 0;
+                        let mut same = true;
+                        while same &amp;&amp; j &lt; plen {
+                            let a = rt_str_byte(text, s + j);
+                            let b = rt_str_byte(pat, j);
+                            if ci == 1 {
+                                if lower(a) != lower(b) {
+                                    same = false;
+                                }
+                            } else if a != b {
+                                same = false;
+                            }
+                            j = j + 1;
+                        }
+                        if same {
+                            found = true;
+                        }
+                        s = s + 1;
+                    }
+                    if found {
+                        let num = rt_str_from_int(line_no);
+                        let head = rt_str_concat(path, &quot;:&quot;);
+                        let head2 = rt_str_concat(head, num);
+                        let head3 = rt_str_concat(head2, &quot;:&quot;);
+                        let body = str_sub(rt_str_concat(text, &quot;&quot;), line_start, end);
+                        let full = rt_str_concat(head3, body);
+                        rt_print_str(full);
+                        rt_str_free(num);
+                        rt_str_free(head);
+                        rt_str_free(head2);
+                        rt_str_free(head3);
+                        rt_str_free(body);
+                        rt_str_free(full);
+                        hits = hits + 1;
+                    }
+                    line_start = i + 1;
+                    line_no = line_no + 1;
+                }
+                i = i + 1;
+            }
+        }
+        rt_str_free(text);
+    }
+    rt_str_free(path);
+    rt_str_free(pat);
+    return hits;
+}
+
+// Walks a folder. Takes (frees) both strings. Returns the total match count.
+fn scan_dir(dir: Str, pat: Str, ci: Int) -&gt; Int {
+    let mut total = 0;
+    let h = rt_dir_open(dir);
+    if h != 0 {
+        let mut more = true;
+        while more {
+            let name = rt_dir_next(h);
+            if rt_str_len(name) == 0 {
+                more = false;
+                rt_str_free(name);
+            } else if rt_str_eq(name, &quot;.&quot;) || rt_str_eq(name, &quot;..&quot;) {
+                rt_str_free(name);
+            } else {
+                let sep = rt_str_concat(dir, &quot;\\&quot;);
+                let full = rt_str_concat(sep, name);
+                rt_str_free(sep);
+                rt_str_free(name);
+                if rt_fs_file_size(full) &lt; 0 {
+                    total = total + scan_dir(full, rt_str_concat(pat, &quot;&quot;), ci);
+                } else {
+                    total = total + scan_file(full, rt_str_concat(pat, &quot;&quot;), ci);
+                }
+            }
+        }
+        rt_dir_close(h);
+    }
+    rt_str_free(dir);
+    rt_str_free(pat);
+    return total;
+}
+
+fn main() -&gt; Int {
+    let argc = rt_argc();
+    let mut ci = 0;
+    let mut pat = &quot;&quot;;
+    let mut target = &quot;&quot;;
+    let mut seen = 0;
+    let mut a = 0;
+    while a &lt; argc {
+        let arg = rt_argv(a);
+        if rt_str_eq(arg, &quot;-i&quot;) {
+            ci = 1;
+            rt_str_free(arg);
+        } else if seen == 0 {
+            pat = arg;
+            seen = 1;
+        } else {
+            target = arg;
+            seen = seen + 1;
+        }
+        a = a + 1;
+    }
+    if seen &lt; 2 {
+        rt_print_str(&quot;usage: fgrep [-i] &lt;text&gt; &lt;folder-or-file&gt;&quot;);
+        rt_str_free(pat);
+        rt_str_free(target);
+        return 2;
+    }
+    if !rt_fs_exists(target) {
+        rt_print_str(&quot;fgrep: no such folder or file&quot;);
+        rt_str_free(pat);
+        rt_str_free(target);
+        return 2;
+    }
+    let mut total = 0;
+    if rt_fs_file_size(target) &lt; 0 {
+        total = scan_dir(target, pat, ci);
+    } else {
+        total = scan_file(target, pat, ci);
+    }
+    if total &gt; 0 {
+        return 0;
+    }
+    return 1;
+}</pre></details><a class="zip" href="downloads/fgrep.zip" download>Download zip</a></article><article class="card example"><h3>dupfind</h3><p>Finds duplicate files by size and SHA-256. It matched Get-FileHash on 303 files.</p><details><summary>Show source</summary><pre class="code">// dupfind: find duplicate files under a folder by size and SHA-256.
+//
+//   mink build testapps/dupfind/main.mink
+//   dupfind &lt;folder&gt;
+//
+// Files are grouped by size first; only files with the same size are hashed. Empty files and files larger
+// than 100 MB are ignored. Nothing is changed or deleted: the program only reports.
+mod hashing;
+
+// Adds every file under `dir` to `paths`. Takes (frees) `dir`.
+fn collect(dir: Str, paths: Vec&lt;Str&gt;) -&gt; Vec&lt;Str&gt; {
+    let mut out = paths;
+    let h = rt_dir_open(dir);
+    if h != 0 {
+        let mut more = true;
+        while more {
+            let name = rt_dir_next(h);
+            if rt_str_len(name) == 0 {
+                more = false;
+                rt_str_free(name);
+            } else if rt_str_eq(name, &quot;.&quot;) || rt_str_eq(name, &quot;..&quot;) {
+                rt_str_free(name);
+            } else {
+                let sep = rt_str_concat(dir, &quot;\\&quot;);
+                let full = rt_str_concat(sep, name);
+                rt_str_free(sep);
+                rt_str_free(name);
+                if rt_fs_file_size(full) &lt; 0 {
+                    out = collect(full, out);
+                } else {
+                    out = rt_vec_push(out, full);
+                }
+            }
+        }
+        rt_dir_close(h);
+    }
+    rt_str_free(dir);
+    return out;
+}
+
+// The SHA-256 of a file, or &quot;&quot; when it cannot be read.
+// Takes (frees) the path.
+fn file_hash(path: Str) -&gt; Str {
+    if !rt_fs_exists(path) {
+        rt_str_free(path);
+        return &quot;&quot;;
+    }
+    let text = rt_fs_read(path);
+    rt_str_free(path);
+    return hash_sha256(text);
+}
+
+fn main() -&gt; Int {
+    if rt_argc() &lt; 1 {
+        rt_print_str(&quot;usage: dupfind &lt;folder&gt;&quot;);
+        return 2;
+    }
+    let root = rt_argv(0);
+    if !rt_fs_exists(root) || rt_fs_file_size(root) &gt;= 0 {
+        rt_print_str(&quot;dupfind: not a folder&quot;);
+        rt_str_free(root);
+        return 2;
+    }
+    let paths = collect(root, rt_vec_new(16));
+    let n = rt_vec_len(paths);
+    let mut sizes = rt_vec_new(n + 1);
+    let mut hashes = rt_vec_new(n + 1);
+    let mut claimed = rt_vec_new(n + 1);
+    let mut i = 0;
+    while i &lt; n {
+        sizes = rt_vec_push(sizes, rt_fs_file_size(rt_vec_get(paths, i)));
+        hashes = rt_vec_push(hashes, &quot;&quot;);
+        claimed = rt_vec_push(claimed, 0);
+        i = i + 1;
+    }
+    let mut groups = 0;
+    let mut extra = 0;
+    let mut saved = 0;
+    i = 0;
+    while i &lt; n {
+        let size = rt_vec_get(sizes, i);
+        if rt_vec_get(claimed, i) == 0 &amp;&amp; size &gt; 0 &amp;&amp; size &lt;= 100000000 {
+            let mut members = 1;
+            let mut j = i + 1;
+            while j &lt; n {
+                if rt_vec_get(claimed, j) == 0 &amp;&amp; rt_vec_get(sizes, j) == size {
+                    if rt_str_len(rt_vec_get(hashes, i)) == 0 {
+                        rt_vec_set(hashes, i, file_hash(rt_str_concat(rt_vec_get(paths, i), &quot;&quot;)));
+                    }
+                    if rt_str_len(rt_vec_get(hashes, j)) == 0 {
+                        rt_vec_set(hashes, j, file_hash(rt_str_concat(rt_vec_get(paths, j), &quot;&quot;)));
+                    }
+                    if rt_str_len(rt_vec_get(hashes, i)) &gt; 0 &amp;&amp; rt_str_eq(rt_vec_get(hashes, i), rt_vec_get(hashes, j)) {
+                        if members == 1 {
+                            let count_text = rt_str_from_int(size);
+                            let head = rt_str_concat(&quot;duplicate group, each file is &quot;, count_text);
+                            let head2 = rt_str_concat(head, &quot; bytes:&quot;);
+                            rt_print_str(head2);
+                            rt_str_free(count_text);
+                            rt_str_free(head);
+                            rt_str_free(head2);
+                            let first = rt_str_concat(&quot;  &quot;, rt_vec_get(paths, i));
+                            rt_print_str(first);
+                            rt_str_free(first);
+                        }
+                        let line = rt_str_concat(&quot;  &quot;, rt_vec_get(paths, j));
+                        rt_print_str(line);
+                        rt_str_free(line);
+                        rt_vec_set(claimed, j, 1);
+                        members = members + 1;
+                        extra = extra + 1;
+                        saved = saved + size;
+                    }
+                }
+                j = j + 1;
+            }
+            if members &gt; 1 {
+                groups = groups + 1;
+            }
+        }
+        i = i + 1;
+    }
+    rt_print_str(&quot;files scanned:&quot;);
+    rt_print_int(n);
+    rt_print_str(&quot;duplicate groups:&quot;);
+    rt_print_int(groups);
+    rt_print_str(&quot;extra copies:&quot;);
+    rt_print_int(extra);
+    rt_print_str(&quot;bytes that could be saved:&quot;);
+    rt_print_int(saved);
+    rt_vec_free(paths);
+    rt_vec_free(sizes);
+    rt_vec_free(hashes);
+    rt_vec_free(claimed);
+    return 0;
+}</pre></details><a class="zip" href="downloads/dupfind.zip" download>Download zip</a></article><article class="card example"><h3>serve</h3><p>A static file server for a folder. 300 requests, all correct, no leaks.</p><details><summary>Show source</summary><pre class="code">// serve: a static file server for one folder, like `python -m http.server` in one small .exe.
+//
+//   mink build testapps/serve/main.mink
+//   serve &lt;folder&gt; [port] [max-requests]
+//
+// Listens on 127.0.0.1 only. GET and HEAD are served; &quot;/&quot; and any folder path serve index.html. Paths with
+// &quot;..&quot;, a backslash or a colon are refused. With max-requests the server stops after that many requests,
+// which is how the tests run it; without it, it runs until it is closed (Ctrl+C).
+mod network;
+mod http;
+mod httpserver;
+mod strings;
+
+// Takes (frees) the path. Returns the Content-Type for its extension.
+fn type_for(path: Str) -&gt; Str {
+    let n = rt_str_len(path);
+    let mut dot = -1;
+    let mut i = 0;
+    while i &lt; n {
+        if rt_str_byte(path, i) == 46 {
+            dot = i;
+        }
+        i = i + 1;
+    }
+    let mut kind = &quot;application/octet-stream&quot;;
+    if dot &gt;= 0 {
+        let ext = str_to_lower(str_sub(path, dot + 1, n));
+        if rt_str_eq(ext, &quot;html&quot;) || rt_str_eq(ext, &quot;htm&quot;) {
+            kind = &quot;text/html; charset=utf-8&quot;;
+        } else if rt_str_eq(ext, &quot;css&quot;) {
+            kind = &quot;text/css; charset=utf-8&quot;;
+        } else if rt_str_eq(ext, &quot;js&quot;) {
+            kind = &quot;text/javascript; charset=utf-8&quot;;
+        } else if rt_str_eq(ext, &quot;json&quot;) {
+            kind = &quot;application/json&quot;;
+        } else if rt_str_eq(ext, &quot;svg&quot;) {
+            kind = &quot;image/svg+xml&quot;;
+        } else if rt_str_eq(ext, &quot;png&quot;) {
+            kind = &quot;image/png&quot;;
+        } else if rt_str_eq(ext, &quot;jpg&quot;) || rt_str_eq(ext, &quot;jpeg&quot;) {
+            kind = &quot;image/jpeg&quot;;
+        } else if rt_str_eq(ext, &quot;woff2&quot;) {
+            kind = &quot;font/woff2&quot;;
+        } else if rt_str_eq(ext, &quot;ttf&quot;) {
+            kind = &quot;font/ttf&quot;;
+        } else if rt_str_eq(ext, &quot;txt&quot;) || rt_str_eq(ext, &quot;md&quot;) || rt_str_eq(ext, &quot;mink&quot;) {
+            kind = &quot;text/plain; charset=utf-8&quot;;
+        } else if rt_str_eq(ext, &quot;ico&quot;) {
+            kind = &quot;image/x-icon&quot;;
+        }
+        rt_str_free(ext);
+    } else {
+        rt_str_free(path);
+    }
+    return kind;
+}
+
+// Whether a request path is safe to map onto the folder. Takes (frees) the path.
+fn safe(path: Str) -&gt; Bool {
+    let n = rt_str_len(path);
+    let mut ok = n &gt; 0 &amp;&amp; rt_str_byte(path, 0) == 47;
+    let mut i = 0;
+    while ok &amp;&amp; i &lt; n {
+        let b = rt_str_byte(path, i);
+        if b == 92 || b == 58 || b == 0 {
+            ok = false;
+        }
+        if b == 46 &amp;&amp; i + 1 &lt; n &amp;&amp; rt_str_byte(path, i + 1) == 46 {
+            ok = false;
+        }
+        i = i + 1;
+    }
+    rt_str_free(path);
+    return ok;
+}
+
+fn reply(client: Int, status: Int, reason: Str, kind: Str, body: Str) {
+    let response = http_server_response(status, reason, kind, body);
+    http_server_send(client, response);
+    net_close(client);
+}
+
+fn main() -&gt; Int {
+    let argc = rt_argc();
+    if argc &lt; 1 {
+        rt_print_str(&quot;usage: serve &lt;folder&gt; [port] [max-requests]&quot;);
+        return 2;
+    }
+    let folder = rt_argv(0);
+    let mut port = 8080;
+    let mut max = 0;
+    if argc &gt;= 2 {
+        let p = rt_argv(1);
+        let parsed = str_parse_int(p);
+        if parsed.1 {
+            port = parsed.0;
+        }
+    }
+    if argc &gt;= 3 {
+        let m = rt_argv(2);
+        let parsed = str_parse_int(m);
+        if parsed.1 {
+            max = parsed.0;
+        }
+    }
+    if !rt_fs_exists(folder) || rt_fs_file_size(folder) &gt;= 0 {
+        rt_print_str(&quot;serve: not a folder&quot;);
+        rt_str_free(folder);
+        return 2;
+    }
+    net_init();
+    let sock = http_server_listen(&quot;127.0.0.1&quot;, port);
+    if sock &lt; 0 {
+        rt_print_str(&quot;serve: cannot listen on that port&quot;);
+        rt_str_free(folder);
+        net_cleanup();
+        return 1;
+    }
+    rt_print_str(&quot;serving on http://127.0.0.1:&quot;);
+    rt_print_int(port);
+    let mut served = 0;
+    while max == 0 || served &lt; max {
+        let got = http_server_serve(sock, 300, 65536);
+        if got.0 != -1 {
+            served = served + 1;
+            let client = got.0;
+            let for_method = rt_str_concat(got.1, &quot;&quot;);
+            let for_path = rt_str_concat(got.1, &quot;&quot;);
+            rt_str_free(got.1);
+            let method = http_server_method(for_method);
+            let target = http_server_path(for_path);
+            // Drop any query string.
+            let mut cut = rt_str_len(target);
+            let mut q = 0;
+            while q &lt; rt_str_len(target) {
+                if rt_str_byte(target, q) == 63 {
+                    cut = q;
+                    q = rt_str_len(target);
+                }
+                q = q + 1;
+            }
+            let path = str_sub(rt_str_concat(target, &quot;&quot;), 0, cut);
+            rt_str_free(target);
+            let is_get = rt_str_eq(method, &quot;GET&quot;);
+            let is_head = rt_str_eq(method, &quot;HEAD&quot;);
+            rt_str_free(method);
+            if !is_get &amp;&amp; !is_head {
+                reply(client, 405, &quot;Method Not Allowed&quot;, &quot;text/plain&quot;, &quot;method not allowed&quot;);
+                rt_str_free(path);
+            } else if !safe(rt_str_concat(path, &quot;&quot;)) {
+                reply(client, 400, &quot;Bad Request&quot;, &quot;text/plain&quot;, &quot;bad request&quot;);
+                rt_str_free(path);
+            } else {
+                // Map the URL onto the folder.
+                let mut url = path;
+                if rt_str_byte(url, rt_str_len(url) - 1) == 47 {
+                    let joined = rt_str_concat(url, &quot;index.html&quot;);
+                    rt_str_free(url);
+                    url = joined;
+                }
+                let mut rel = &quot;&quot;;
+                let mut r = 0;
+                let ulen = rt_str_len(url);
+                let buf = rt_str_alloc(ulen);
+                while r &lt; ulen {
+                    let b = rt_str_byte(url, r);
+                    if b == 47 {
+                        rt_str_set_byte(buf, r, 92);
+                    } else {
+                        rt_str_set_byte(buf, r, b);
+                    }
+                    r = r + 1;
+                }
+                rel = buf;
+                let full = rt_str_concat(folder, rel);
+                rt_str_free(rel);
+                if rt_fs_exists(full) &amp;&amp; rt_fs_file_size(full) &gt;= 0 &amp;&amp; rt_fs_file_size(full) &lt;= 50000000 {
+                    let body = rt_fs_read(full);
+                    let kind = type_for(rt_str_concat(full, &quot;&quot;));
+                    if is_head {
+                        rt_str_free(body);
+                        reply(client, 200, &quot;OK&quot;, kind, &quot;&quot;);
+                    } else {
+                        reply(client, 200, &quot;OK&quot;, kind, body);
+                    }
+                } else {
+                    reply(client, 404, &quot;Not Found&quot;, &quot;text/plain&quot;, &quot;not found&quot;);
+                }
+                rt_str_free(full);
+                rt_str_free(url);
+            }
+        }
+    }
+    http_server_close(sock);
+    net_cleanup();
+    rt_str_free(folder);
+    return 0;
+}</pre></details><a class="zip" href="downloads/serve.zip" download>Download zip</a></article><article class="card example"><h3>todo</h3><p>A web app in one .exe: a REST API, a SQLite database and the page itself.</p><details><summary>Show source</summary><pre class="code">// todo: a whole web app in one .exe. A REST API, a SQLite database kept in a file, and the web page itself.
+//
+//   mink build testapps/todo/main.mink
+//   todo [port] [database-file] [max-requests]
+//
+// Open http://127.0.0.1:8081/ in a browser. The page is inside this program; nothing else is needed.
+//   GET    /api/todos              the list, as JSON
+//   POST   /api/todos              add a todo; the request body is its title
+//   POST   /api/todos/&lt;id&gt;/toggle  flip done
+//   DELETE /api/todos/&lt;id&gt;         remove it
+// With max-requests the server stops after that many requests, which is how the tests run it.
+mod network;
+mod http;
+mod httpserver;
+mod sqlite;
+mod strings;
+
+fn page() -&gt; Str {
+    return &quot;&lt;!doctype html&gt;&lt;meta charset=utf-8&gt;&lt;meta name=viewport content='width=device-width,initial-scale=1'&gt;&lt;title&gt;Todo&lt;/title&gt;&lt;style&gt;body{background:#000;color:#f4f4f2;font:18px/1.5 system-ui,sans-serif;max-width:560px;margin:40px auto;padding:0 16px}h1{font-weight:600}form{display:flex;gap:8px}input{flex:1;padding:12px;border-radius:10px;border:1px solid #333;background:#0b0b0b;color:#fff;font:inherit}button{padding:12px 16px;border-radius:10px;border:1px solid #444;background:#eee;color:#000;font:inherit;font-weight:600;cursor:pointer}ul{list-style:none;padding:0}li{display:flex;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #222}li.done span{text-decoration:line-through;color:#777}li span{flex:1;cursor:pointer}li button{background:none;color:#999;border:0;font-size:20px;padding:0 8px}p{color:#777}&lt;/style&gt;&lt;h1&gt;Todo&lt;/h1&gt;&lt;form id=f&gt;&lt;input id=t placeholder='What needs doing?' autofocus&gt;&lt;button&gt;Add&lt;/button&gt;&lt;/form&gt;&lt;ul id=l&gt;&lt;/ul&gt;&lt;p&gt;One .exe, written in MINK.&lt;/p&gt;&lt;script&gt;async function load(){const r=await fetch('/api/todos');const a=await r.json();const l=document.getElementById('l');l.innerHTML='';for(const x of a){const li=document.createElement('li');if(x.done)li.className='done';const s=document.createElement('span');s.textContent=x.title;s.onclick=async()=&gt;{await fetch('/api/todos/'+x.id+'/toggle',{method:'POST'});load()};const b=document.createElement('button');b.textContent='x';b.setAttribute('aria-label','Delete');b.onclick=async()=&gt;{await fetch('/api/todos/'+x.id,{method:'DELETE'});load()};li.append(s,b);l.append(li)}}document.getElementById('f').onsubmit=async e=&gt;{e.preventDefault();const t=document.getElementById('t');const v=t.value.trim();if(!v)return;await fetch('/api/todos',{method:'POST',body:v});t.value='';load()};load()&lt;/script&gt;&quot;;
+}
+
+// Escapes a string for a JSON string literal. Takes (frees) it.
+fn json_escape(s: Str) -&gt; Str {
+    let n = rt_str_len(s);
+    let mut extra = 0;
+    let mut i = 0;
+    while i &lt; n {
+        let b = rt_str_byte(s, i);
+        if b == 34 || b == 92 {
+            extra = extra + 1;
+        }
+        i = i + 1;
+    }
+    let out = rt_str_alloc(n + extra);
+    let mut o = 0;
+    i = 0;
+    while i &lt; n {
+        let b = rt_str_byte(s, i);
+        if b == 34 || b == 92 {
+            rt_str_set_byte(out, o, 92);
+            o = o + 1;
+            rt_str_set_byte(out, o, b);
+        } else if b &lt; 32 {
+            rt_str_set_byte(out, o, 32);
+        } else {
+            rt_str_set_byte(out, o, b);
+        }
+        o = o + 1;
+        i = i + 1;
+    }
+    rt_str_free(s);
+    return out;
+}
+
+// The whole list as a JSON array. Takes the database and gives it back.
+fn list_json(db: Str) -&gt; (Str, Str) {
+    let r = sql_exec(db, &quot;SELECT * FROM todos&quot;);
+    let lines = str_split(r.0, &quot;\n&quot;);
+    let count = rt_vec_len(lines);
+    let mut out = rt_str_concat(&quot;[&quot;, &quot;&quot;);
+    let mut first = true;
+    let mut i = 0;
+    while i &lt; count {
+        let line = rt_vec_get(lines, i);
+        if rt_str_len(line) &gt; 0 {
+            let id = sql_field(rt_str_concat(line, &quot;&quot;), 0);
+            let title = json_escape(sql_field(rt_str_concat(line, &quot;&quot;), 1));
+            let done = sql_field(rt_str_concat(line, &quot;&quot;), 2);
+            let mut flag = &quot;false&quot;;
+            if rt_str_eq(done, &quot;1&quot;) {
+                flag = &quot;true&quot;;
+            }
+            let a = rt_str_concat(&quot;{\&quot;id\&quot;:&quot;, id);
+            let b = rt_str_concat(a, &quot;,\&quot;title\&quot;:\&quot;&quot;);
+            let c = rt_str_concat(b, title);
+            let d = rt_str_concat(c, &quot;\&quot;,\&quot;done\&quot;:&quot;);
+            let e = rt_str_concat(d, flag);
+            let piece = rt_str_concat(e, &quot;}&quot;);
+            let mut comma = &quot;&quot;;
+            if !first {
+                comma = &quot;,&quot;;
+            }
+            let withc = rt_str_concat(out, comma);
+            let joined = rt_str_concat(withc, piece);
+            rt_str_free(withc);
+            rt_str_free(out);
+            out = joined;
+            first = false;
+            rt_str_free(id);
+            rt_str_free(title);
+            rt_str_free(done);
+            rt_str_free(a);
+            rt_str_free(b);
+            rt_str_free(c);
+            rt_str_free(d);
+            rt_str_free(e);
+            rt_str_free(piece);
+        }
+        i = i + 1;
+    }
+    rt_vec_free(lines);
+    let closed = rt_str_concat(out, &quot;]&quot;);
+    rt_str_free(out);
+    return (closed, r.1);
+}
+
+fn reply(client: Int, status: Int, reason: Str, kind: Str, body: Str) {
+    let response = http_server_response(status, reason, kind, body);
+    http_server_send(client, response);
+    net_close(client);
+}
+
+// Reads the number that follows `/api/todos/` in a path. Takes (frees) the path. Returns -1 when there is none.
+fn id_in(path: Str) -&gt; Int {
+    let n = rt_str_len(path);
+    let mut i = 11;
+    let mut id = 0;
+    let mut digits = 0;
+    while i &lt; n &amp;&amp; rt_str_byte(path, i) &gt;= 48 &amp;&amp; rt_str_byte(path, i) &lt;= 57 {
+        id = id * 10 + (rt_str_byte(path, i) - 48);
+        digits = digits + 1;
+        i = i + 1;
+    }
+    rt_str_free(path);
+    if digits == 0 {
+        return -1;
+    }
+    return id;
+}
+
+fn main() -&gt; Int {
+    let argc = rt_argc();
+    let mut port = 8081;
+    let mut dbfile = &quot;todo.db&quot;;
+    let mut max = 0;
+    if argc &gt;= 1 {
+        let p = rt_argv(0);
+        let parsed = str_parse_int(p);
+        if parsed.1 {
+            port = parsed.0;
+        }
+    }
+    if argc &gt;= 2 {
+        dbfile = rt_argv(1);
+    }
+    if argc &gt;= 3 {
+        let m = rt_argv(2);
+        let parsed = str_parse_int(m);
+        if parsed.1 {
+            max = parsed.0;
+        }
+    }
+    // Load the database, or make a new one.
+    let mut db = &quot;&quot;;
+    if rt_fs_exists(dbfile) &amp;&amp; rt_fs_file_size(dbfile) &gt; 0 {
+        db = rt_fs_read(dbfile);
+    } else {
+        let made = sql_exec(sql_new(), &quot;CREATE TABLE todos (id INT, title STR, done INT)&quot;);
+        rt_str_free(made.0);
+        db = made.1;
+    }
+    // The next id is one more than the largest in the table.
+    let mut next_id = 1;
+    let all = sql_exec(db, &quot;SELECT * FROM todos&quot;);
+    db = all.1;
+    let rows = str_split(all.0, &quot;\n&quot;);
+    let mut ri = 0;
+    while ri &lt; rt_vec_len(rows) {
+        let line = rt_vec_get(rows, ri);
+        if rt_str_len(line) &gt; 0 {
+            let idtext = sql_field(rt_str_concat(line, &quot;&quot;), 0);
+            let parsed = str_parse_int(idtext);
+            if parsed.1 &amp;&amp; parsed.0 &gt;= next_id {
+                next_id = parsed.0 + 1;
+            }
+        }
+        ri = ri + 1;
+    }
+    rt_vec_free(rows);
+
+    net_init();
+    let sock = http_server_listen(&quot;127.0.0.1&quot;, port);
+    if sock &lt; 0 {
+        rt_print_str(&quot;todo: cannot listen on that port&quot;);
+        rt_str_free(db);
+        rt_str_free(dbfile);
+        net_cleanup();
+        return 1;
+    }
+    rt_print_str(&quot;todo on http://127.0.0.1:&quot;);
+    rt_print_int(port);
+    let mut served = 0;
+    while max == 0 || served &lt; max {
+        let got = http_server_serve(sock, 300, 65536);
+        if got.0 != -1 {
+            served = served + 1;
+            let client = got.0;
+            let method = http_server_method(rt_str_concat(got.1, &quot;&quot;));
+            let path = http_server_path(rt_str_concat(got.1, &quot;&quot;));
+            let body = http_server_body(rt_str_concat(got.1, &quot;&quot;));
+            rt_str_free(got.1);
+            let mut changed = false;
+            if rt_str_eq(method, &quot;GET&quot;) &amp;&amp; (rt_str_eq(path, &quot;/&quot;) || rt_str_eq(path, &quot;/index.html&quot;)) {
+                reply(client, 200, &quot;OK&quot;, &quot;text/html; charset=utf-8&quot;, page());
+            } else if rt_str_eq(method, &quot;GET&quot;) &amp;&amp; rt_str_eq(path, &quot;/api/todos&quot;) {
+                let listed = list_json(db);
+                db = listed.1;
+                reply(client, 200, &quot;OK&quot;, &quot;application/json&quot;, listed.0);
+            } else if rt_str_eq(method, &quot;POST&quot;) &amp;&amp; rt_str_eq(path, &quot;/api/todos&quot;) {
+                let title = rt_str_concat(body, &quot;&quot;);
+                if rt_str_len(title) == 0 || rt_str_len(title) &gt; 200 {
+                    reply(client, 400, &quot;Bad Request&quot;, &quot;text/plain&quot;, &quot;a title is 1 to 200 characters&quot;);
+                } else {
+                    let idtext = rt_str_from_int(next_id);
+                    let a = rt_str_concat(&quot;INSERT INTO todos VALUES (&quot;, idtext);
+                    let b = rt_str_concat(a, &quot;, &quot;);
+                    let quoted = sql_quote(rt_str_concat(title, &quot;&quot;));
+                    let c = rt_str_concat(b, quoted);
+                    rt_str_free(quoted);
+                    let sql = rt_str_concat(c, &quot;, 0)&quot;);
+                    let r = sql_exec(db, sql);
+                    db = r.1;
+                    rt_str_free(r.0);
+                    rt_str_free(idtext);
+                    rt_str_free(a);
+                    rt_str_free(b);
+                    rt_str_free(c);
+                    next_id = next_id + 1;
+                    changed = true;
+                    reply(client, 201, &quot;Created&quot;, &quot;text/plain&quot;, &quot;created&quot;);
+                }
+                rt_str_free(title);
+            } else if rt_str_eq(method, &quot;POST&quot;) &amp;&amp; rt_str_len(path) &gt; 11 &amp;&amp; id_in(rt_str_concat(path, &quot;&quot;)) &gt;= 0 &amp;&amp; rt_str_len(path) &gt; 7 {
+                let id = id_in(rt_str_concat(path, &quot;&quot;));
+                let idtext = rt_str_from_int(id);
+                // The SQL engine cannot select one column and cannot evaluate `done = 1 - done` (see
+                // docs/testing/FRICTION_LOG.md), so read the whole row and write the opposite value as a number.
+                let q = rt_str_concat(&quot;SELECT * FROM todos WHERE id = &quot;, idtext);
+                let cur = sql_exec(db, q);
+                db = cur.1;
+                let current = sql_field(rt_str_concat(cur.0, &quot;&quot;), 2);
+                let mut flipped = &quot;1&quot;;
+                if rt_str_eq(current, &quot;1&quot;) {
+                    flipped = &quot;0&quot;;
+                }
+                rt_str_free(current);
+                rt_str_free(cur.0);
+                let u1 = rt_str_concat(&quot;UPDATE todos SET done = &quot;, flipped);
+                let u2 = rt_str_concat(u1, &quot; WHERE id = &quot;);
+                let u3 = rt_str_concat(u2, idtext);
+                let r = sql_exec(db, rt_str_concat(u3, &quot;&quot;));
+                db = r.1;
+                rt_str_free(r.0);
+                rt_str_free(idtext);
+                rt_str_free(u1);
+                rt_str_free(u2);
+                rt_str_free(u3);
+                changed = true;
+                reply(client, 200, &quot;OK&quot;, &quot;text/plain&quot;, &quot;toggled&quot;);
+            } else if rt_str_eq(method, &quot;DELETE&quot;) &amp;&amp; rt_str_len(path) &gt; 11 &amp;&amp; id_in(rt_str_concat(path, &quot;&quot;)) &gt;= 0 {
+                let id = id_in(rt_str_concat(path, &quot;&quot;));
+                let idtext = rt_str_from_int(id);
+                let a = rt_str_concat(&quot;DELETE FROM todos WHERE id = &quot;, idtext);
+                let r = sql_exec(db, rt_str_concat(a, &quot;&quot;));
+                db = r.1;
+                rt_str_free(r.0);
+                rt_str_free(idtext);
+                rt_str_free(a);
+                changed = true;
+                reply(client, 200, &quot;OK&quot;, &quot;text/plain&quot;, &quot;deleted&quot;);
+            } else {
+                reply(client, 404, &quot;Not Found&quot;, &quot;text/plain&quot;, &quot;not found&quot;);
+            }
+            if changed {
+                let copy = rt_str_concat(db, &quot;&quot;);
+                rt_fs_write(dbfile, copy);
+                rt_str_free(copy);
+            }
+            rt_str_free(method);
+            rt_str_free(path);
+            rt_str_free(body);
+        }
+    }
+    http_server_close(sock);
+    net_cleanup();
+    rt_str_free(db);
+    rt_str_free(dbfile);
+    return 0;
+}</pre></details><a class="zip" href="downloads/todo.zip" download>Download zip</a></article><article class="card example"><h3>paste</h3><p>A tiny pastebin: post text, get a short link back.</p><details><summary>Show source</summary><pre class="code">// paste: a tiny pastebin. Post some text, get a short link back.
+//
+//   mink build testapps/paste/main.mink
+//   paste [port] [database-file] [max-requests]
+//
+//   POST /paste     the request body is the text (up to 10,000 bytes); the answer is the id
+//   GET  /p/&lt;id&gt;    the text again, as plain text
+//   GET  /          a small page with a form
+// Texts are kept in a SQLite database file (base64 inside, so any bytes are safe). With max-requests the
+// server stops after that many requests, which is how the tests run it.
+mod network;
+mod http;
+mod httpserver;
+mod sqlite;
+mod strings;
+mod encoding;
+
+fn page() -&gt; Str {
+    return &quot;&lt;!doctype html&gt;&lt;meta charset=utf-8&gt;&lt;meta name=viewport content='width=device-width,initial-scale=1'&gt;&lt;title&gt;Paste&lt;/title&gt;&lt;style&gt;body{background:#000;color:#f4f4f2;font:18px/1.5 system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px}textarea{width:100%;height:220px;padding:12px;border-radius:10px;border:1px solid #333;background:#0b0b0b;color:#fff;font:15px/1.5 Consolas,monospace}button{margin-top:10px;padding:12px 18px;border-radius:10px;border:1px solid #444;background:#eee;color:#000;font:inherit;font-weight:600;cursor:pointer}p{color:#999}a{color:#fff}&lt;/style&gt;&lt;h1&gt;Paste&lt;/h1&gt;&lt;textarea id=t placeholder='Paste text here' autofocus&gt;&lt;/textarea&gt;&lt;br&gt;&lt;button id=b&gt;Get a link&lt;/button&gt;&lt;p id=o&gt;One .exe, written in MINK.&lt;/p&gt;&lt;script&gt;document.getElementById('b').onclick=async()=&gt;{const v=document.getElementById('t').value;if(!v)return;const r=await fetch('/paste',{method:'POST',body:v});const id=await r.text();const u=location.origin+'/p/'+id;const o=document.getElementById('o');o.textContent='';const a=document.createElement('a');a.href=u;a.textContent=u;o.append(a)}&lt;/script&gt;&quot;;
+}
+
+fn reply(client: Int, status: Int, reason: Str, kind: Str, body: Str) {
+    let response = http_server_response(status, reason, kind, body);
+    http_server_send(client, response);
+    net_close(client);
+}
+
+// Six random lowercase letters and digits.
+fn new_id() -&gt; Str {
+    let id = rt_str_alloc(6);
+    let mut i = 0;
+    while i &lt; 6 {
+        let r = rt_random_next();
+        let mut v = r % 36;
+        if v &lt; 0 {
+            v = 0 - v;
+        }
+        if v &lt; 10 {
+            rt_str_set_byte(id, i, 48 + v);
+        } else {
+            rt_str_set_byte(id, i, 97 + v - 10);
+        }
+        i = i + 1;
+    }
+    return id;
+}
+
+// Whether an id from a URL is six lowercase letters or digits.
+fn id_ok(id: Str) -&gt; Bool {
+    let n = rt_str_len(id);
+    let mut ok = n == 6;
+    let mut i = 0;
+    while ok &amp;&amp; i &lt; n {
+        let b = rt_str_byte(id, i);
+        if !((b &gt;= 48 &amp;&amp; b &lt;= 57) || (b &gt;= 97 &amp;&amp; b &lt;= 122)) {
+            ok = false;
+        }
+        i = i + 1;
+    }
+    rt_str_free(id);
+    return ok;
+}
+
+fn main() -&gt; Int {
+    let argc = rt_argc();
+    let mut port = 8082;
+    let mut dbfile = &quot;paste.db&quot;;
+    let mut max = 0;
+    if argc &gt;= 1 {
+        let p = rt_argv(0);
+        let parsed = str_parse_int(p);
+        if parsed.1 {
+            port = parsed.0;
+        }
+    }
+    if argc &gt;= 2 {
+        dbfile = rt_argv(1);
+    }
+    if argc &gt;= 3 {
+        let m = rt_argv(2);
+        let parsed = str_parse_int(m);
+        if parsed.1 {
+            max = parsed.0;
+        }
+    }
+    let mut db = &quot;&quot;;
+    if rt_fs_exists(dbfile) &amp;&amp; rt_fs_file_size(dbfile) &gt; 0 {
+        db = rt_fs_read(dbfile);
+    } else {
+        let made = sql_exec(sql_new(), &quot;CREATE TABLE pastes (id STR, body STR)&quot;);
+        rt_str_free(made.0);
+        db = made.1;
+    }
+    rt_random_seed(rt_time_millis());
+    net_init();
+    let sock = http_server_listen(&quot;127.0.0.1&quot;, port);
+    if sock &lt; 0 {
+        rt_print_str(&quot;paste: cannot listen on that port&quot;);
+        rt_str_free(db);
+        rt_str_free(dbfile);
+        net_cleanup();
+        return 1;
+    }
+    rt_print_str(&quot;paste on http://127.0.0.1:&quot;);
+    rt_print_int(port);
+    let mut served = 0;
+    while max == 0 || served &lt; max {
+        let got = http_server_serve(sock, 300, 65536);
+        if got.0 != -1 {
+            served = served + 1;
+            let client = got.0;
+            let method = http_server_method(rt_str_concat(got.1, &quot;&quot;));
+            let path = http_server_path(rt_str_concat(got.1, &quot;&quot;));
+            let body = http_server_body(rt_str_concat(got.1, &quot;&quot;));
+            rt_str_free(got.1);
+            let mut changed = false;
+            if rt_str_eq(method, &quot;GET&quot;) &amp;&amp; rt_str_eq(path, &quot;/&quot;) {
+                reply(client, 200, &quot;OK&quot;, &quot;text/html; charset=utf-8&quot;, page());
+            } else if rt_str_eq(method, &quot;POST&quot;) &amp;&amp; rt_str_eq(path, &quot;/paste&quot;) {
+                if rt_str_len(body) == 0 || rt_str_len(body) &gt; 10000 {
+                    reply(client, 400, &quot;Bad Request&quot;, &quot;text/plain&quot;, &quot;send 1 to 10000 bytes of text&quot;);
+                } else {
+                    let id = new_id();
+                    let encoded = base64_encode(rt_str_concat(body, &quot;&quot;));
+                    let qid = sql_quote(rt_str_concat(id, &quot;&quot;));
+                    let qbody = sql_quote(encoded);
+                    let a = rt_str_concat(&quot;INSERT INTO pastes VALUES (&quot;, qid);
+                    let b = rt_str_concat(a, &quot;, &quot;);
+                    let c = rt_str_concat(b, qbody);
+                    let sql = rt_str_concat(c, &quot;)&quot;);
+                    let r = sql_exec(db, sql);
+                    db = r.1;
+                    rt_str_free(r.0);
+                    rt_str_free(qid);
+                    rt_str_free(qbody);
+                    rt_str_free(a);
+                    rt_str_free(b);
+                    rt_str_free(c);
+                    changed = true;
+                    reply(client, 201, &quot;Created&quot;, &quot;text/plain&quot;, id);
+                }
+            } else if rt_str_eq(method, &quot;GET&quot;) &amp;&amp; rt_str_len(path) == 9 &amp;&amp; rt_str_byte(path, 1) == 112 &amp;&amp; rt_str_byte(path, 2) == 47 {
+                let id = str_sub(rt_str_concat(path, &quot;&quot;), 3, 9);
+                if !id_ok(rt_str_concat(id, &quot;&quot;)) {
+                    rt_str_free(id);
+                    reply(client, 404, &quot;Not Found&quot;, &quot;text/plain&quot;, &quot;not found&quot;);
+                } else {
+                    let qid = sql_quote(id);
+                    let q = rt_str_concat(&quot;SELECT * FROM pastes WHERE id = &quot;, qid);
+                    let found = sql_exec(db, q);
+                    db = found.1;
+                    rt_str_free(qid);
+                    if rt_str_len(found.0) &lt; 8 {
+                        rt_str_free(found.0);
+                        reply(client, 404, &quot;Not Found&quot;, &quot;text/plain&quot;, &quot;not found&quot;);
+                    } else {
+                        let data = sql_field(rt_str_concat(found.0, &quot;&quot;), 1);
+                        rt_str_free(found.0);
+                        let decoded = base64_decode_alloc(data);
+                        reply(client, 200, &quot;OK&quot;, &quot;text/plain; charset=utf-8&quot;, decoded.0);
+                    }
+                }
+            } else {
+                reply(client, 404, &quot;Not Found&quot;, &quot;text/plain&quot;, &quot;not found&quot;);
+            }
+            if changed {
+                let copy = rt_str_concat(db, &quot;&quot;);
+                rt_fs_write(dbfile, copy);
+                rt_str_free(copy);
+            }
+            rt_str_free(method);
+            rt_str_free(path);
+            rt_str_free(body);
+        }
+    }
+    http_server_close(sock);
+    net_cleanup();
+    rt_str_free(db);
+    rt_str_free(dbfile);
+    return 0;
+}</pre></details><a class="zip" href="downloads/paste.zip" download>Download zip</a></article><article class="card example"><h3>livelog</h3><p>Streams a log file to a web page, live.</p><details><summary>Show source</summary><pre class="code">// livelog: show a log file in a web page, live, as lines are added to it.
+//
+//   mink build testapps/livelog/main.mink
+//   livelog &lt;logfile&gt; [port] [max-requests]
+//
+// Open http://127.0.0.1:8083/ in a browser. The page connects to /events, a server-sent-events stream,
+// and every new line written to the file appears at once. New visitors first get the last 20 lines.
+// With max-requests the server stops once it has answered that many requests and no stream is open, which is
+// how the tests run it.
+mod network;
+mod http;
+mod httpserver;
+mod strings;
+
+fn page() -&gt; Str {
+    return &quot;&lt;!doctype html&gt;&lt;meta charset=utf-8&gt;&lt;meta name=viewport content='width=device-width,initial-scale=1'&gt;&lt;title&gt;Live log&lt;/title&gt;&lt;style&gt;body{background:#000;color:#f4f4f2;font:15px/1.5 Consolas,monospace;margin:0}header{position:sticky;top:0;background:#000;border-bottom:1px solid #222;padding:12px 16px;font:600 16px system-ui,sans-serif;display:flex;gap:10px;align-items:center}i{width:10px;height:10px;border-radius:50%;background:#555;display:inline-block}i.on{background:#f4f4f2}pre{margin:0;padding:12px 16px;white-space:pre-wrap;word-break:break-all}&lt;/style&gt;&lt;header&gt;&lt;i id=d&gt;&lt;/i&gt;&lt;span id=s&gt;connecting&lt;/span&gt;&lt;/header&gt;&lt;pre id=o&gt;&lt;/pre&gt;&lt;script&gt;const o=document.getElementById('o'),d=document.getElementById('d'),s=document.getElementById('s');const e=new EventSource('/events');e.onopen=()=&gt;{d.className='on';s.textContent='live'};e.onerror=()=&gt;{d.className='';s.textContent='reconnecting'};e.onmessage=m=&gt;{const stick=innerHeight+scrollY&gt;=document.body.scrollHeight-40;o.append(m.data+'\\n');if(stick)scrollTo(0,document.body.scrollHeight)}&lt;/script&gt;&quot;;
+}
+
+fn reply(client: Int, status: Int, reason: Str, kind: Str, body: Str) {
+    let response = http_server_response(status, reason, kind, body);
+    http_server_send(client, response);
+    net_close(client);
+}
+
+// One server-sent event carrying a line of text. Takes (frees) the line.
+fn event_for(line: Str) -&gt; Str {
+    let head = rt_str_concat(&quot;data: &quot;, line);
+    let out = rt_str_concat(head, &quot;\n\n&quot;);
+    rt_str_free(head);
+    rt_str_free(line);
+    return out;
+}
+
+// Sends `text` to every open stream and returns the ones that are still open.
+fn broadcast(clients: Vec&lt;Int&gt;, text: Str) -&gt; Vec&lt;Int&gt; {
+    let mut alive = rt_vec_new(4);
+    let n = rt_vec_len(clients);
+    let mut i = 0;
+    while i &lt; n {
+        let c = rt_vec_get(clients, i);
+        let sent = http_server_send(c, rt_str_concat(text, &quot;&quot;));
+        if sent &lt; 0 {
+            net_close(c);
+        } else {
+            alive = rt_vec_push(alive, c);
+        }
+        i = i + 1;
+    }
+    rt_vec_free(clients);
+    rt_str_free(text);
+    return alive;
+}
+
+fn main() -&gt; Int {
+    let argc = rt_argc();
+    if argc &lt; 1 {
+        rt_print_str(&quot;usage: livelog &lt;logfile&gt; [port] [max-requests]&quot;);
+        return 2;
+    }
+    let logfile = rt_argv(0);
+    let mut port = 8083;
+    let mut max = 0;
+    if argc &gt;= 2 {
+        let p = rt_argv(1);
+        let parsed = str_parse_int(p);
+        if parsed.1 {
+            port = parsed.0;
+        }
+    }
+    if argc &gt;= 3 {
+        let m = rt_argv(2);
+        let parsed = str_parse_int(m);
+        if parsed.1 {
+            max = parsed.0;
+        }
+    }
+    net_init();
+    let sock = http_server_listen(&quot;127.0.0.1&quot;, port);
+    if sock &lt; 0 {
+        rt_print_str(&quot;livelog: cannot listen on that port&quot;);
+        rt_str_free(logfile);
+        net_cleanup();
+        return 1;
+    }
+    rt_print_str(&quot;livelog on http://127.0.0.1:&quot;);
+    rt_print_int(port);
+    let mut clients = rt_vec_new(4);
+    let mut offset = 0;
+    if rt_fs_exists(logfile) {
+        offset = rt_fs_file_size(logfile);
+    }
+    let mut served = 0;
+    let mut running = true;
+    while running {
+        let got = http_server_serve(sock, 250, 65536);
+        if got.0 != -1 {
+            served = served + 1;
+            let client = got.0;
+            let path = http_server_path(rt_str_concat(got.1, &quot;&quot;));
+            rt_str_free(got.1);
+            if rt_str_eq(path, &quot;/&quot;) {
+                reply(client, 200, &quot;OK&quot;, &quot;text/html; charset=utf-8&quot;, page());
+            } else if rt_str_eq(path, &quot;/events&quot;) {
+                http_server_send(client, rt_str_concat(&quot;HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-cache\r\nConnection: keep-alive\r\n\r\nretry: 1000\n\n&quot;, &quot;&quot;));
+                // The last 20 lines of the file, so a new visitor sees some history.
+                if rt_fs_exists(logfile) {
+                    let text = rt_fs_read(logfile);
+                    let lines = str_split(text, &quot;\n&quot;);
+                    let total = rt_vec_len(lines);
+                    let mut from = 0;
+                    if total &gt; 21 {
+                        from = total - 21;
+                    }
+                    let mut k = from;
+                    while k &lt; total {
+                        let mut line = rt_str_concat(rt_vec_get(lines, k), &quot;&quot;);
+                        let ll = rt_str_len(line);
+                        if ll &gt; 0 &amp;&amp; rt_str_byte(line, ll - 1) == 13 {
+                            line = str_sub(line, 0, ll - 1);
+                        }
+                        if rt_str_len(line) &gt; 0 {
+                            http_server_send(client, event_for(line));
+                        } else {
+                            rt_str_free(line);
+                        }
+                        k = k + 1;
+                    }
+                    rt_vec_free(lines);
+                }
+                clients = rt_vec_push(clients, client);
+            } else {
+                reply(client, 404, &quot;Not Found&quot;, &quot;text/plain&quot;, &quot;not found&quot;);
+            }
+            rt_str_free(path);
+        }
+        // Look for new lines in the file.
+        if rt_fs_exists(logfile) {
+            let size = rt_fs_file_size(logfile);
+            if size &lt; offset {
+                offset = 0;
+            }
+            if size &gt; offset {
+                let text = rt_fs_read(logfile);
+                let fresh = str_sub(text, offset, size);
+                offset = size;
+                let lines = str_split(fresh, &quot;\n&quot;);
+                let total = rt_vec_len(lines);
+                let mut k = 0;
+                while k &lt; total {
+                    let mut line = rt_str_concat(rt_vec_get(lines, k), &quot;&quot;);
+                    let ll = rt_str_len(line);
+                    if ll &gt; 0 &amp;&amp; rt_str_byte(line, ll - 1) == 13 {
+                        line = str_sub(line, 0, ll - 1);
+                    }
+                    if rt_str_len(line) &gt; 0 {
+                        clients = broadcast(clients, event_for(line));
+                    } else {
+                        rt_str_free(line);
+                    }
+                    k = k + 1;
+                }
+                rt_vec_free(lines);
+            }
+        }
+        // A keep-alive comment lets the server notice streams that were closed.
+        clients = broadcast(clients, rt_str_concat(&quot;: ping\n\n&quot;, &quot;&quot;));
+        if max &gt; 0 &amp;&amp; served &gt;= max &amp;&amp; rt_vec_len(clients) == 0 {
+            running = false;
+        }
+    }
+    rt_vec_free(clients);
+    http_server_close(sock);
+    net_cleanup();
+    rt_str_free(logfile);
+    return 0;
+}</pre></details><a class="zip" href="downloads/livelog.zip" download>Download zip</a></article><article class="card example"><h3>mini</h3><p>A calculator language with variables and error positions.</p><details><summary>Show source</summary><pre class="code">// mini: a small calculator language with variables, written in MINK.
+//
+//   mink build testapps/mini/main.mink
+//   mini &lt; script.txt          or      mini script.txt
+//
+// Each line is either an expression or a binding:
+//     let x = 3 + 4 * 2
+//     (x - 1) % 4
+// Whole-number maths: + - * / % , parentheses, unary minus, and names. Anything else on a line gives
+// an error message with the position, and the next line carries on. &quot;vars&quot; lists the names.
+//
+// The parser works over an arena of integers instead of strings, because string arguments are moved by
+// every call, while a pointer argument is not (the standard JSON library does the same).
+//
+// Arena layout (words):
+//   0 position   1 length   2 error code   3 error position   4 number of variables
+//   16 .. 16+256       the line, one byte per word
+//   512 .. 512+64*18   variables: [name length][15 name bytes][value]
+mod strings;
+
+fn get(a: Ptr&lt;Int&gt;, i: Int) -&gt; Int {
+    return rt_mem_load(a + i * 8);
+}
+
+fn put(a: Ptr&lt;Int&gt;, i: Int, v: Int) {
+    rt_mem_store(a + i * 8, v);
+}
+
+fn fail(a: Ptr&lt;Int&gt;, code: Int) {
+    if get(a, 2) == 0 {
+        put(a, 2, code);
+        put(a, 3, get(a, 0));
+    }
+}
+
+fn at(a: Ptr&lt;Int&gt;) -&gt; Int {
+    if get(a, 0) &gt;= get(a, 1) {
+        return 0;
+    }
+    return get(a, 16 + get(a, 0));
+}
+
+fn skip(a: Ptr&lt;Int&gt;) {
+    while get(a, 0) &lt; get(a, 1) &amp;&amp; (get(a, 16 + get(a, 0)) == 32 || get(a, 16 + get(a, 0)) == 9) {
+        put(a, 0, get(a, 0) + 1);
+    }
+}
+
+fn is_digit(c: Int) -&gt; Bool {
+    return c &gt;= 48 &amp;&amp; c &lt;= 57;
+}
+
+fn is_letter(c: Int) -&gt; Bool {
+    return (c &gt;= 97 &amp;&amp; c &lt;= 122) || (c &gt;= 65 &amp;&amp; c &lt;= 90) || c == 95;
+}
+
+// The slot of the variable named by the bytes at [start, end) of the line, or -1.
+fn find_var(a: Ptr&lt;Int&gt;, start: Int, end: Int) -&gt; Int {
+    let n = get(a, 4);
+    let len = end - start;
+    let mut v = 0;
+    while v &lt; n {
+        let base = 512 + v * 18;
+        if get(a, base) == len {
+            let mut same = true;
+            let mut k = 0;
+            while same &amp;&amp; k &lt; len {
+                if get(a, base + 1 + k) != get(a, 16 + start + k) {
+                    same = false;
+                }
+                k = k + 1;
+            }
+            if same {
+                return v;
+            }
+        }
+        v = v + 1;
+    }
+    return -1;
+}
+
+// Reads a name starting at the current position. Returns (start, end), and moves past it.
+fn read_name(a: Ptr&lt;Int&gt;) -&gt; (Int, Int) {
+    let start = get(a, 0);
+    while get(a, 0) &lt; get(a, 1) &amp;&amp; (is_letter(get(a, 16 + get(a, 0))) || is_digit(get(a, 16 + get(a, 0)))) {
+        put(a, 0, get(a, 0) + 1);
+    }
+    return (start, get(a, 0));
+}
+
+fn parse_primary(a: Ptr&lt;Int&gt;) -&gt; Int {
+    skip(a);
+    let c = at(a);
+    if c == 40 {
+        put(a, 0, get(a, 0) + 1);
+        let v = parse_expr(a);
+        skip(a);
+        if at(a) == 41 {
+            put(a, 0, get(a, 0) + 1);
+        } else {
+            fail(a, 3);
+        }
+        return v;
+    }
+    if is_digit(c) {
+        let mut n = 0;
+        while is_digit(at(a)) {
+            n = n * 10 + (at(a) - 48);
+            put(a, 0, get(a, 0) + 1);
+        }
+        return n;
+    }
+    if is_letter(c) {
+        let name = read_name(a);
+        let slot = find_var(a, name.0, name.1);
+        if slot &lt; 0 {
+            fail(a, 4);
+            put(a, 3, name.0);
+            return 0;
+        }
+        return get(a, 512 + slot * 18 + 17);
+    }
+    if get(a, 0) &gt;= get(a, 1) {
+        fail(a, 1);
+    } else {
+        fail(a, 2);
+    }
+    return 0;
+}
+
+fn parse_unary(a: Ptr&lt;Int&gt;) -&gt; Int {
+    skip(a);
+    if at(a) == 45 {
+        put(a, 0, get(a, 0) + 1);
+        return 0 - parse_unary(a);
+    }
+    return parse_primary(a);
+}
+
+fn parse_term(a: Ptr&lt;Int&gt;) -&gt; Int {
+    let mut v = parse_unary(a);
+    skip(a);
+    while get(a, 2) == 0 &amp;&amp; (at(a) == 42 || at(a) == 47 || at(a) == 37) {
+        let op = at(a);
+        put(a, 0, get(a, 0) + 1);
+        let r = parse_unary(a);
+        if op == 42 {
+            v = v * r;
+        } else if r == 0 {
+            fail(a, 5);
+        } else if op == 47 {
+            v = v / r;
+        } else {
+            v = v % r;
+        }
+        skip(a);
+    }
+    return v;
+}
+
+fn parse_expr(a: Ptr&lt;Int&gt;) -&gt; Int {
+    let mut v = parse_term(a);
+    skip(a);
+    while get(a, 2) == 0 &amp;&amp; (at(a) == 43 || at(a) == 45) {
+        let op = at(a);
+        put(a, 0, get(a, 0) + 1);
+        let r = parse_term(a);
+        if op == 43 {
+            v = v + r;
+        } else {
+            v = v - r;
+        }
+        skip(a);
+    }
+    return v;
+}
+
+fn message(code: Int) -&gt; Str {
+    if code == 1 {
+        return &quot;the line ends too soon&quot;;
+    }
+    if code == 2 {
+        return &quot;unexpected character&quot;;
+    }
+    if code == 3 {
+        return &quot;missing )&quot;;
+    }
+    if code == 4 {
+        return &quot;unknown name&quot;;
+    }
+    if code == 5 {
+        return &quot;division by zero&quot;;
+    }
+    if code == 6 {
+        return &quot;unexpected text after the expression&quot;;
+    }
+    if code == 7 {
+        return &quot;too many variables (the limit is 64)&quot;;
+    }
+    if code == 8 {
+        return &quot;a name is up to 15 letters&quot;;
+    }
+    return &quot;error&quot;;
+}
+
+fn report_error(a: Ptr&lt;Int&gt;, line_no: Int) {
+    let num = rt_str_from_int(line_no);
+    let pos = rt_str_from_int(get(a, 3) + 1);
+    let one = rt_str_concat(&quot;line &quot;, num);
+    let two = rt_str_concat(one, &quot;, column &quot;);
+    let three = rt_str_concat(two, pos);
+    let four = rt_str_concat(three, &quot;: &quot;);
+    let msg = message(get(a, 2));
+    let all = rt_str_concat(four, msg);
+    rt_print_str(all);
+    rt_str_free(num);
+    rt_str_free(pos);
+    rt_str_free(one);
+    rt_str_free(two);
+    rt_str_free(three);
+    rt_str_free(four);
+    rt_str_free(all);
+}
+
+// Runs the line whose `n` bytes are already in the arena. Prints the result or the error.
+fn run_line(a: Ptr&lt;Int&gt;, n: Int, line_no: Int) {
+    if n &gt; 256 {
+        put(a, 2, 2);
+        put(a, 3, 256);
+        report_error(a, line_no);
+        return;
+    }
+    put(a, 0, 0);
+    put(a, 1, n);
+    put(a, 2, 0);
+    put(a, 3, 0);
+    skip(a);
+    if get(a, 0) &gt;= get(a, 1) {
+        return;
+    }
+    // &quot;vars&quot; lists the names.
+    let first = get(a, 0);
+    let word = read_name(a);
+    let wlen = word.1 - word.0;
+    let is_vars = wlen == 4 &amp;&amp; get(a, 16 + word.0) == 118 &amp;&amp; get(a, 17 + word.0) == 97 &amp;&amp; get(a, 18 + word.0) == 114 &amp;&amp; get(a, 19 + word.0) == 115;
+    let is_let = wlen == 3 &amp;&amp; get(a, 16 + word.0) == 108 &amp;&amp; get(a, 17 + word.0) == 101 &amp;&amp; get(a, 18 + word.0) == 116;
+    if is_vars {
+        let count = get(a, 4);
+        let mut v = 0;
+        while v &lt; count {
+            let base = 512 + v * 18;
+            let len = get(a, base);
+            let name = rt_str_alloc(len);
+            let mut k = 0;
+            while k &lt; len {
+                rt_str_set_byte(name, k, get(a, base + 1 + k));
+                k = k + 1;
+            }
+            let num = rt_str_from_int(get(a, base + 17));
+            let left = rt_str_concat(name, &quot; = &quot;);
+            let out = rt_str_concat(left, num);
+            rt_print_str(out);
+            rt_str_free(name);
+            rt_str_free(num);
+            rt_str_free(left);
+            rt_str_free(out);
+            v = v + 1;
+        }
+        return;
+    }
+    if is_let {
+        skip(a);
+        let target = read_name(a);
+        let tlen = target.1 - target.0;
+        skip(a);
+        if tlen == 0 || tlen &gt; 15 {
+            if tlen &gt; 15 {
+                fail(a, 8);
+            } else {
+                fail(a, 2);
+            }
+            report_error(a, line_no);
+            return;
+        }
+        if at(a) != 61 {
+            fail(a, 2);
+            report_error(a, line_no);
+            return;
+        }
+        put(a, 0, get(a, 0) + 1);
+        let v = parse_expr(a);
+        skip(a);
+        if get(a, 2) == 0 &amp;&amp; get(a, 0) &lt; get(a, 1) {
+            fail(a, 6);
+        }
+        if get(a, 2) != 0 {
+            report_error(a, line_no);
+            return;
+        }
+        let mut slot = find_var(a, target.0, target.1);
+        if slot &lt; 0 {
+            if get(a, 4) &gt;= 64 {
+                fail(a, 7);
+                report_error(a, line_no);
+                return;
+            }
+            slot = get(a, 4);
+            put(a, 4, slot + 1);
+            let base = 512 + slot * 18;
+            put(a, base, tlen);
+            let mut k = 0;
+            while k &lt; tlen {
+                put(a, base + 1 + k, get(a, 16 + target.0 + k));
+                k = k + 1;
+            }
+        }
+        put(a, 512 + slot * 18 + 17, v);
+        let name = rt_str_alloc(tlen);
+        let mut k = 0;
+        while k &lt; tlen {
+            rt_str_set_byte(name, k, get(a, 16 + target.0 + k));
+            k = k + 1;
+        }
+        let num = rt_str_from_int(v);
+        let left = rt_str_concat(name, &quot; = &quot;);
+        let out = rt_str_concat(left, num);
+        rt_print_str(out);
+        rt_str_free(name);
+        rt_str_free(num);
+        rt_str_free(left);
+        rt_str_free(out);
+        return;
+    }
+    // A plain expression: start again from the first character.
+    put(a, 0, first);
+    let v = parse_expr(a);
+    skip(a);
+    if get(a, 2) == 0 &amp;&amp; get(a, 0) &lt; get(a, 1) {
+        fail(a, 6);
+    }
+    if get(a, 2) != 0 {
+        report_error(a, line_no);
+        return;
+    }
+    rt_print_int(v);
+}
+
+fn main() -&gt; Int {
+    let mut text = &quot;&quot;;
+    if rt_argc() &gt;= 1 {
+        let path = rt_argv(0);
+        if !rt_fs_exists(path) {
+            rt_print_str(&quot;mini: no such file&quot;);
+            rt_str_free(path);
+            return 2;
+        }
+        text = rt_fs_read(path);
+        rt_str_free(path);
+    } else {
+        text = rt_stdin_read();
+    }
+    let a = rt_alloc(2048 * 8);
+    let mut z = 0;
+    while z &lt; 2048 {
+        put(a, z, 0);
+        z = z + 1;
+    }
+    let lines = str_split(text, &quot;\n&quot;);
+    let count = rt_vec_len(lines);
+    let mut i = 0;
+    while i &lt; count {
+        let mut line = rt_str_concat(rt_vec_get(lines, i), &quot;&quot;);
+        let ll = rt_str_len(line);
+        if ll &gt; 0 &amp;&amp; rt_str_byte(line, ll - 1) == 13 {
+            line = str_sub(line, 0, ll - 1);
+        }
+        let n = rt_str_len(line);
+        if n &lt;= 256 {
+            let mut k = 0;
+            while k &lt; n {
+                put(a, 16 + k, rt_str_byte(line, k));
+                k = k + 1;
+            }
+        }
+        run_line(a, n, i + 1);
+        rt_str_free(line);
+        i = i + 1;
+    }
+    rt_vec_free(lines);
+    rt_free(a);
+    return 0;
+}</pre></details><a class="zip" href="downloads/mini.zip" download>Download zip</a></article><article class="card example"><h3>snake</h3><p>The terminal game, with an autopilot mode for tests.</p><details><summary>Show source</summary><pre class="code">// snake: the terminal game, written in MINK.
+//
+//   mink build testapps/snake/main.mink
+//   snake                          play: arrow keys or WASD to steer, Esc to quit
+//   snake --demo [ticks] [seed]    let a simple autopilot play and print the result (no keyboard needed)
+//
+// The game is a few small functions that work on one arena of integers. Playing reads the keyboard with
+// GetAsyncKeyState and redraws by moving the console cursor, both through direct calls to Windows.
+//
+// Arena layout (words):
+//   0 length  1 dx  2 dy  3 food x  4 food y  5 score  6 alive  7 random state  8 ticks
+//   16 .. 16+300   snake x positions, head first      320 .. 320+300   snake y positions
+mod strings;
+
+fn width() -&gt; Int {
+    return 24;
+}
+
+fn height() -&gt; Int {
+    return 12;
+}
+
+fn get(a: Ptr&lt;Int&gt;, i: Int) -&gt; Int {
+    return rt_mem_load(a + i * 8);
+}
+
+fn put(a: Ptr&lt;Int&gt;, i: Int, v: Int) {
+    rt_mem_store(a + i * 8, v);
+}
+
+// A small deterministic random number generator, so a seed always gives the same game.
+fn next_random(a: Ptr&lt;Int&gt;, limit: Int) -&gt; Int {
+    let s = (get(a, 7) * 1103515245 + 12345) % 2147483648;
+    put(a, 7, s);
+    return (s / 65536) % limit;
+}
+
+fn on_snake(a: Ptr&lt;Int&gt;, x: Int, y: Int, skip_tail: Bool) -&gt; Bool {
+    let mut n = get(a, 0);
+    if skip_tail {
+        n = n - 1;
+    }
+    let mut i = 0;
+    while i &lt; n {
+        if get(a, 16 + i) == x &amp;&amp; get(a, 320 + i) == y {
+            return true;
+        }
+        i = i + 1;
+    }
+    return false;
+}
+
+fn place_food(a: Ptr&lt;Int&gt;) {
+    let mut tries = 0;
+    let mut placed = false;
+    while !placed &amp;&amp; tries &lt; 500 {
+        let x = next_random(a, width());
+        let y = next_random(a, height());
+        if !on_snake(a, x, y, false) {
+            put(a, 3, x);
+            put(a, 4, y);
+            placed = true;
+        }
+        tries = tries + 1;
+    }
+}
+
+fn new_game(a: Ptr&lt;Int&gt;, seed: Int) {
+    let mut i = 0;
+    while i &lt; 640 {
+        put(a, i, 0);
+        i = i + 1;
+    }
+    put(a, 7, seed);
+    put(a, 0, 3);
+    put(a, 1, 1);
+    put(a, 2, 0);
+    put(a, 6, 1);
+    put(a, 16, 5);
+    put(a, 320, 6);
+    put(a, 17, 4);
+    put(a, 321, 6);
+    put(a, 18, 3);
+    put(a, 322, 6);
+    place_food(a);
+}
+
+// Moves the snake one step in its current direction.
+fn step(a: Ptr&lt;Int&gt;) {
+    if get(a, 6) == 0 {
+        return;
+    }
+    let nx = get(a, 16) + get(a, 1);
+    let ny = get(a, 320) + get(a, 2);
+    let eating = nx == get(a, 3) &amp;&amp; ny == get(a, 4);
+    if nx &lt; 0 || ny &lt; 0 || nx &gt;= width() || ny &gt;= height() {
+        put(a, 6, 0);
+        return;
+    }
+    // The tail moves away this step unless the snake is eating, so it is safe to step onto it.
+    if on_snake(a, nx, ny, !eating) {
+        put(a, 6, 0);
+        return;
+    }
+    let mut n = get(a, 0);
+    if eating &amp;&amp; n &lt; 299 {
+        n = n + 1;
+        put(a, 0, n);
+        put(a, 5, get(a, 5) + 1);
+    }
+    let mut i = n - 1;
+    while i &gt; 0 {
+        put(a, 16 + i, get(a, 16 + i - 1));
+        put(a, 320 + i, get(a, 320 + i - 1));
+        i = i - 1;
+    }
+    put(a, 16, nx);
+    put(a, 320, ny);
+    if eating {
+        place_food(a);
+    }
+    put(a, 8, get(a, 8) + 1);
+}
+
+// Turns, but never straight back into the neck.
+fn steer(a: Ptr&lt;Int&gt;, dx: Int, dy: Int) {
+    if dx == 0 - get(a, 1) &amp;&amp; dy == 0 - get(a, 2) {
+        return;
+    }
+    if dx == 0 &amp;&amp; dy == 0 {
+        return;
+    }
+    put(a, 1, dx);
+    put(a, 2, dy);
+}
+
+// A simple autopilot: of the safe directions, take the one that ends closest to the food.
+fn autopilot(a: Ptr&lt;Int&gt;) {
+    let mut best = 100000;
+    let mut bdx = get(a, 1);
+    let mut bdy = get(a, 2);
+    let mut d = 0;
+    while d &lt; 4 {
+        let mut dx = 0;
+        let mut dy = 0;
+        if d == 0 { dx = 1; }
+        if d == 1 { dx = 0 - 1; }
+        if d == 2 { dy = 1; }
+        if d == 3 { dy = 0 - 1; }
+        let back = dx == 0 - get(a, 1) &amp;&amp; dy == 0 - get(a, 2);
+        let nx = get(a, 16) + dx;
+        let ny = get(a, 320) + dy;
+        let eating = nx == get(a, 3) &amp;&amp; ny == get(a, 4);
+        if !back &amp;&amp; nx &gt;= 0 &amp;&amp; ny &gt;= 0 &amp;&amp; nx &lt; width() &amp;&amp; ny &lt; height() &amp;&amp; !on_snake(a, nx, ny, !eating) {
+            let mut dist = nx - get(a, 3);
+            if dist &lt; 0 {
+                dist = 0 - dist;
+            }
+            let mut disty = ny - get(a, 4);
+            if disty &lt; 0 {
+                disty = 0 - disty;
+            }
+            dist = dist + disty;
+            if dist &lt; best {
+                best = dist;
+                bdx = dx;
+                bdy = dy;
+            }
+        }
+        d = d + 1;
+    }
+    put(a, 1, bdx);
+    put(a, 2, bdy);
+}
+
+// Draws the board, one row per line.
+fn draw(a: Ptr&lt;Int&gt;) {
+    let w = width();
+    let h = height();
+    let top = rt_str_alloc(w + 2);
+    let mut x = 0;
+    while x &lt; w + 2 {
+        rt_str_set_byte(top, x, 45);
+        x = x + 1;
+    }
+    rt_print_str(top);
+    let mut y = 0;
+    while y &lt; h {
+        let row = rt_str_alloc(w + 2);
+        rt_str_set_byte(row, 0, 124);
+        rt_str_set_byte(row, w + 1, 124);
+        x = 0;
+        while x &lt; w {
+            let mut c = 32;
+            if x == get(a, 3) &amp;&amp; y == get(a, 4) {
+                c = 42;
+            }
+            if on_snake(a, x, y, false) {
+                c = 111;
+                if x == get(a, 16) &amp;&amp; y == get(a, 320) {
+                    c = 64;
+                }
+            }
+            rt_str_set_byte(row, x + 1, c);
+            x = x + 1;
+        }
+        rt_print_str(row);
+        rt_str_free(row);
+        y = y + 1;
+    }
+    rt_print_str(top);
+    rt_str_free(top);
+}
+
+fn summary(a: Ptr&lt;Int&gt;) {
+    rt_print_str(&quot;score:&quot;);
+    rt_print_int(get(a, 5));
+    rt_print_str(&quot;length:&quot;);
+    rt_print_int(get(a, 0));
+    rt_print_str(&quot;ticks:&quot;);
+    rt_print_int(get(a, 8));
+    if get(a, 6) == 1 {
+        rt_print_str(&quot;still alive&quot;);
+    } else {
+        rt_print_str(&quot;game over&quot;);
+    }
+}
+
+fn demo(ticks: Int, seed: Int) -&gt; Int {
+    let a = rt_alloc(640 * 8);
+    new_game(a, seed);
+    let mut t = 0;
+    while t &lt; ticks &amp;&amp; get(a, 6) == 1 {
+        autopilot(a);
+        step(a);
+        t = t + 1;
+    }
+    draw(a);
+    summary(a);
+    rt_free(a);
+    return 0;
+}
+
+// Reads the keyboard through GetAsyncKeyState. Returns true while the key is down.
+fn key_down(fnptr: Int, argv: Ptr&lt;Int&gt;, vk: Int) -&gt; Bool {
+    rt_mem_store(argv, vk);
+    let r = rt_sys_call(fnptr, argv, 1);
+    return (r &amp; 32768) != 0;
+}
+
+fn play() -&gt; Int {
+    let user = rt_sys_load_lib(&quot;user32.dll&quot;);
+    let kern = rt_sys_load_lib(&quot;kernel32.dll&quot;);
+    if user == 0 || kern == 0 {
+        rt_print_str(&quot;could not load system libraries&quot;);
+        return 1;
+    }
+    let keystate = rt_sys_get_proc(user, &quot;GetAsyncKeyState&quot;);
+    let sleep = rt_sys_get_proc(kern, &quot;Sleep&quot;);
+    let getstd = rt_sys_get_proc(kern, &quot;GetStdHandle&quot;);
+    let setpos = rt_sys_get_proc(kern, &quot;SetConsoleCursorPosition&quot;);
+    let argv = rt_alloc(64);
+    rt_mem_store(argv, 4294967285);
+    let out = rt_sys_call(getstd, argv, 1);
+    let a = rt_alloc(640 * 8);
+    new_game(a, rt_time_millis() % 100000 + 1);
+    rt_print_str(&quot;Arrow keys or WASD to steer, Esc to quit.&quot;);
+    let mut running = true;
+    while running {
+        if key_down(keystate, argv, 27) {
+            running = false;
+        }
+        if key_down(keystate, argv, 37) || key_down(keystate, argv, 65) {
+            steer(a, 0 - 1, 0);
+        }
+        if key_down(keystate, argv, 39) || key_down(keystate, argv, 68) {
+            steer(a, 1, 0);
+        }
+        if key_down(keystate, argv, 38) || key_down(keystate, argv, 87) {
+            steer(a, 0, 0 - 1);
+        }
+        if key_down(keystate, argv, 40) || key_down(keystate, argv, 83) {
+            steer(a, 0, 1);
+        }
+        step(a);
+        // Draw from the top-left corner of the console each time.
+        rt_mem_store(argv, out);
+        rt_mem_store(argv + 8, 65536);
+        rt_sys_call(setpos, argv, 2);
+        draw(a);
+        rt_print_str(&quot;score:&quot;);
+        rt_print_int(get(a, 5));
+        if get(a, 6) == 0 {
+            running = false;
+        } else {
+            rt_mem_store(argv, 120);
+            rt_sys_call(sleep, argv, 1);
+        }
+    }
+    summary(a);
+    rt_free(a);
+    rt_free(argv);
+    return 0;
+}
+
+fn main() -&gt; Int {
+    if rt_argc() &gt;= 1 {
+        let first = rt_argv(0);
+        if rt_str_eq(first, &quot;--demo&quot;) {
+            rt_str_free(first);
+            let mut ticks = 400;
+            let mut seed = 1;
+            if rt_argc() &gt;= 2 {
+                let t = rt_argv(1);
+                let parsed = str_parse_int(t);
+                if parsed.1 {
+                    ticks = parsed.0;
+                }
+            }
+            if rt_argc() &gt;= 3 {
+                let s = rt_argv(2);
+                let parsed = str_parse_int(s);
+                if parsed.1 {
+                    seed = parsed.0;
+                }
+            }
+            return demo(ticks, seed);
+        }
+        rt_str_free(first);
+        rt_print_str(&quot;usage: snake [--demo [ticks] [seed]]&quot;);
+        return 2;
+    }
+    return play();
+}</pre></details><a class="zip" href="downloads/snake.zip" download>Download zip</a></article><article class="card example"><h3>widget</h3><p>A real Windows window with a live clock.</p><details><summary>Show source</summary><pre class="code">// widget: a real Windows window with a live clock, written in MINK.
+//
+// MINK cannot hand Windows a callback yet, so the window uses the built-in STATIC window class, which
+// brings its own window procedure. The program creates the window, pumps messages itself, updates the
+// text once a second, and stops when the window is closed. Close it with the X button, or it closes
+// itself after RUN_SECONDS (0 means &quot;stay open&quot;).
+mod time;
+
+fn run_seconds() -&gt; Int {
+    return 4;
+}
+
+// Calls a Windows function with up to 12 arguments, taken from the word array.
+fn call(fnptr: Int, argv: Ptr&lt;Int&gt;, n: Int) -&gt; Int {
+    return rt_sys_call(fnptr, argv, n);
+}
+
+fn two_digits(n: Int) -&gt; Str {
+    if n &lt; 10 {
+        let tail = rt_str_from_int(n);
+        let joined = rt_str_concat(&quot;0&quot;, tail);
+        rt_str_free(tail);
+        return joined;
+    }
+    return rt_str_from_int(n);
+}
+
+fn clock_text() -&gt; Str {
+    let now = time_now();
+    let h = two_digits(time_hour(now));
+    let m = two_digits(time_minute(now));
+    let s = two_digits(time_second(now));
+    let hm = rt_str_concat(h, &quot;:&quot;);
+    let hm2 = rt_str_concat(hm, m);
+    let hms = rt_str_concat(hm2, &quot;:&quot;);
+    let out = rt_str_concat(hms, s);
+    rt_str_free(h);
+    rt_str_free(m);
+    rt_str_free(s);
+    rt_str_free(hm);
+    rt_str_free(hm2);
+    rt_str_free(hms);
+    return out;
+}
+
+fn main() -&gt; Int {
+    let user = rt_sys_load_lib(&quot;user32.dll&quot;);
+    let kern = rt_sys_load_lib(&quot;kernel32.dll&quot;);
+    if user == 0 || kern == 0 {
+        rt_print_str(&quot;could not load system libraries&quot;);
+        return 1;
+    }
+    let create = rt_sys_get_proc(user, &quot;CreateWindowExA&quot;);
+    let peek = rt_sys_get_proc(user, &quot;PeekMessageA&quot;);
+    let translate = rt_sys_get_proc(user, &quot;TranslateMessage&quot;);
+    let dispatch = rt_sys_get_proc(user, &quot;DispatchMessageA&quot;);
+    let is_window = rt_sys_get_proc(user, &quot;IsWindow&quot;);
+    let set_text = rt_sys_get_proc(user, &quot;SetWindowTextA&quot;);
+    let destroy = rt_sys_get_proc(user, &quot;DestroyWindow&quot;);
+    let sleep = rt_sys_get_proc(kern, &quot;Sleep&quot;);
+
+    let class_name = rt_to_cstr(&quot;STATIC&quot;);
+    let title = rt_to_cstr(&quot;MINK clock&quot;);
+    let argv = rt_alloc(128);
+    rt_mem_store(argv, 0);
+    rt_mem_store(argv + 8, rt_ptr_to_int(class_name));
+    rt_mem_store(argv + 16, rt_ptr_to_int(title));
+    // WS_OVERLAPPEDWINDOW | WS_VISIBLE | SS_CENTER
+    rt_mem_store(argv + 24, 281280513);
+    rt_mem_store(argv + 32, 200);
+    rt_mem_store(argv + 40, 200);
+    rt_mem_store(argv + 48, 360);
+    rt_mem_store(argv + 56, 140);
+    rt_mem_store(argv + 64, 0);
+    rt_mem_store(argv + 72, 0);
+    rt_mem_store(argv + 80, 0);
+    rt_mem_store(argv + 88, 0);
+    let hwnd = call(create, argv, 12);
+    rt_free_cstr(class_name);
+    rt_free_cstr(title);
+    if hwnd == 0 {
+        rt_print_str(&quot;could not create the window&quot;);
+        rt_free(argv);
+        return 1;
+    }
+    rt_print_str(&quot;window created&quot;);
+
+    let msg = rt_alloc(64);
+    let mut ticks = 0;
+    let mut alive = true;
+    while alive {
+        // Drain every waiting message.
+        let mut more = true;
+        while more {
+            rt_mem_store(argv, rt_ptr_to_int(msg));
+            rt_mem_store(argv + 8, 0);
+            rt_mem_store(argv + 16, 0);
+            rt_mem_store(argv + 24, 0);
+            rt_mem_store(argv + 32, 1);
+            let got = call(peek, argv, 5) &amp; 4294967295;
+            if got == 0 {
+                more = false;
+            } else {
+                rt_mem_store(argv, rt_ptr_to_int(msg));
+                call(translate, argv, 1);
+                rt_mem_store(argv, rt_ptr_to_int(msg));
+                call(dispatch, argv, 1);
+            }
+        }
+        // Refresh the clock text.
+        let text = clock_text();
+        let cstr = rt_to_cstr(text);
+        rt_mem_store(argv, hwnd);
+        rt_mem_store(argv + 8, rt_ptr_to_int(cstr));
+        call(set_text, argv, 2);
+        rt_free_cstr(cstr);
+        rt_str_free(text);
+        rt_mem_store(argv, 250);
+        call(sleep, argv, 1);
+        ticks = ticks + 1;
+        rt_mem_store(argv, hwnd);
+        alive = (call(is_window, argv, 1) &amp; 4294967295) != 0;
+        if run_seconds() &gt; 0 &amp;&amp; ticks &gt;= run_seconds() * 4 {
+            rt_mem_store(argv, hwnd);
+            call(destroy, argv, 1);
+            alive = false;
+        }
+    }
+    rt_print_str(&quot;window closed&quot;);
+    rt_free(msg);
+    rt_free(argv);
+    return 0;
+}</pre></details><a class="zip" href="downloads/widget.zip" download>Download zip</a></article><article class="card example"><h3>bench</h3><p>The same four programs in MINK, Python, Go and Rust.</p><details><summary>Show source</summary><pre class="code">// ---- collatz.mink
+fn main() -&gt; Int {
+    let mut best = 0;
+    let mut best_start = 0;
+    let mut start = 1;
+    while start &lt; 100000 {
+        let mut n = start;
+        let mut steps = 0;
+        while n != 1 {
+            if n % 2 == 0 {
+                n = n / 2;
+            } else {
+                n = 3 * n + 1;
+            }
+            steps = steps + 1;
+        }
+        if steps &gt; best {
+            best = steps;
+            best_start = start;
+        }
+        start = start + 1;
+    }
+    rt_print_int(best_start);
+    rt_print_int(best);
+    return 0;
+}
+
+// ---- fib.mink
+fn fib(n: Int) -&gt; Int {
+    if n &lt; 2 {
+        return n;
+    }
+    return fib(n - 1) + fib(n - 2);
+}
+
+fn main() -&gt; Int {
+    rt_print_int(fib(32));
+    return 0;
+}
+
+// ---- loop.mink
+fn main() -&gt; Int {
+    let mut s = 0;
+    let mut i = 0;
+    while i &lt; 30000000 {
+        s = s + i * i % 7;
+        i = i + 1;
+    }
+    rt_print_int(s);
+    return 0;
+}
+
+// ---- sieve.mink
+fn main() -&gt; Int {
+    let n = 2000000;
+    let flags = rt_alloc((n + 1) * 8);
+    let mut i = 0;
+    while i &lt;= n {
+        rt_mem_store(flags + i * 8, 1);
+        i = i + 1;
+    }
+    let mut p = 2;
+    while p * p &lt;= n {
+        if rt_mem_load(flags + p * 8) == 1 {
+            let mut m = p * p;
+            while m &lt;= n {
+                rt_mem_store(flags + m * 8, 0);
+                m = m + p;
+            }
+        }
+        p = p + 1;
+    }
+    let mut count = 0;
+    i = 2;
+    while i &lt;= n {
+        if rt_mem_load(flags + i * 8) == 1 {
+            count = count + 1;
+        }
+        i = i + 1;
+    }
+    rt_print_int(count);
+    rt_free(flags);
+    return 0;
+}</pre></details><a class="zip" href="downloads/bench.zip" download>Download zip</a></article></div><p class="note">These programs found real bugs in MINK. Some of them need fixes that arrive with the next release after 1.0.5.</p></div></section>
 </main>
 <footer>
   <div class="wrap">
     <div class="cols">
-      <div><img src="img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>Native Windows programs from<br>small, readable source.</div></div>
-      <div><h4>Learn</h4><ul><li><a href="learn.html">Getting started</a></li><li><a href="docs.html">Documentation</a></li><li><a href="doc-standard-library.html">Standard library</a></li><li><a href="doc-error-system.html">Error codes</a></li><li><a href="llms.txt">llms.txt</a></li><li><a href="feed.xml">Release feed</a></li></ul></div>
-      <div><h4>Project</h4><ul><li><a href="https://github.com/p4inz-code/mink">GitHub</a></li><li><a href="https://github.com/p4inz-code/mink/releases">Releases</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">Changelog</a></li><li><a href="https://github.com/p4inz-code/mink/issues">Issues</a></li></ul></div>
-      <div><h4>Site</h4><ul><li><a href="download.html">Download</a></li><li><a href="examples.html">Examples</a></li><li><a href="benchmarks.html">Benchmarks</a></li><li><a href="faq.html">FAQ</a></li><li><a href="brand.html">Brand</a></li></ul></div>
+      <div><img src="img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>Native Windows programs from small, readable source.</div></div>
+      <div><h4>Learn</h4><ul><li><a href="learn.html">Learn</a></li><li><a href="examples.html">Examples</a></li><li><a href="docs.html">Docs</a></li><li><a href="faq.html">FAQ</a></li><li><a href="benchmarks.html">Benchmarks</a></li></ul></div>
+      <div><h4>Project</h4><ul><li><a href="download.html">Download</a></li><li><a href="releases.html">Releases</a></li><li><a href="report.html">Report an issue</a></li><li><a href="support.html">Support</a></li><li><a href="https://github.com/p4inz-code/mink">Source on GitHub</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">Changelog</a></li></ul></div>
       <div><h4>More by P4inz</h4><ul><li><a href="https://atharvapatil.tech">Portfolio</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
-      <div><h4>Legal</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Apache License 2.0</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">Notice and credit</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">Security</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Apache License 2.0</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">Notice and credit</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">Security</a></li><li><a href="brand.html">Brand</a></li></ul></div>
     </div>
-    <div class="credit">This page was built by a MINK program, <a href="https://github.com/p4inz-code/mink/tree/next-1.0.6/testapps/sitegen">testapps/sitegen</a>, from a template and a data file. The code samples above are the real files.<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a> &nbsp;|&nbsp; P4inz Interactive Labs. MINK and the MINK logo belong to their creator. Fonts: Atkinson Hyperlegible Next, Familjen Grotesk and IBM Plex Mono, all under the SIL Open Font License 1.1 (licenses in <a href="fonts/">fonts</a>).</div>
+    <div class="credit">This site is built by a MINK program. No cookies, no trackers, nothing loaded from other sites.<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a>, P4inz Interactive Labs. MINK and the MINK logo belong to their creator. Atkinson Hyperlegible Next, Familjen Grotesk, IBM Plex Mono: SIL Open Font License 1.1 (<a href="fonts/OFL-AtkinsonHyperlegibleNext.txt">1</a>, <a href="fonts/OFL-FamiljenGrotesk.txt">2</a>, <a href="fonts/OFL-IBMPlexMono.txt">3</a>).</div>
   </div>
-<div class="wrap"><p class="sitenote">This site loads nothing from other sites: no trackers, no cookies, no third-party fonts or scripts.</p></div>
 </footer>
-
 <script src="site.js" defer></script>
+
 </body>
 </html>

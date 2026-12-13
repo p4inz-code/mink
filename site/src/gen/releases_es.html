@@ -1,0 +1,80 @@
+<article class="card release" id="v1.0.5"><header><h2>MINK 1.0.5</h2><span class="badge">Última</span><time datetime="2026-11-22">2026-11-22</time></header>
+<div class="asset"><div><b>mink-1.0.5-portable.zip</b> <span class="dim">2.1 MB</span><div class="hash">SHA-256 0c351b63b2d67ef584aaba6fd91270ae0d5d38b37e7b308df9f22681a55e4f93</div></div><a class="btn glass" href="https://github.com/p4inz-code/mink/releases/download/v1.0.5/mink-1.0.5-portable.zip">Descargar</a></div>
+<div class="asset"><div><b>mink-Setup-1.0.5.exe</b> <span class="dim">4.1 MB</span><div class="hash">SHA-256 3a1857275bfb2690fbbc5f84fa4f962945b9f13cb196bf5b663474f75faa2a7e</div></div><a class="btn glass" href="https://github.com/p4inz-code/mink/releases/download/v1.0.5/mink-Setup-1.0.5.exe">Descargar</a></div>
+<details><summary>Notas de la versión (en inglés)</summary><div class="notes" lang="en"><p>MINK 1.0.5 makes MINK feel like a normal Windows language: files get an icon and right-click entries, setup is a real window, and editors get a language server.</p>
+<h4>What's new</h4>
+<ul><li><b>Windows file association.</b> <code>.mink</code> files get an icon, right-click Run, Check, Build and Edit, a New menu entry, a preview pane and a Default apps entry. Double-click only opens an editor. It never runs a file.</li><li><b>Setup file and portable zip.</b> <code>mink-Setup-1.0.5.exe</code> installs for your account without administrator rights. It shows the license and credit, and removes cleanly from Apps &amp; features.</li><li><b><code>mink setup</code></b> walks through the same choices in the terminal. <b><code>mink upgrade</code></b> checks GitHub only when you run it and verifies the download's SHA-256. <b><code>mink versions</code></b> and <b><code>mink use</code></b> keep several versions side by side.</li><li><b><code>mink fmt</code></b> formats source with one layout and checks that it never changes what a program says.</li><li><b><code>mink lsp</code></b> is a language server: errors as you type, completion, hover, go to definition, references, rename and formatting. A VS Code extension is in <code>editors/vscode</code> (not on the Marketplace yet).</li><li><b>Icons and version information</b> in built programs: <code>mink build --icon</code>.</li><li><b><code>module::name</code> calls</b>, and a clear message when a local module hides a standard-library one.</li></ul>
+<h4>Good to know</h4>
+<ul><li>The setup file and <code>mink.exe</code> are <b>unsigned for now</b>. Windows SmartScreen may ask you to confirm. Signing is coming.</li><li>Windows 10 and newer only.</li><li>Created by Atharva Patil, P4inz Interactive Labs. Apache License 2.0.</li></ul>
+<p>Check a download against its <code>.sha256</code> file:</p>
+<pre class="plain">Get-FileHash .\mink-Setup-1.0.5.exe -Algorithm SHA256
+</pre>
+<p>Full list of changes: <a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">CHANGELOG.md</a>. Known limits: <a href="https://github.com/p4inz-code/mink/blob/main/docs/KNOWN_LIMITATIONS.md">KNOWN_LIMITATIONS.md</a>.</p>
+</div></details>
+</article>
+<article class="card release" id="v1.0.1"><header><h2>MINK 1.0.1</h2><span class="badge">Anterior</span><time datetime="2026-08-30">2026-08-30</time></header>
+<div class="asset"><div><b>mink-v1.0.1-windows-x64.zip</b> <span class="dim">0.9 MB</span><div class="hash">SHA-256 61738cba90cb9b0cf9bc83051071bdbe8c2b244a741a80e1398848332526b730</div></div><a class="btn glass" href="https://github.com/p4inz-code/mink/releases/download/v1.0.1/mink-v1.0.1-windows-x64.zip">Descargar</a></div>
+<details><summary>Notas de la versión (en inglés)</summary><div class="notes" lang="en"><h4>MINK v1.0.1</h4>
+<p>General-purpose systems programming language compiling to native x86-64 Windows executables.</p>
+<h4>What's New Since v1.0.0</h4>
+<ul><li><b>Static CRT linking</b> ΓÇö mink.exe no longer requires VCRUNTIME140.dll or the VC++ Redistributable</li><li><b><code>mink run</code> command</b> ΓÇö compile and execute in one step</li><li><b>Environment library</b> ΓÇö read/write environment variables from MINK programs</li><li><b>Process library completed</b> ΓÇö full CreateProcessA with stdout/stderr capture (25/25 tests)</li><li><b>Filesystem library completed</b> ΓÇö full Win32 filesystem API coverage (33/33 tests)</li><li><b>Backend emitter fixes</b> ΓÇö ABI, stack alignment, register clobbering, and Win32 API fixes</li><li><b>Full ecosystem verification</b> ΓÇö all library test suites passing</li></ul>
+<h4>Test Results</h4>
+<p>| Library | Tests |</p>
+<p>|---------|-------|</p>
+<p>| Crypto | 18/18 |</p>
+<p>| Random | 15/15 |</p>
+<p>| Collections | 24/24 |</p>
+<p>| Networking | 26/26 |</p>
+<p>| HTTP | 35/35 |</p>
+<p>| Filesystem | 33/33 |</p>
+<p>| Process | 25/25 |</p>
+<h4>Installation</h4>
+<p>1. Download <code>mink-v1.0.1-windows-x64.zip</code></p>
+<p>2. Extract to any directory</p>
+<p>3. Run: <code>mink --version</code></p>
+<p>No additional runtime, DLLs, or installation required.</p>
+<h4>Platform</h4>
+<p>x86-64 Windows PE only. No Linux or macOS support.</p>
+</div></details>
+</article>
+<article class="card release" id="v1.0.0"><header><h2>MINK 1.0.0</h2><span class="badge">Anterior</span><time datetime="2026-08-24">2026-08-24</time></header>
+<div class="asset"><div><b>mink-1.0.0-x86_64-windows-pe.zip</b> <span class="dim">0.7 MB</span><div class="hash">SHA-256 4001b502b57b57b0796b5b4b558795df09deff6f7825a7cfcbcd3c5e181292ee</div></div><a class="btn glass" href="https://github.com/p4inz-code/mink/releases/download/v1.0.0/mink-1.0.0-x86_64-windows-pe.zip">Descargar</a></div>
+<details><summary>Notas de la versión (en inglés)</summary><div class="notes" lang="en"><h4>MINK 1.0.0</h4>
+<p>MINK 1.0.0 is the first stable release of the MINK programming language.</p>
+<p>MINK is a compiled, statically typed, memory-safe general-purpose programming language designed for approachable syntax, native execution, strong compile-time guarantees, and reliable developer tooling.</p>
+<h4>Highlights</h4>
+<ul><li>Static type checking</li><li>Ownership and borrowing</li><li>References</li><li>Generics and monomorphization</li><li>Structs and tuples</li><li>Enums and pattern matching</li><li>Option / Result</li><li><code>?</code> error propagation</li><li>Closures</li><li>Arrays and Vec</li><li>String operations</li><li>Control-flow expressions</li><li>Native x86_64 Windows executables</li><li>Structured compiler diagnostics</li><li>Standalone deployment</li></ul>
+<h4>Installation</h4>
+<p>Download:</p>
+<p><code>mink-1.0.0-x86_64-windows-pe.zip</code></p>
+<p>Extract <code>mink.exe</code> and place it somewhere on your PATH.</p>
+<p>Verify:</p>
+<pre class="plain">mink --version
+</pre>
+<p>Expected:</p>
+<pre class="plain">mink 1.0.0
+</pre>
+<h4>First program</h4>
+<p>Create a <code>.mink</code> source file using the syntax shown in QUICKSTART.md.</p>
+<p>Build:</p>
+<pre class="plain">mink build hello.mink
+</pre>
+<p>Run the generated executable.</p>
+<h4>Deployment</h4>
+<p>Generated executables contain the required MINK runtime and can be deployed independently of the MINK compiler, Rust, Cargo, or MINK source code.</p>
+<h4>Supported Platform</h4>
+<p>MINK 1.0.0 currently targets:</p>
+<p><b>x86_64 Windows 10+</b></p>
+<h4>Checksums</h4>
+<pre class="plain">ZIP SHA-256:
+4001b502b57b57b0796b5b4b558795df09deff6f7825a7cfcbcd3c5e181292ee
+
+Binary SHA-256:
+ddf8cf52e276a57e9514c48097042c42c58b4b5625f2ceb3262dae7ccc2e4de9
+</pre>
+<h4>Current limitations</h4>
+<p>MINK 1.0.0 currently has:</p>
+<ul><li>x86_64 Windows target only</li><li>fixed 1 MiB heap</li><li>single-threaded runtime</li><li>lexical borrowing rather than NLL</li><li>no garbage collector</li><li>no standard library yet</li><li>no package manager yet</li><li><code>mink run</code>, <code>mink test</code>, and <code>mink fmt</code> are not implemented yet</li></ul>
+<p>These are planned post-V1 development areas and do not invalidate the 1.0.0 release.</p>
+</div></details>
+</article>

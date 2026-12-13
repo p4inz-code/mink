@@ -1,0 +1,18 @@
+{
+    "version":  "1.0.5",
+    "date":  "2026-11-22",
+    "assets":  [
+                   {
+                       "name":  "mink-1.0.5-portable.zip",
+                       "size":  2071692,
+                       "sha256":  "0c351b63b2d67ef584aaba6fd91270ae0d5d38b37e7b308df9f22681a55e4f93",
+                       "url":  "https://github.com/p4inz-code/mink/releases/download/v1.0.5/mink-1.0.5-portable.zip"
+                   },
+                   {
+                       "name":  "mink-Setup-1.0.5.exe",
+                       "size":  4141502,
+                       "sha256":  "3a1857275bfb2690fbbc5f84fa4f962945b9f13cb196bf5b663474f75faa2a7e",
+                       "url":  "https://github.com/p4inz-code/mink/releases/download/v1.0.5/mink-Setup-1.0.5.exe"
+                   }
+               ]
+}

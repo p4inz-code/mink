@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MINK：用简短易读的代码编写原生 Windows 程序</title>
+<meta name="description" content="MINK 是一种自由开源的编程语言，可编译为单个原生 Windows .exe。">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/zh/">
+<meta property="og:title" content="MINK：用简短易读的代码编写原生 Windows 程序">
+<meta property="og:description" content="MINK 是一种自由开源的编程语言，可编译为单个原生 Windows .exe。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://p4inz-code.github.io/mink/zh/">
+<meta property="og:image" content="https://p4inz-code.github.io/mink/img/og.png">
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg">
+<link rel="preload" href="../fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-copy="复制" data-copied="已复制" data-press="请按 Ctrl+C">
+<a class="skip" href="#main">跳到正文</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK"><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">学习</a>
+      <a href="examples.html">示例</a>
+      <a href="releases.html">版本</a>
+      <a href="../docs.html">文档</a>
+      <a href="support.html">帮助</a>
+      <a class="cta" href="download.html">下载</a>
+    </nav>
+    <details class="lang"><summary aria-label="语言">ZH</summary><div><a href="../" lang="en">English</a><a href="../zh/" lang="zh" aria-current="true">中文</a><a href="../es/" lang="es">Español</a><a href="../fr/" lang="fr">Français</a><a href="../de/" lang="de">Deutsch</a><a href="../ja/" lang="ja">日本語</a><a href="../pt/" lang="pt">Português</a></div></details>
+    <details class="menu">
+      <summary aria-label="菜单"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">学习</a>
+        <a href="examples.html">示例</a>
+        <a href="releases.html">版本</a>
+        <a href="../docs.html">文档</a>
+        <a href="support.html">帮助</a>
+        <a class="cta" href="download.html">下载</a>
+      </div>
+    </details>
+  </div>
+</header>
+<p class="unreviewed wrap">本页翻译尚未经母语者审校。欢迎帮助改进。</p>
+
+<main id="main">
+  <section class="hero home">
+    <div class="wrap">
+      <div>
+        <h1>用简短易读的代码编写原生 Windows 程序。</h1>
+        <p class="lead">MINK 是一种自由开源的编程语言。它把代码编译成一个 .exe，运行时无需安装任何其他东西。</p>
+        <div class="actions stack"><a class="btn metal" href="download.html">获取 MINK 1.0.5</a><a class="btn glass" href="learn.html">学习 MINK</a></div>
+        <p class="meta">版本 1.0.5，发布于 2026-11-22。支持 Windows 10 及更高版本，64 位。</p>
+      </div>
+      <div class="tabs"><input type="radio" name="tab" id="t1" checked aria-label="入门"><input type="radio" name="tab" id="t2" aria-label="读取 JSON"><input type="radio" name="tab" id="t3" aria-label="哈希与压缩"><input type="radio" name="tab" id="t4" aria-label="Web 服务器"><div class="tablist"><label for="t1">入门</label><label for="t2">读取 JSON</label><label for="t3">哈希与压缩</label><label for="t4">Web 服务器</label></div><div class="pane p1"><div class="card"><div class="cardhead"><span>hello.mink</span></div><pre class="code">fn square(n: Int) -&gt; Int {
+    return n * n;
+}
+
+fn main() {
+    let mut total = 0;
+    for i in 1..6 {
+        total = total + square(i);
+    }
+    rt_print_int(total);
+}
+</pre><div class="output"><span>输出</span><pre>55</pre></div></div></div><div class="pane p2"><div class="card"><div class="cardhead"><span>json_config/main.mink</span></div><pre class="code">// Configuration: read a JSON document and print what it says.
+mod json;
+
+fn main() -&gt; Int {
+    let arena = rt_alloc(65536);
+    let v = json_parse("{\"name\":\"mink\",\"workers\":4,\"debug\":true}", arena);
+    if v == 0 {
+        rt_print_str("bad json");
+        return 1;
+    }
+    let name = json_as_str(arena, json_obj_get_val(arena, v, 0));
+    rt_print_str(name);
+    rt_str_free(name);
+    rt_print_int(json_as_int(arena, json_obj_get_val(arena, v, 1)));
+    let out = json_to_str(arena, v);
+    rt_print_str(out);
+    rt_str_free(out);
+    rt_free(arena);
+    return 0;
+}
+</pre><div class="output"><span>输出</span><pre>mink
+4
+{"name":"mink","workers":4,"debug":true}</pre></div></div></div><div class="pane p3"><div class="card"><div class="cardhead"><span>hash_and_compress/main.mink</span></div><pre class="code">// Security and storage: a SHA-256 digest (printed as hex) and the size of a compressed buffer.
+mod hashing;
+mod zlib;
+
+fn main() -&gt; Int {
+    let hex = hash_sha256("mink");
+    rt_print_str(hex);
+    rt_str_free(hex);
+    let packed = zlib_compress("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", 6);
+    rt_print_int(rt_str_len(packed));
+    rt_str_free(packed);
+    return 0;
+}
+</pre><div class="output"><span>输出</span><pre>7116c83efd0dd269877f09e287c25fda77c7fb112ad1a861e14b9dd4670f36d0
+11</pre></div></div></div><div class="pane p4"><div class="card"><div class="cardhead"><span>web_loopback/main.mink</span></div><pre class="code">// A tiny web service on this PC: a server thread answers one request, the main thread asks it.
+mod network;
+mod http;
+mod httpserver;
+mod threads;
+
+fn serve_one(arg: Ptr&lt;Int&gt;) -&gt; Int {
+    let sock = rt_mem_load(arg);
+    let got = http_server_serve_default(sock);
+    if got.0 == -1 {
+        rt_str_free(got.1);
+        return 1;
+    }
+    let copy = http_server_request_copy(got.1);
+    let path = http_server_path(copy);
+    rt_print_str(path);
+    rt_str_free(path);
+    http_server_respond_ok(got.0, "hello from mink");
+    net_close(got.0);
+    return 0;
+}
+
+fn main() -&gt; Int {
+    net_init();
+    let sock = http_server_listen("127.0.0.1", 18080);
+    if sock &lt; 0 {
+        rt_print_str("listen failed");
+        return 1;
+    }
+    let arg = rt_alloc(8);
+    rt_mem_store(arg, sock);
+    let t = thread_spawn(serve_one, arg);
+    let response = http_client_get_with("127.0.0.1", 18080, "/hello");
+    let dup = rt_str_concat(response, "");
+    let body = http_body(dup);
+    rt_print_int(http_status_code(response));
+    rt_print_str(body);
+    rt_str_free(body);
+    thread_join(t);
+    http_server_close(sock);
+    rt_free(arg);
+    net_cleanup();
+    return 0;
+}
+</pre><div class="output"><span>输出</span><pre>/hello
+200
+hello from mink</pre></div></div></div></div>
+    </div>
+  </section>
+  <section><div class="wrap three"><div><h3>一个 .exe，无需另装任何东西</h3><p>编译器直接写出 Windows 程序。无需配置链接器，也无需附带运行时。</p></div><div><h3>会解释自己的错误信息</h3><p>每个错误都有代码和位置。运行 mink explain 加代码即可查看含义。</p></div><div><h3>实用的标准库</h3><p>文件、JSON、CSV、SQLite、HTTP 客户端与服务器、线程、正则表达式、哈希和压缩。</p></div></div></section>
+  <section><div class="wrap"><h2>三步写出第一个程序</h2><ol class="three steplist"><li><h3>安装</h3><p>运行安装程序，或用 npm 安装。无需管理员权限。</p></li><li><h3>编写</h3><p>用任意编辑器把代码保存为 hello.mink。</p></li><li><h3>运行或构建</h3><p>mink run hello.mink 直接运行。mink build hello.mink 生成可分发给任何人的 hello.exe。</p></li></ol></div></section>
+  <section><div class="wrap"><h2>MINK 目前还做不到的事</h2><ul class="limits"><li>仅支持 Windows 10 及更高版本。不支持 Linux、macOS、浏览器或移动端。</li><li>语言还很年轻。难免有粗糙之处，欢迎告诉我们。</li><li>内存需要自己释放。有遗漏的程序会以内存泄漏错误结束。</li><li>下载文件未做代码签名，Windows 可能要求确认。</li><li>速度仅在一台电脑上用四个小程序测过。</li></ul></div></section>
+  <section><div class="wrap"><h2>遇到故障或看不懂？</h2><p class="sub">提交一个 issue。这是最快的途径，答复也能帮到后来的人。</p>
+    <div class="actions"><a class="btn metal" href="report.html">反馈问题</a><a class="btn glass" href="support.html">其他求助方式</a></div></div></section>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>用简短易读的代码编写原生 Windows 程序。</div></div>
+      <div><h4>学习</h4><ul><li><a href="learn.html">学习</a></li><li><a href="examples.html">示例</a></li><li><a href="../docs.html">文档</a></li><li><a href="../faq.html">常见问题</a></li><li><a href="../benchmarks.html">性能测试</a></li></ul></div>
+      <div><h4>项目</h4><ul><li><a href="download.html">下载</a></li><li><a href="releases.html">版本</a></li><li><a href="report.html">反馈问题</a></li><li><a href="support.html">帮助</a></li><li><a href="https://github.com/p4inz-code/mink">GitHub 源代码</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">更新日志</a></li></ul></div>
+      <div><h4>P4inz 的其他作品</h4><ul><li><a href="https://atharvapatil.tech">作品集</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>法律信息</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Apache 2.0 许可证</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">声明与署名</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">安全</a></li><li><a href="../brand.html">品牌</a></li></ul></div>
+    </div>
+    <div class="credit">本网站由一个 MINK 程序生成。没有 Cookie，没有跟踪器，不从其他网站加载任何内容。<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a>, P4inz Interactive Labs. MINK 及其标志归创作者所有。 Atkinson Hyperlegible Next, Familjen Grotesk, IBM Plex Mono: SIL Open Font License 1.1 (<a href="../fonts/OFL-AtkinsonHyperlegibleNext.txt">1</a>, <a href="../fonts/OFL-FamiljenGrotesk.txt">2</a>, <a href="../fonts/OFL-IBMPlexMono.txt">3</a>).</div>
+  </div>
+</footer>
+<script src="../site.js" defer></script>
+
+</body>
+</html>

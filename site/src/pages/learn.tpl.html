@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{T_LEARN_TITLE}}</title>
+<meta name="description" content="{{T_LEARN_DESC}}">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/{{DIR}}learn.html">
+<meta property="og:title" content="{{T_LEARN_TITLE}}">
+<meta property="og:description" content="{{T_LEARN_DESC}}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://p4inz-code.github.io/mink/{{DIR}}learn.html">
+<meta property="og:image" content="https://p4inz-code.github.io/mink/img/og.png">
+<link rel="icon" type="image/svg+xml" href="{{R}}img/favicon.svg">
+<link rel="preload" href="{{R}}fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{R}}style.css">
+</head>
+<body data-copy="{{T_COPY}}" data-copied="{{T_COPIED}}" data-press="{{T_PRESS}}">
+<a class="skip" href="#main">{{T_SKIP}}</a>
+{{HEADER}}
+<main id="main">
+  <section class="pagehead"><div class="wrap"><h1>{{T_LEARN_H1}}</h1><p class="lead">{{T_LEARN_LEAD}}</p></div></section>
+  <section class="tight"><div class="wrap prose"><h2>{{T_LN1_H}}</h2><p>{{T_LN1_P}}</p><div class="card"><pre class="plain">npm install -g @p4inz-code/mink
+mink --version</pre></div><h2>{{T_LN2_H}}</h2><p>{{T_LN2_P}}</p><div class="card"><pre class="code">{{CODE_HELLO}}</pre></div><p>{{T_LN2_RUN}}</p><div class="card"><pre class="plain">mink run hello.mink
+mink build hello.mink
+.\hello.exe</pre></div><h2 id="errors">{{T_LN3_H}}</h2><p>{{T_LN3_P}}</p><div class="card"><pre class="plain">mink check hello.mink
+mink: error[E-S03]: cannot assign to `total`: it is not mutable
+  --&gt; hello.mink:8:9</pre></div><p>{{T_LN3_AFTER}}</p><h2 id="memory">{{T_LN4_H}}</h2><p>{{T_LN4_P}}</p><div class="card"><pre class="code">fn main() {
+    let s = rt_str_concat("hello", " world");
+    rt_print_str(s);
+}</pre></div><div class="card"><pre class="plain">hello world
+mink: runtime error[E-R06]: memory leak: live allocations remain at exit</pre></div><p>{{T_LN4_FIX}}</p><div class="card"><pre class="code">fn main() {
+    let s = rt_str_concat("hello", " world");
+    rt_print_str(s);
+    rt_str_free(s);
+}</pre></div><p>{{T_LN4_MORE}}</p><h2>{{T_LN5_H}}</h2><p>{{T_LN5_P}}</p><div class="card"><pre class="code">{{CODE_JSON}}</pre></div><h2>{{T_LN6_H}}</h2><p>{{T_LN6_P}}</p><h2>{{T_LN7_H}}</h2><ul class="points"><li><a href="examples.html">{{T_LN7_EXAMPLES}}</a></li><li><a href="{{R}}docs.html">{{T_LN7_DOCS}}</a></li></ul></div></section>
+</main>
+{{FOOTER}}
+</body>
+</html>

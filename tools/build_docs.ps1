@@ -41,7 +41,7 @@ $byPath = @{}
 foreach ($d in $docs) { $byPath[$d.path] = $d }
 
 $data = @{}
-foreach ($line in Get-Content (Join-Path $repo 'site\src\site.data')) {
+foreach ($line in Get-Content (Join-Path $repo 'site\src\gen\site.en.data')) {
     if ($line -match '^([A-Z0-9_]+)=(.*)$') { $data[$Matches[1]] = $Matches[2] }
 }
 $ref = $data['REPO_REF']
@@ -120,7 +120,7 @@ try {
     [System.IO.File]::WriteAllText((Join-Path $repo 'site\src\gen\doccards.html'), $cards.ToString(), (New-Object System.Text.UTF8Encoding($false)))
 
     # One page per document.
-    $global = Get-Content (Join-Path $repo 'site\src\site.data')
+    $global = Get-Content (Join-Path $repo 'site\src\gen\site.en.data')
     foreach ($d in $docs) {
         $tmp = Join-Path $repo 'site\src\gen\doc.data'
         $lines = @($global) + @(

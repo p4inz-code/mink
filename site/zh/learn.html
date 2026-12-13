@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>学习 MINK | MINK</title>
+<meta name="description" content="安装 MINK，写第一个程序，读懂一个错误，学会释放自己分配的内存。">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/zh/learn.html">
+<meta property="og:title" content="学习 MINK | MINK">
+<meta property="og:description" content="安装 MINK，写第一个程序，读懂一个错误，学会释放自己分配的内存。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://p4inz-code.github.io/mink/zh/learn.html">
+<meta property="og:image" content="https://p4inz-code.github.io/mink/img/og.png">
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg">
+<link rel="preload" href="../fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-copy="复制" data-copied="已复制" data-press="请按 Ctrl+C">
+<a class="skip" href="#main">跳到正文</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK"><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">学习</a>
+      <a href="examples.html">示例</a>
+      <a href="releases.html">版本</a>
+      <a href="../docs.html">文档</a>
+      <a href="support.html">帮助</a>
+      <a class="cta" href="download.html">下载</a>
+    </nav>
+    <details class="lang"><summary aria-label="语言">ZH</summary><div><a href="../learn.html" lang="en">English</a><a href="../zh/learn.html" lang="zh" aria-current="true">中文</a><a href="../es/learn.html" lang="es">Español</a><a href="../fr/learn.html" lang="fr">Français</a><a href="../de/learn.html" lang="de">Deutsch</a><a href="../ja/learn.html" lang="ja">日本語</a><a href="../pt/learn.html" lang="pt">Português</a></div></details>
+    <details class="menu">
+      <summary aria-label="菜单"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">学习</a>
+        <a href="examples.html">示例</a>
+        <a href="releases.html">版本</a>
+        <a href="../docs.html">文档</a>
+        <a href="support.html">帮助</a>
+        <a class="cta" href="download.html">下载</a>
+      </div>
+    </details>
+  </div>
+</header>
+<p class="unreviewed wrap">本页翻译尚未经母语者审校。欢迎帮助改进。</p>
+
+<main id="main">
+  <section class="pagehead"><div class="wrap"><h1>学习 MINK</h1><p class="lead">从安装到第一个程序、第一个错误，以及让所有人意外的那条规则。</p></div></section>
+  <section class="tight"><div class="wrap prose"><h2>1. 安装</h2><p>运行下载页面的安装程序，或使用 npm。然后打开新的终端确认安装成功。</p><div class="card"><pre class="plain">npm install -g @p4inz-code/mink
+mink --version</pre></div><h2>2. 第一个程序</h2><p>新建 hello.mink 文件，内容如下：</p><div class="card"><pre class="code">fn square(n: Int) -&gt; Int {
+    return n * n;
+}
+
+fn main() {
+    let mut total = 0;
+    for i in 1..6 {
+        total = total + square(i);
+    }
+    rt_print_int(total);
+}
+</pre></div><p>直接运行，或构建成独立程序。两种方式都输出 55，hello.exe 不需要安装任何其他东西。</p><div class="card"><pre class="plain">mink run hello.mink
+mink build hello.mink
+.\hello.exe</pre></div><h2 id="errors">3. 会解释自己的错误</h2><p>把 let mut total 改成 let total，然后检查文件：</p><div class="card"><pre class="plain">mink check hello.mink
+mink: error[E-S03]: cannot assign to `total`: it is not mutable
+  --&gt; hello.mink:8:9</pre></div><p>每个错误都有代码、位置和说明：mink explain E-S03。把 mut 加回去即可修复。</p><h2 id="memory">4. 释放你分配的内存</h2><p>MINK 没有垃圾回收。你创建的文本和缓冲区，或库函数交给你的，都要自己释放。程序结束时仍有未释放的，MINK 会以内存泄漏错误停止，退出码为 106。下面的程序泄漏了一个字符串：</p><div class="card"><pre class="code">fn main() {
+    let s = rt_str_concat("hello", " world");
+    rt_print_str(s);
+}</pre></div><div class="card"><pre class="plain">hello world
+mink: runtime error[E-R06]: memory leak: live allocations remain at exit</pre></div><p>修复只需一行，放在字符串最后一次使用之后：</p><div class="card"><pre class="code">fn main() {
+    let s = rt_str_concat("hello", " world");
+    rt_print_str(s);
+    rt_str_free(s);
+}</pre></div><p>多数库函数会消费传入的字符串；如果之后还要用，请先用 rt_str_concat(s, "") 复制一份。</p><h2>5. 使用标准库</h2><p>用 mod 加载模块。下面的程序读取 JSON，输出 mink、4 和整个文档：</p><div class="card"><pre class="code">// Configuration: read a JSON document and print what it says.
+mod json;
+
+fn main() -&gt; Int {
+    let arena = rt_alloc(65536);
+    let v = json_parse("{\"name\":\"mink\",\"workers\":4,\"debug\":true}", arena);
+    if v == 0 {
+        rt_print_str("bad json");
+        return 1;
+    }
+    let name = json_as_str(arena, json_obj_get_val(arena, v, 0));
+    rt_print_str(name);
+    rt_str_free(name);
+    rt_print_int(json_as_int(arena, json_obj_get_val(arena, v, 1)));
+    let out = json_to_str(arena, v);
+    rt_print_str(out);
+    rt_str_free(out);
+    rt_free(arena);
+    return 0;
+}
+</pre></div><h2>6. 唯一的格式与编辑器支持</h2><p>mink fmt hello.mink 把文件整理成 MINK 唯一的格式。仓库中的 VS Code 扩展提供即时错误提示、补全、悬停说明和重命名。</p><h2>接下来</h2><ul class="points"><li><a href="examples.html">阅读并复制示例程序</a></li><li><a href="../docs.html">阅读完整文档（英文）</a></li></ul></div></section>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>用简短易读的代码编写原生 Windows 程序。</div></div>
+      <div><h4>学习</h4><ul><li><a href="learn.html">学习</a></li><li><a href="examples.html">示例</a></li><li><a href="../docs.html">文档</a></li><li><a href="../faq.html">常见问题</a></li><li><a href="../benchmarks.html">性能测试</a></li></ul></div>
+      <div><h4>项目</h4><ul><li><a href="download.html">下载</a></li><li><a href="releases.html">版本</a></li><li><a href="report.html">反馈问题</a></li><li><a href="support.html">帮助</a></li><li><a href="https://github.com/p4inz-code/mink">GitHub 源代码</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">更新日志</a></li></ul></div>
+      <div><h4>P4inz 的其他作品</h4><ul><li><a href="https://atharvapatil.tech">作品集</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>法律信息</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Apache 2.0 许可证</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">声明与署名</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">安全</a></li><li><a href="../brand.html">品牌</a></li></ul></div>
+    </div>
+    <div class="credit">本网站由一个 MINK 程序生成。没有 Cookie，没有跟踪器，不从其他网站加载任何内容。<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a>, P4inz Interactive Labs. MINK 及其标志归创作者所有。 Atkinson Hyperlegible Next, Familjen Grotesk, IBM Plex Mono: SIL Open Font License 1.1 (<a href="../fonts/OFL-AtkinsonHyperlegibleNext.txt">1</a>, <a href="../fonts/OFL-FamiljenGrotesk.txt">2</a>, <a href="../fonts/OFL-IBMPlexMono.txt">3</a>).</div>
+  </div>
+</footer>
+<script src="../site.js" defer></script>
+
+</body>
+</html>

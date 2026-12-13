@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Signaler un problème | MINK</title>
+<meta name="description" content="Décrivez un bogue ou une idée et ouvrez-le comme ticket GitHub, formulaire déjà rempli.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/fr/report.html">
+<meta property="og:title" content="Signaler un problème | MINK">
+<meta property="og:description" content="Décrivez un bogue ou une idée et ouvrez-le comme ticket GitHub, formulaire déjà rempli.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://p4inz-code.github.io/mink/fr/report.html">
+<meta property="og:image" content="https://p4inz-code.github.io/mink/img/og.png">
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg">
+<link rel="preload" href="../fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-copy="Copier" data-copied="Copié" data-press="Appuyez sur Ctrl+C">
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK"><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">Apprendre</a>
+      <a href="examples.html">Exemples</a>
+      <a href="releases.html">Versions</a>
+      <a href="../docs.html">Documentation</a>
+      <a href="support.html">Aide</a>
+      <a class="cta" href="download.html">Télécharger</a>
+    </nav>
+    <details class="lang"><summary aria-label="Langue">FR</summary><div><a href="../report.html" lang="en">English</a><a href="../zh/report.html" lang="zh">中文</a><a href="../es/report.html" lang="es">Español</a><a href="../fr/report.html" lang="fr" aria-current="true">Français</a><a href="../de/report.html" lang="de">Deutsch</a><a href="../ja/report.html" lang="ja">日本語</a><a href="../pt/report.html" lang="pt">Português</a></div></details>
+    <details class="menu">
+      <summary aria-label="Menu"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">Apprendre</a>
+        <a href="examples.html">Exemples</a>
+        <a href="releases.html">Versions</a>
+        <a href="../docs.html">Documentation</a>
+        <a href="support.html">Aide</a>
+        <a class="cta" href="download.html">Télécharger</a>
+      </div>
+    </details>
+  </div>
+</header>
+<p class="unreviewed wrap">Cette traduction n’a pas encore été relue par un locuteur natif. Vous pouvez aider à l’améliorer.</p>
+
+<main id="main">
+  <section class="pagehead"><div class="wrap"><h1>Signaler un problème</h1><p class="lead">Remplissez ceci ici. Le dernier bouton ouvre GitHub avec votre texte déjà saisi dans le formulaire, et vous validez là-bas. Un compte GitHub gratuit est nécessaire pour cette étape. Écrivez en anglais si vous le pouvez.</p></div></section>
+  <section class="tight"><div class="wrap prose"><form id="report" class="report" hidden action="https://github.com/p4inz-code/mink/issues/new"><fieldset><legend>De quoi s’agit-il ?</legend><label><input type="radio" name="kind" value="bug" checked> Quelque chose ne marche pas</label><label><input type="radio" name="kind" value="idea"> Une idée ou une demande</label></fieldset><div class="field "><label for="title">Résumé court</label><input id="title" name="title" required maxlength="120"></div><div class="field bug"><label for="version">Version de MINK</label><select id="version" name="version"><option>mink 1.0.5</option><option>mink 1.0.1</option><option>mink 1.0.0</option></select></div><div class="field bug"><label for="windows">Version de Windows</label><input id="windows" name="windows" placeholder="Windows 11 24H2"></div><div class="field bug"><label for="install">Comment avez-vous installé MINK ?</label><select id="install" name="install"><option>Setup file</option><option>Portable zip</option><option>npm</option><option>Built from source</option></select></div><div class="field bug"><label for="program">Le plus petit programme qui le montre</label><textarea id="program" name="program" rows="6" spellcheck="false"></textarea></div><div class="field bug"><label for="happened">Ce que vous attendiez et ce qui s’est passé</label><textarea id="happened" name="happened" rows="6"></textarea></div><div class="field idea"><label for="problem">Qu’essayez-vous de faire ?</label><textarea id="problem" name="problem" rows="6"></textarea></div><div class="field idea"><label for="idea">Que voudriez-vous que MINK fasse ?</label><textarea id="idea" name="idea" rows="6"></textarea></div><div class="field idea"><label for="workaround">Que faites-vous à la place aujourd’hui ?</label><textarea id="workaround" name="workaround" rows="6"></textarea></div><p class="note">Ce site ne conserve rien. N’incluez ni mots de passe ni données privées : les tickets sont publics.</p><p id="toolong" class="note" role="status" hidden>Le texte est trop long pour un lien, il a été coupé. Collez le reste sur GitHub.</p><div class="actions"><button class="btn metal" type="submit">Ouvrir sur GitHub</button><a class="btn glass" href="https://github.com/p4inz-code/mink/issues?q=is%3Aissue">Chercher d’abord dans les tickets</a></div></form><noscript><p>Le formulaire a besoin de JavaScript. Vous pouvez ouvrir un ticket directement sur GitHub.</p><p><a class="btn metal" href="https://github.com/p4inz-code/mink/issues/new/choose">Ouvrir sur GitHub</a></p></noscript></div></section>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>Des programmes Windows natifs à partir d’un code court et lisible.</div></div>
+      <div><h4>Apprendre</h4><ul><li><a href="learn.html">Apprendre</a></li><li><a href="examples.html">Exemples</a></li><li><a href="../docs.html">Documentation</a></li><li><a href="../faq.html">FAQ</a></li><li><a href="../benchmarks.html">Performances</a></li></ul></div>
+      <div><h4>Projet</h4><ul><li><a href="download.html">Télécharger</a></li><li><a href="releases.html">Versions</a></li><li><a href="report.html">Signaler un problème</a></li><li><a href="support.html">Aide</a></li><li><a href="https://github.com/p4inz-code/mink">Code source sur GitHub</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">Journal des changements</a></li></ul></div>
+      <div><h4>Aussi par P4inz</h4><ul><li><a href="https://atharvapatil.tech">Portfolio</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>Mentions légales</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Licence Apache 2.0</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">Avis et crédits</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">Sécurité</a></li><li><a href="../brand.html">Identité</a></li></ul></div>
+    </div>
+    <div class="credit">Ce site est généré par un programme écrit en MINK. Aucun cookie, aucun traceur, rien n’est chargé depuis d’autres sites.<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a>, P4inz Interactive Labs. MINK et son logo appartiennent à leur créateur. Atkinson Hyperlegible Next, Familjen Grotesk, IBM Plex Mono: SIL Open Font License 1.1 (<a href="../fonts/OFL-AtkinsonHyperlegibleNext.txt">1</a>, <a href="../fonts/OFL-FamiljenGrotesk.txt">2</a>, <a href="../fonts/OFL-IBMPlexMono.txt">3</a>).</div>
+  </div>
+</footer>
+<script src="../site.js" defer></script>
+
+</body>
+</html>

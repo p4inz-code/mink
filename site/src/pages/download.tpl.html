@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{T_DL_TITLE}}</title>
+<meta name="description" content="{{T_DL_DESC}}">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/{{DIR}}download.html">
+<meta property="og:title" content="{{T_DL_TITLE}}">
+<meta property="og:description" content="{{T_DL_DESC}}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://p4inz-code.github.io/mink/{{DIR}}download.html">
+<meta property="og:image" content="https://p4inz-code.github.io/mink/img/og.png">
+<link rel="icon" type="image/svg+xml" href="{{R}}img/favicon.svg">
+<link rel="preload" href="{{R}}fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{R}}style.css">
+</head>
+<body data-copy="{{T_COPY}}" data-copied="{{T_COPIED}}" data-press="{{T_PRESS}}">
+<a class="skip" href="#main">{{T_SKIP}}</a>
+{{HEADER}}
+<main id="main">
+  <section class="pagehead"><div class="wrap"><h1>{{T_DL_H1}}</h1><p class="lead">{{T_DL_LEAD}}</p></div></section>
+  <section class="tight"><div class="wrap"><div class="dl"><div class="card dlcard"><h3>{{T_DL_SETUP}}</h3><p>{{T_DL_SETUP_P}}</p><div class="hash">SHA-256<br>{{SETUP_SHA}}</div><a class="btn metal" href="https://github.com/p4inz-code/mink/releases/download/v{{VERSION}}/mink-Setup-{{VERSION}}.exe">{{T_DL_SETUP_BTN}}</a></div><div class="card dlcard"><h3>{{T_DL_ZIP}}</h3><p>{{T_DL_ZIP_P}}</p><div class="hash">SHA-256<br>{{ZIP_SHA}}</div><a class="btn glass" href="https://github.com/p4inz-code/mink/releases/download/v{{VERSION}}/mink-{{VERSION}}-portable.zip">{{T_DL_ZIP_BTN}}</a></div><div class="card dlcard"><h3>{{T_DL_NPM}}</h3><p>{{T_DL_NPM_P}}</p><div class="cmd">npm install -g @p4inz-code/mink</div><a class="btn glass" href="https://www.npmjs.com/package/@p4inz-code/mink">{{T_DL_NPM_BTN}}</a></div></div><div class="card warn"><p>{{T_DL_UNSIGNED}}</p></div></div></section>
+  <section><div class="wrap prose"><h2>{{T_DL_CHECK_H}}</h2><p>{{T_DL_CHECK_P}}</p><div class="card"><pre class="plain">Get-FileHash .\mink-Setup-{{VERSION}}.exe -Algorithm SHA256</pre></div><h2>{{T_DL_NEED_H}}</h2><p>{{T_DL_NEED_P}}</p><h2>{{T_DL_WORKS_H}}</h2><div class="card"><pre class="plain">mink --version</pre></div><h2>{{T_DL_UPDATE_H}}</h2><p>{{T_DL_UPDATE_P}}</p><div class="card"><pre class="plain">npm install -g @p4inz-code/mink@latest
+npm uninstall -g @p4inz-code/mink</pre></div><p><a href="releases.html">{{T_DL_OLDER}}</a></p></div></section>
+</main>
+{{FOOTER}}
+</body>
+</html>

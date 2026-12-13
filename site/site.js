@@ -6,7 +6,7 @@
   var KEYWORDS = /\b(fn|let|mut|for|in|while|if|else|return|mod|loop|match|struct|enum)\b/g;
   function escape(text) { return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function colour(source) {
-    return source.split('\n').map(function (line) {
+    return source.replace(/\s+$/, '').split('\n').map(function (line) {
       var comment = '';
       var at = line.indexOf('//');
       if (at >= 0) { comment = '<span class="cm">' + escape(line.slice(at)) + '</span>'; line = line.slice(0, at); }
@@ -31,13 +31,14 @@
     var btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'copy';
-    btn.textContent = 'Copy';
-    btn.setAttribute('aria-label', 'Copy to clipboard');
+    var words = document.body.dataset;
+    var label = words.copy || 'Copy';
+    btn.textContent = label;
     btn.addEventListener('click', function () {
       var text = copyText(node);
       var done = function (ok) {
-        btn.textContent = ok ? 'Copied' : 'Press Ctrl+C';
-        setTimeout(function () { btn.textContent = 'Copy'; }, 1600);
+        btn.textContent = ok ? (words.copied || 'Copied') : (words.press || 'Press Ctrl+C');
+        setTimeout(function () { btn.textContent = label; }, 1600);
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
@@ -48,7 +49,7 @@
     });
     host.appendChild(btn);
   }
-  document.querySelectorAll('pre.code').forEach(function (pre) { var host = pre.closest('.card'); if (host) { host.classList.add('has-copy'); addCopy(pre, host); } });
+  document.querySelectorAll('pre.code').forEach(function (pre) { var host = pre.closest('.card'); if (host && !pre.closest('details')) { host.classList.add('has-copy'); addCopy(pre, host); } });
   document.querySelectorAll('.cmd, .hash').forEach(function (node) { var host = node.parentElement; host.classList.add('has-copy'); addCopy(node, host); });
 
   // Terminal demo: types the commands of the hero window once, as a replay. Without this the final state shows.
@@ -109,20 +110,43 @@
     });
   }
 
-  // Compile-stage labels on the left edge follow how far down the page you are: lex, parse, check, emit.
-  if (!document.querySelector('.stages') && document.querySelector('main')) {
-    var rail = document.createElement('div');
-    rail.className = 'stages'; rail.setAttribute('aria-hidden', 'true');
-    var names = ['lex', 'parse', 'check', 'emit'];
-    names.forEach(function (n) { var s = document.createElement('span'); s.textContent = n; rail.appendChild(s); });
-    document.body.appendChild(rail);
-    var tick = function () {
-      var max = document.documentElement.scrollHeight - window.innerHeight;
-      var at = max > 0 ? Math.min(names.length - 1, Math.floor((window.scrollY / max) * names.length * 0.999)) : 0;
-      rail.childNodes.forEach(function (s, i) { s.classList.toggle('on', i === at); });
+  // The language menu closes when you click elsewhere or press Escape.
+  var lang = document.querySelector('details.lang');
+  if (lang) {
+    document.addEventListener('click', function (e) { if (!lang.contains(e.target)) lang.open = false; });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && lang.open) { lang.open = false; lang.querySelector('summary').focus(); } });
+  }
+
+  // The report form builds a link that fills in the matching GitHub issue form. Nothing is sent from here.
+  var form = document.getElementById('report');
+  if (form) {
+    form.hidden = false;
+    var kinds = form.querySelectorAll('input[name=kind]');
+    var show = function () {
+      var bug = form.querySelector('input[name=kind]:checked').value === 'bug';
+      form.querySelectorAll('.field.bug, .field.idea').forEach(function (f) {
+        var on = f.classList.contains(bug ? 'bug' : 'idea');
+        f.hidden = !on;
+        f.querySelectorAll('input, select, textarea').forEach(function (c) { c.disabled = !on; });
+      });
     };
-    window.addEventListener('scroll', tick, { passive: true });
-    tick();
+    kinds.forEach(function (k) { k.addEventListener('change', show); });
+    show();
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      var bug = form.querySelector('input[name=kind]:checked').value === 'bug';
+      var url = form.action + '?template=' + (bug ? 'bug_report.yml' : 'feature_request.yml');
+      var cut = false;
+      form.querySelectorAll('input[type=text], input:not([type]), select, textarea').forEach(function (c) {
+        if (c.disabled || !c.value) return;
+        var value = c.value;
+        // GitHub refuses very long addresses, so stop adding before that and say so.
+        while (value && url.length + encodeURIComponent(value).length > 7000) { value = value.slice(0, Math.floor(value.length * 0.8)); cut = true; }
+        if (value) url += '&' + c.name + '=' + encodeURIComponent(value);
+      });
+      document.getElementById('toolong').hidden = !cut;
+      window.open(url, '_blank', 'noopener');
+    });
   }
 
   // Documentation search: loads the heading index once and filters it as you type.

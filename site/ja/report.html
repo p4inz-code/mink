@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>問題を報告 | MINK</title>
+<meta name="description" content="不具合やアイデアを書いて、入力済みの GitHub issue として開きます。">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/ja/report.html">
+<meta property="og:title" content="問題を報告 | MINK">
+<meta property="og:description" content="不具合やアイデアを書いて、入力済みの GitHub issue として開きます。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://p4inz-code.github.io/mink/ja/report.html">
+<meta property="og:image" content="https://p4inz-code.github.io/mink/img/og.png">
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg">
+<link rel="preload" href="../fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-copy="コピー" data-copied="コピーしました" data-press="Ctrl+C を押してください">
+<a class="skip" href="#main">本文へ移動</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK"><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">学ぶ</a>
+      <a href="examples.html">サンプル</a>
+      <a href="releases.html">リリース</a>
+      <a href="../docs.html">ドキュメント</a>
+      <a href="support.html">サポート</a>
+      <a class="cta" href="download.html">ダウンロード</a>
+    </nav>
+    <details class="lang"><summary aria-label="言語">JA</summary><div><a href="../report.html" lang="en">English</a><a href="../zh/report.html" lang="zh">中文</a><a href="../es/report.html" lang="es">Español</a><a href="../fr/report.html" lang="fr">Français</a><a href="../de/report.html" lang="de">Deutsch</a><a href="../ja/report.html" lang="ja" aria-current="true">日本語</a><a href="../pt/report.html" lang="pt">Português</a></div></details>
+    <details class="menu">
+      <summary aria-label="メニュー"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">学ぶ</a>
+        <a href="examples.html">サンプル</a>
+        <a href="releases.html">リリース</a>
+        <a href="../docs.html">ドキュメント</a>
+        <a href="support.html">サポート</a>
+        <a class="cta" href="download.html">ダウンロード</a>
+      </div>
+    </details>
+  </div>
+</header>
+<p class="unreviewed wrap">この翻訳はまだネイティブスピーカーの確認を受けていません。改善にご協力ください。</p>
+
+<main id="main">
+  <section class="pagehead"><div class="wrap"><h1>問題を報告</h1><p class="lead">ここで記入してください。最後のボタンで GitHub が開き、入力内容がフォームに入った状態になるので、そこで送信します。この手順には無料の GitHub アカウントが必要です。できれば英語でお書きください。</p></div></section>
+  <section class="tight"><div class="wrap prose"><form id="report" class="report" hidden action="https://github.com/p4inz-code/mink/issues/new"><fieldset><legend>内容の種類</legend><label><input type="radio" name="kind" value="bug" checked> 何かが動かない</label><label><input type="radio" name="kind" value="idea"> アイデアや要望</label></fieldset><div class="field "><label for="title">短い要約</label><input id="title" name="title" required maxlength="120"></div><div class="field bug"><label for="version">MINK のバージョン</label><select id="version" name="version"><option>mink 1.0.5</option><option>mink 1.0.1</option><option>mink 1.0.0</option></select></div><div class="field bug"><label for="windows">Windows のバージョン</label><input id="windows" name="windows" placeholder="Windows 11 24H2"></div><div class="field bug"><label for="install">MINK のインストール方法</label><select id="install" name="install"><option>Setup file</option><option>Portable zip</option><option>npm</option><option>Built from source</option></select></div><div class="field bug"><label for="program">問題が再現する最小のプログラム</label><textarea id="program" name="program" rows="6" spellcheck="false"></textarea></div><div class="field bug"><label for="happened">期待した動作と実際の結果</label><textarea id="happened" name="happened" rows="6"></textarea></div><div class="field idea"><label for="problem">何をしようとしていますか</label><textarea id="problem" name="problem" rows="6"></textarea></div><div class="field idea"><label for="idea">MINK に何をしてほしいですか</label><textarea id="idea" name="idea" rows="6"></textarea></div><div class="field idea"><label for="workaround">今はどうしていますか</label><textarea id="workaround" name="workaround" rows="6"></textarea></div><p class="note">このサイトは何も保存しません。パスワードや個人情報は書かないでください。issue は公開されます。</p><p id="toolong" class="note" role="status" hidden>長すぎてリンクに入らないため一部を切りました。残りは GitHub に貼ってください。</p><div class="actions"><button class="btn metal" type="submit">GitHub で開く</button><a class="btn glass" href="https://github.com/p4inz-code/mink/issues?q=is%3Aissue">先に既存の issue を検索</a></div></form><noscript><p>フォームには JavaScript が必要です。GitHub で直接 issue を作成できます。</p><p><a class="btn metal" href="https://github.com/p4inz-code/mink/issues/new/choose">GitHub で開く</a></p></noscript></div></section>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>短く読みやすいコードから、Windows ネイティブのプログラムを。</div></div>
+      <div><h4>学ぶ</h4><ul><li><a href="learn.html">学ぶ</a></li><li><a href="examples.html">サンプル</a></li><li><a href="../docs.html">ドキュメント</a></li><li><a href="../faq.html">よくある質問</a></li><li><a href="../benchmarks.html">ベンチマーク</a></li></ul></div>
+      <div><h4>プロジェクト</h4><ul><li><a href="download.html">ダウンロード</a></li><li><a href="releases.html">リリース</a></li><li><a href="report.html">問題を報告</a></li><li><a href="support.html">サポート</a></li><li><a href="https://github.com/p4inz-code/mink">GitHub のソース</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">変更履歴</a></li></ul></div>
+      <div><h4>P4inz の他の作品</h4><ul><li><a href="https://atharvapatil.tech">ポートフォリオ</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>法的情報</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Apache License 2.0</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">表示とクレジット</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">セキュリティ</a></li><li><a href="../brand.html">ブランド</a></li></ul></div>
+    </div>
+    <div class="credit">このサイトは MINK で書かれたプログラムが生成しています。Cookie も追跡もなく、他のサイトからは何も読み込みません。<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a>, P4inz Interactive Labs. MINK とそのロゴは作者に帰属します。 Atkinson Hyperlegible Next, Familjen Grotesk, IBM Plex Mono: SIL Open Font License 1.1 (<a href="../fonts/OFL-AtkinsonHyperlegibleNext.txt">1</a>, <a href="../fonts/OFL-FamiljenGrotesk.txt">2</a>, <a href="../fonts/OFL-IBMPlexMono.txt">3</a>).</div>
+  </div>
+</footer>
+<script src="../site.js" defer></script>
+
+</body>
+</html>

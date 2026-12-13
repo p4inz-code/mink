@@ -28,3 +28,7 @@ examples/*/main.exe
 /testapps/*/main.exe
 /testapps/bench/out/
 /testapps/bench/mink/*.exe
+
+# Built by tools/build_site.ps1.
+site/downloads/
+site/src/gen/page.data

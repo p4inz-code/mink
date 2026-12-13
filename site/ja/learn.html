@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MINK を学ぶ | MINK</title>
+<meta name="description" content="MINK をインストールし、最初のプログラムを書き、エラーを読み、メモリの解放を学びます。">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/ja/learn.html">
+<meta property="og:title" content="MINK を学ぶ | MINK">
+<meta property="og:description" content="MINK をインストールし、最初のプログラムを書き、エラーを読み、メモリの解放を学びます。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://p4inz-code.github.io/mink/ja/learn.html">
+<meta property="og:image" content="https://p4inz-code.github.io/mink/img/og.png">
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg">
+<link rel="preload" href="../fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-copy="コピー" data-copied="コピーしました" data-press="Ctrl+C を押してください">
+<a class="skip" href="#main">本文へ移動</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK"><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">学ぶ</a>
+      <a href="examples.html">サンプル</a>
+      <a href="releases.html">リリース</a>
+      <a href="../docs.html">ドキュメント</a>
+      <a href="support.html">サポート</a>
+      <a class="cta" href="download.html">ダウンロード</a>
+    </nav>
+    <details class="lang"><summary aria-label="言語">JA</summary><div><a href="../learn.html" lang="en">English</a><a href="../zh/learn.html" lang="zh">中文</a><a href="../es/learn.html" lang="es">Español</a><a href="../fr/learn.html" lang="fr">Français</a><a href="../de/learn.html" lang="de">Deutsch</a><a href="../ja/learn.html" lang="ja" aria-current="true">日本語</a><a href="../pt/learn.html" lang="pt">Português</a></div></details>
+    <details class="menu">
+      <summary aria-label="メニュー"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">学ぶ</a>
+        <a href="examples.html">サンプル</a>
+        <a href="releases.html">リリース</a>
+        <a href="../docs.html">ドキュメント</a>
+        <a href="support.html">サポート</a>
+        <a class="cta" href="download.html">ダウンロード</a>
+      </div>
+    </details>
+  </div>
+</header>
+<p class="unreviewed wrap">この翻訳はまだネイティブスピーカーの確認を受けていません。改善にご協力ください。</p>
+
+<main id="main">
+  <section class="pagehead"><div class="wrap"><h1>MINK を学ぶ</h1><p class="lead">インストールから最初のプログラム、最初のエラー、そして誰もが驚くルールまでの短い案内です。</p></div></section>
+  <section class="tight"><div class="wrap prose"><h2>1. インストール</h2><p>ダウンロードページのセットアップか npm を使います。新しいターミナルを開いて確認してください。</p><div class="card"><pre class="plain">npm install -g @p4inz-code/mink
+mink --version</pre></div><h2>2. 最初のプログラム</h2><p>次の内容で hello.mink というファイルを作ります。</p><div class="card"><pre class="code">fn square(n: Int) -&gt; Int {
+    return n * n;
+}
+
+fn main() {
+    let mut total = 0;
+    for i in 1..6 {
+        total = total + square(i);
+    }
+    rt_print_int(total);
+}
+</pre></div><p>そのまま実行するか、単独のプログラムにビルドします。どちらも 55 を表示し、hello.exe はほかに何も必要としません。</p><div class="card"><pre class="plain">mink run hello.mink
+mink build hello.mink
+.\hello.exe</pre></div><h2 id="errors">3. 理由を説明するエラー</h2><p>let mut total を let total に変えてファイルを検査します。</p><div class="card"><pre class="plain">mink check hello.mink
+mink: error[E-S03]: cannot assign to `total`: it is not mutable
+  --&gt; hello.mink:8:9</pre></div><p>すべてのエラーにコード、ファイル内の位置、説明があります：mink explain E-S03。mut を戻せば直ります。</p><h2 id="memory">4. 確保したものは解放する</h2><p>MINK にはガベージコレクションがありません。自分で作った、またはライブラリから受け取った文字列やバッファーは自分で解放します。終了時に残っていると、リークエラーと終了コード 106 で停止します。次のプログラムは文字列を一つ漏らします。</p><div class="card"><pre class="code">fn main() {
+    let s = rt_str_concat("hello", " world");
+    rt_print_str(s);
+}</pre></div><div class="card"><pre class="plain">hello world
+mink: runtime error[E-R06]: memory leak: live allocations remain at exit</pre></div><p>直すには、文字列を最後に使った後に一行足します。</p><div class="card"><pre class="code">fn main() {
+    let s = rt_str_concat("hello", " world");
+    rt_print_str(s);
+    rt_str_free(s);
+}</pre></div><p>多くのライブラリ関数は渡した文字列を消費します。後で必要なら先に rt_str_concat(s, "") で複製してください。</p><h2>5. 標準ライブラリを使う</h2><p>mod でモジュールを読み込みます。次のコードは JSON を読み、mink、4、文書全体を表示します。</p><div class="card"><pre class="code">// Configuration: read a JSON document and print what it says.
+mod json;
+
+fn main() -&gt; Int {
+    let arena = rt_alloc(65536);
+    let v = json_parse("{\"name\":\"mink\",\"workers\":4,\"debug\":true}", arena);
+    if v == 0 {
+        rt_print_str("bad json");
+        return 1;
+    }
+    let name = json_as_str(arena, json_obj_get_val(arena, v, 0));
+    rt_print_str(name);
+    rt_str_free(name);
+    rt_print_int(json_as_int(arena, json_obj_get_val(arena, v, 1)));
+    let out = json_to_str(arena, v);
+    rt_print_str(out);
+    rt_str_free(out);
+    rt_free(arena);
+    return 0;
+}
+</pre></div><h2>6. 一つの書式とエディター</h2><p>mink fmt hello.mink はファイルを MINK 唯一の書式に整えます。リポジトリの VS Code 拡張は入力中のエラー、補完、ホバー、名前変更に対応します。</p><h2>次に読むもの</h2><ul class="points"><li><a href="examples.html">サンプルプログラムを読んでコピーする</a></li><li><a href="../docs.html">完全なドキュメントを読む（英語）</a></li></ul></div></section>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>短く読みやすいコードから、Windows ネイティブのプログラムを。</div></div>
+      <div><h4>学ぶ</h4><ul><li><a href="learn.html">学ぶ</a></li><li><a href="examples.html">サンプル</a></li><li><a href="../docs.html">ドキュメント</a></li><li><a href="../faq.html">よくある質問</a></li><li><a href="../benchmarks.html">ベンチマーク</a></li></ul></div>
+      <div><h4>プロジェクト</h4><ul><li><a href="download.html">ダウンロード</a></li><li><a href="releases.html">リリース</a></li><li><a href="report.html">問題を報告</a></li><li><a href="support.html">サポート</a></li><li><a href="https://github.com/p4inz-code/mink">GitHub のソース</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">変更履歴</a></li></ul></div>
+      <div><h4>P4inz の他の作品</h4><ul><li><a href="https://atharvapatil.tech">ポートフォリオ</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>法的情報</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Apache License 2.0</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">表示とクレジット</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">セキュリティ</a></li><li><a href="../brand.html">ブランド</a></li></ul></div>
+    </div>
+    <div class="credit">このサイトは MINK で書かれたプログラムが生成しています。Cookie も追跡もなく、他のサイトからは何も読み込みません。<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a>, P4inz Interactive Labs. MINK とそのロゴは作者に帰属します。 Atkinson Hyperlegible Next, Familjen Grotesk, IBM Plex Mono: SIL Open Font License 1.1 (<a href="../fonts/OFL-AtkinsonHyperlegibleNext.txt">1</a>, <a href="../fonts/OFL-FamiljenGrotesk.txt">2</a>, <a href="../fonts/OFL-IBMPlexMono.txt">3</a>).</div>
+  </div>
+</footer>
+<script src="../site.js" defer></script>
+
+</body>
+</html>

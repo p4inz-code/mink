@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>反馈问题 | MINK</title>
+<meta name="description" content="描述一个错误或想法，并以预先填好的 GitHub issue 提交。">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/zh/report.html">
+<meta property="og:title" content="反馈问题 | MINK">
+<meta property="og:description" content="描述一个错误或想法，并以预先填好的 GitHub issue 提交。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://p4inz-code.github.io/mink/zh/report.html">
+<meta property="og:image" content="https://p4inz-code.github.io/mink/img/og.png">
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg">
+<link rel="preload" href="../fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-copy="复制" data-copied="已复制" data-press="请按 Ctrl+C">
+<a class="skip" href="#main">跳到正文</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK"><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">学习</a>
+      <a href="examples.html">示例</a>
+      <a href="releases.html">版本</a>
+      <a href="../docs.html">文档</a>
+      <a href="support.html">帮助</a>
+      <a class="cta" href="download.html">下载</a>
+    </nav>
+    <details class="lang"><summary aria-label="语言">ZH</summary><div><a href="../report.html" lang="en">English</a><a href="../zh/report.html" lang="zh" aria-current="true">中文</a><a href="../es/report.html" lang="es">Español</a><a href="../fr/report.html" lang="fr">Français</a><a href="../de/report.html" lang="de">Deutsch</a><a href="../ja/report.html" lang="ja">日本語</a><a href="../pt/report.html" lang="pt">Português</a></div></details>
+    <details class="menu">
+      <summary aria-label="菜单"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">学习</a>
+        <a href="examples.html">示例</a>
+        <a href="releases.html">版本</a>
+        <a href="../docs.html">文档</a>
+        <a href="support.html">帮助</a>
+        <a class="cta" href="download.html">下载</a>
+      </div>
+    </details>
+  </div>
+</header>
+<p class="unreviewed wrap">本页翻译尚未经母语者审校。欢迎帮助改进。</p>
+
+<main id="main">
+  <section class="pagehead"><div class="wrap"><h1>反馈问题</h1><p class="lead">在这里填写。最后一个按钮会打开 GitHub，表单里已填好你的内容，在那里点提交即可。这一步需要免费的 GitHub 账户。如果可以，请用英文填写。</p></div></section>
+  <section class="tight"><div class="wrap prose"><form id="report" class="report" hidden action="https://github.com/p4inz-code/mink/issues/new"><fieldset><legend>反馈类型</legend><label><input type="radio" name="kind" value="bug" checked> 出了故障</label><label><input type="radio" name="kind" value="idea"> 想法或功能请求</label></fieldset><div class="field "><label for="title">简短概述</label><input id="title" name="title" required maxlength="120"></div><div class="field bug"><label for="version">MINK 版本</label><select id="version" name="version"><option>mink 1.0.5</option><option>mink 1.0.1</option><option>mink 1.0.0</option></select></div><div class="field bug"><label for="windows">Windows 版本</label><input id="windows" name="windows" placeholder="Windows 11 24H2"></div><div class="field bug"><label for="install">你是如何安装 MINK 的？</label><select id="install" name="install"><option>Setup file</option><option>Portable zip</option><option>npm</option><option>Built from source</option></select></div><div class="field bug"><label for="program">能复现问题的最小程序</label><textarea id="program" name="program" rows="6" spellcheck="false"></textarea></div><div class="field bug"><label for="happened">你的预期和实际发生的情况</label><textarea id="happened" name="happened" rows="6"></textarea></div><div class="field idea"><label for="problem">你想做什么？</label><textarea id="problem" name="problem" rows="6"></textarea></div><div class="field idea"><label for="idea">希望 MINK 能做什么？</label><textarea id="idea" name="idea" rows="6"></textarea></div><div class="field idea"><label for="workaround">目前你是怎么做的？</label><textarea id="workaround" name="workaround" rows="6"></textarea></div><p class="note">本网站不保存任何内容。请勿填写密码或隐私数据：issue 是公开的。</p><p id="toolong" class="note" role="status" hidden>内容太长，链接放不下，已被截断。请在 GitHub 上补充其余部分。</p><div class="actions"><button class="btn metal" type="submit">在 GitHub 上打开</button><a class="btn glass" href="https://github.com/p4inz-code/mink/issues?q=is%3Aissue">先搜索已有的 issue</a></div></form><noscript><p>表单需要 JavaScript。你可以直接在 GitHub 上提交 issue。</p><p><a class="btn metal" href="https://github.com/p4inz-code/mink/issues/new/choose">在 GitHub 上打开</a></p></noscript></div></section>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>用简短易读的代码编写原生 Windows 程序。</div></div>
+      <div><h4>学习</h4><ul><li><a href="learn.html">学习</a></li><li><a href="examples.html">示例</a></li><li><a href="../docs.html">文档</a></li><li><a href="../faq.html">常见问题</a></li><li><a href="../benchmarks.html">性能测试</a></li></ul></div>
+      <div><h4>项目</h4><ul><li><a href="download.html">下载</a></li><li><a href="releases.html">版本</a></li><li><a href="report.html">反馈问题</a></li><li><a href="support.html">帮助</a></li><li><a href="https://github.com/p4inz-code/mink">GitHub 源代码</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">更新日志</a></li></ul></div>
+      <div><h4>P4inz 的其他作品</h4><ul><li><a href="https://atharvapatil.tech">作品集</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>法律信息</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Apache 2.0 许可证</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">声明与署名</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">安全</a></li><li><a href="../brand.html">品牌</a></li></ul></div>
+    </div>
+    <div class="credit">本网站由一个 MINK 程序生成。没有 Cookie，没有跟踪器，不从其他网站加载任何内容。<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a>, P4inz Interactive Labs. MINK 及其标志归创作者所有。 Atkinson Hyperlegible Next, Familjen Grotesk, IBM Plex Mono: SIL Open Font License 1.1 (<a href="../fonts/OFL-AtkinsonHyperlegibleNext.txt">1</a>, <a href="../fonts/OFL-FamiljenGrotesk.txt">2</a>, <a href="../fonts/OFL-IBMPlexMono.txt">3</a>).</div>
+  </div>
+</footer>
+<script src="../site.js" defer></script>
+
+</body>
+</html>

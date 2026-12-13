@@ -1,0 +1,84 @@
+// ---- collatz.mink
+fn main() -&gt; Int {
+    let mut best = 0;
+    let mut best_start = 0;
+    let mut start = 1;
+    while start &lt; 100000 {
+        let mut n = start;
+        let mut steps = 0;
+        while n != 1 {
+            if n % 2 == 0 {
+                n = n / 2;
+            } else {
+                n = 3 * n + 1;
+            }
+            steps = steps + 1;
+        }
+        if steps &gt; best {
+            best = steps;
+            best_start = start;
+        }
+        start = start + 1;
+    }
+    rt_print_int(best_start);
+    rt_print_int(best);
+    return 0;
+}
+
+// ---- fib.mink
+fn fib(n: Int) -&gt; Int {
+    if n &lt; 2 {
+        return n;
+    }
+    return fib(n - 1) + fib(n - 2);
+}
+
+fn main() -&gt; Int {
+    rt_print_int(fib(32));
+    return 0;
+}
+
+// ---- loop.mink
+fn main() -&gt; Int {
+    let mut s = 0;
+    let mut i = 0;
+    while i &lt; 30000000 {
+        s = s + i * i % 7;
+        i = i + 1;
+    }
+    rt_print_int(s);
+    return 0;
+}
+
+// ---- sieve.mink
+fn main() -&gt; Int {
+    let n = 2000000;
+    let flags = rt_alloc((n + 1) * 8);
+    let mut i = 0;
+    while i &lt;= n {
+        rt_mem_store(flags + i * 8, 1);
+        i = i + 1;
+    }
+    let mut p = 2;
+    while p * p &lt;= n {
+        if rt_mem_load(flags + p * 8) == 1 {
+            let mut m = p * p;
+            while m &lt;= n {
+                rt_mem_store(flags + m * 8, 0);
+                m = m + p;
+            }
+        }
+        p = p + 1;
+    }
+    let mut count = 0;
+    i = 2;
+    while i &lt;= n {
+        if rt_mem_load(flags + i * 8) == 1 {
+            count = count + 1;
+        }
+        i = i + 1;
+    }
+    rt_print_int(count);
+    rt_free(flags);
+    return 0;
+}

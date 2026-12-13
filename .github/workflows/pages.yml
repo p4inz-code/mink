@@ -1,12 +1,12 @@
 name: Deploy the website
 
-# Publishes the site folder to GitHub Pages. In the repository settings, set Pages to
-# "Build and deployment: GitHub Actions" once. The pages in site/ are built by tools/build_site.ps1
-# (a MINK program) and committed, so this job only uploads them.
+# Builds the website on every push to main and on every published release, checks it, and publishes
+# site\ to GitHub Pages. A failed check stops the deploy, so the last good site stays up.
 on:
   push:
     branches: [main]
-    paths: ['site/**', '.github/workflows/pages.yml']
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -20,12 +20,27 @@ concurrency:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Build the compiler
+        run: cargo build --release
+      - name: Read the published releases
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .\tools\update_site_data.ps1 -Strict
+      - name: Build the website
+        shell: powershell
+        run: .\tools\build_site.ps1
+      - name: Check the website
+        shell: powershell
+        run: .\tools\check_site.ps1
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

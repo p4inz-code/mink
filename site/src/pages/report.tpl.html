@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{T_REP_TITLE}}</title>
+<meta name="description" content="{{T_REP_DESC}}">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/{{DIR}}report.html">
+<meta property="og:title" content="{{T_REP_TITLE}}">
+<meta property="og:description" content="{{T_REP_DESC}}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://p4inz-code.github.io/mink/{{DIR}}report.html">
+<meta property="og:image" content="https://p4inz-code.github.io/mink/img/og.png">
+<link rel="icon" type="image/svg+xml" href="{{R}}img/favicon.svg">
+<link rel="preload" href="{{R}}fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{R}}style.css">
+</head>
+<body data-copy="{{T_COPY}}" data-copied="{{T_COPIED}}" data-press="{{T_PRESS}}">
+<a class="skip" href="#main">{{T_SKIP}}</a>
+{{HEADER}}
+<main id="main">
+  <section class="pagehead"><div class="wrap"><h1>{{T_REP_H1}}</h1><p class="lead">{{T_REP_LEAD}}</p></div></section>
+  <section class="tight"><div class="wrap prose"><form id="report" class="report" hidden action="https://github.com/p4inz-code/mink/issues/new"><fieldset><legend>{{T_REP_KIND}}</legend><label><input type="radio" name="kind" value="bug" checked> {{T_REP_BUG}}</label><label><input type="radio" name="kind" value="idea"> {{T_REP_IDEA}}</label></fieldset><div class="field "><label for="title">{{T_REP_SUMMARY}}</label><input id="title" name="title" required maxlength="120"></div><div class="field bug"><label for="version">{{T_REP_VERSION}}</label><select id="version" name="version">{{VERSION_OPTIONS}}</select></div><div class="field bug"><label for="windows">{{T_REP_WINDOWS}}</label><input id="windows" name="windows" placeholder="Windows 11 24H2"></div><div class="field bug"><label for="install">{{T_REP_INSTALL}}</label><select id="install" name="install"><option>Setup file</option><option>Portable zip</option><option>npm</option><option>Built from source</option></select></div><div class="field bug"><label for="program">{{T_REP_PROGRAM}}</label><textarea id="program" name="program" rows="6" spellcheck="false"></textarea></div><div class="field bug"><label for="happened">{{T_REP_HAPPENED}}</label><textarea id="happened" name="happened" rows="6"></textarea></div><div class="field idea"><label for="problem">{{T_REP_PROBLEM}}</label><textarea id="problem" name="problem" rows="6"></textarea></div><div class="field idea"><label for="idea">{{T_REP_WISH}}</label><textarea id="idea" name="idea" rows="6"></textarea></div><div class="field idea"><label for="workaround">{{T_REP_TODAY}}</label><textarea id="workaround" name="workaround" rows="6"></textarea></div><p class="note">{{T_REP_PRIVATE}}</p><p id="toolong" class="note" role="status" hidden>{{T_REP_LONG}}</p><div class="actions"><button class="btn metal" type="submit">{{T_REP_SEND}}</button><a class="btn glass" href="https://github.com/p4inz-code/mink/issues?q=is%3Aissue">{{T_REP_SEARCH}}</a></div></form><noscript><p>{{T_REP_NOJS}}</p><p><a class="btn metal" href="https://github.com/p4inz-code/mink/issues/new/choose">{{T_REP_SEND}}</a></p></noscript></div></section>
+</main>
+{{FOOTER}}
+</body>
+</html>

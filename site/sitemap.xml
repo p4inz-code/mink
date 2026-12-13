@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://p4inz-code.github.io/mink/</loc></url>
-  <url><loc>https://p4inz-code.github.io/mink/llms.txt</loc></url>
-  <url><loc>https://p4inz-code.github.io/mink/learn.html</loc></url>
-  <url><loc>https://p4inz-code.github.io/mink/examples.html</loc></url>
   <url><loc>https://p4inz-code.github.io/mink/benchmarks.html</loc></url>
-  <url><loc>https://p4inz-code.github.io/mink/faq.html</loc></url>
-  <url><loc>https://p4inz-code.github.io/mink/download.html</loc></url>
-  <url><loc>https://p4inz-code.github.io/mink/docs.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/brand.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/de/</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/de/download.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/de/examples.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/de/learn.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/de/releases.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/de/report.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/de/support.html</loc></url>
   <url><loc>https://p4inz-code.github.io/mink/doc-error-system.html</loc></url>
   <url><loc>https://p4inz-code.github.io/mink/doc-formatter.html</loc></url>
   <url><loc>https://p4inz-code.github.io/mink/doc-governance.html</loc></url>
@@ -16,11 +18,53 @@
   <url><loc>https://p4inz-code.github.io/mink/doc-language-server.html</loc></url>
   <url><loc>https://p4inz-code.github.io/mink/doc-positioning.html</loc></url>
   <url><loc>https://p4inz-code.github.io/mink/doc-roadmap-1-1-0.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/docs.html</loc></url>
   <url><loc>https://p4inz-code.github.io/mink/doc-standard-library.html</loc></url>
   <url><loc>https://p4inz-code.github.io/mink/doc-type-system.html</loc></url>
   <url><loc>https://p4inz-code.github.io/mink/doc-vscode-extension.html</loc></url>
   <url><loc>https://p4inz-code.github.io/mink/doc-why-mink.html</loc></url>
   <url><loc>https://p4inz-code.github.io/mink/doc-windows-installation.html</loc></url>
-  <url><loc>https://p4inz-code.github.io/mink/brand.html</loc></url>
-  <url><loc>https://p4inz-code.github.io/mink/feed.xml</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/download.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/es/</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/es/download.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/es/examples.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/es/learn.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/es/releases.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/es/report.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/es/support.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/examples.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/faq.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/fr/</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/fr/download.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/fr/examples.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/fr/learn.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/fr/releases.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/fr/report.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/fr/support.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/ja/</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/ja/download.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/ja/examples.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/ja/learn.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/ja/releases.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/ja/report.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/ja/support.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/learn.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/pt/</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/pt/download.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/pt/examples.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/pt/learn.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/pt/releases.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/pt/report.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/pt/support.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/releases.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/report.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/support.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/zh/</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/zh/download.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/zh/examples.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/zh/learn.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/zh/releases.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/zh/report.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/zh/support.html</loc></url>
+  <url><loc>https://p4inz-code.github.io/mink/llms.txt</loc></url>
 </urlset>

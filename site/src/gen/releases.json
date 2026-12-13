@@ -1,0 +1,50 @@
+[
+    {
+        "tag":  "v1.0.5",
+        "version":  "1.0.5",
+        "date":  "2026-11-22",
+        "notes":  "MINK 1.0.5 makes MINK feel like a normal Windows language: files get an icon and right-click entries, setup is a real window, and editors get a language server.\n\n## What\u0027s new\n- **Windows file association.** `.mink` files get an icon, right-click Run, Check, Build and Edit, a New menu entry, a preview pane and a Default apps entry. Double-click only opens an editor. It never runs a file.\n- **Setup file and portable zip.** `mink-Setup-1.0.5.exe` installs for your account without administrator rights. It shows the license and credit, and removes cleanly from Apps \u0026 features.\n- **`mink setup`** walks through the same choices in the terminal. **`mink upgrade`** checks GitHub only when you run it and verifies the download\u0027s SHA-256. **`mink versions`** and **`mink use`** keep several versions side by side.\n- **`mink fmt`** formats source with one layout and checks that it never changes what a program says.\n- **`mink lsp`** is a language server: errors as you type, completion, hover, go to definition, references, rename and formatting. A VS Code extension is in `editors/vscode` (not on the Marketplace yet).\n- **Icons and version information** in built programs: `mink build --icon`.\n- **`module::name` calls**, and a clear message when a local module hides a standard-library one.\n\n## Good to know\n- The setup file and `mink.exe` are **unsigned for now**. Windows SmartScreen may ask you to confirm. Signing is coming.\n- Windows 10 and newer only.\n- Created by Atharva Patil, P4inz Interactive Labs. Apache License 2.0.\n\nCheck a download against its `.sha256` file:\n\n```\nGet-FileHash .\\mink-Setup-1.0.5.exe -Algorithm SHA256\n```\n\nFull list of changes: [CHANGELOG.md](https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md). Known limits: [KNOWN_LIMITATIONS.md](https://github.com/p4inz-code/mink/blob/main/docs/KNOWN_LIMITATIONS.md).\n",
+        "assets":  [
+                       {
+                           "name":  "mink-1.0.5-portable.zip",
+                           "size":  2071692,
+                           "sha256":  "0c351b63b2d67ef584aaba6fd91270ae0d5d38b37e7b308df9f22681a55e4f93",
+                           "url":  "https://github.com/p4inz-code/mink/releases/download/v1.0.5/mink-1.0.5-portable.zip"
+                       },
+                       {
+                           "name":  "mink-Setup-1.0.5.exe",
+                           "size":  4141502,
+                           "sha256":  "3a1857275bfb2690fbbc5f84fa4f962945b9f13cb196bf5b663474f75faa2a7e",
+                           "url":  "https://github.com/p4inz-code/mink/releases/download/v1.0.5/mink-Setup-1.0.5.exe"
+                       }
+                   ]
+    },
+    {
+        "tag":  "v1.0.1",
+        "version":  "1.0.1",
+        "date":  "2026-08-30",
+        "notes":  "## MINK v1.0.1\n\nGeneral-purpose systems programming language compiling to native x86-64 Windows executables.\n\n### What\u0027s New Since v1.0.0\n\n- **Static CRT linking** ΓÇö mink.exe no longer requires VCRUNTIME140.dll or the VC++ Redistributable\n- **`mink run` command** ΓÇö compile and execute in one step\n- **Environment library** ΓÇö read/write environment variables from MINK programs\n- **Process library completed** ΓÇö full CreateProcessA with stdout/stderr capture (25/25 tests)\n- **Filesystem library completed** ΓÇö full Win32 filesystem API coverage (33/33 tests)\n- **Backend emitter fixes** ΓÇö ABI, stack alignment, register clobbering, and Win32 API fixes\n- **Full ecosystem verification** ΓÇö all library test suites passing\n\n### Test Results\n\n| Library | Tests |\n|---------|-------|\n| Crypto | 18/18 |\n| Random | 15/15 |\n| Collections | 24/24 |\n| Networking | 26/26 |\n| HTTP | 35/35 |\n| Filesystem | 33/33 |\n| Process | 25/25 |\n\n### Installation\n\n1. Download `mink-v1.0.1-windows-x64.zip`\n2. Extract to any directory\n3. Run: `mink --version`\n\nNo additional runtime, DLLs, or installation required.\n\n### Platform\n\nx86-64 Windows PE only. No Linux or macOS support.",
+        "assets":  [
+                       {
+                           "name":  "mink-v1.0.1-windows-x64.zip",
+                           "size":  895221,
+                           "sha256":  "61738cba90cb9b0cf9bc83051071bdbe8c2b244a741a80e1398848332526b730",
+                           "url":  "https://github.com/p4inz-code/mink/releases/download/v1.0.1/mink-v1.0.1-windows-x64.zip"
+                       }
+                   ]
+    },
+    {
+        "tag":  "v1.0.0",
+        "version":  "1.0.0",
+        "date":  "2026-08-24",
+        "notes":  "# MINK 1.0.0\n\nMINK 1.0.0 is the first stable release of the MINK programming language.\n\nMINK is a compiled, statically typed, memory-safe general-purpose programming language designed for approachable syntax, native execution, strong compile-time guarantees, and reliable developer tooling.\n\n## Highlights\n\n- Static type checking\n- Ownership and borrowing\n- References\n- Generics and monomorphization\n- Structs and tuples\n- Enums and pattern matching\n- Option / Result\n- `?` error propagation\n- Closures\n- Arrays and Vec\n- String operations\n- Control-flow expressions\n- Native x86_64 Windows executables\n- Structured compiler diagnostics\n- Standalone deployment\n\n## Installation\n\nDownload:\n\n`mink-1.0.0-x86_64-windows-pe.zip`\n\nExtract `mink.exe` and place it somewhere on your PATH.\n\nVerify:\n\n```\nmink --version\n```\n\nExpected:\n\n```\nmink 1.0.0\n```\n\n## First program\n\nCreate a `.mink` source file using the syntax shown in QUICKSTART.md.\n\nBuild:\n\n```\nmink build hello.mink\n```\n\nRun the generated executable.\n\n## Deployment\n\nGenerated executables contain the required MINK runtime and can be deployed independently of the MINK compiler, Rust, Cargo, or MINK source code.\n\n## Supported Platform\n\nMINK 1.0.0 currently targets:\n\n**x86_64 Windows 10+**\n\n## Checksums\n\n```\nZIP SHA-256:\n4001b502b57b57b0796b5b4b558795df09deff6f7825a7cfcbcd3c5e181292ee\n\nBinary SHA-256:\nddf8cf52e276a57e9514c48097042c42c58b4b5625f2ceb3262dae7ccc2e4de9\n```\n\n## Current limitations\n\nMINK 1.0.0 currently has:\n\n- x86_64 Windows target only\n- fixed 1 MiB heap\n- single-threaded runtime\n- lexical borrowing rather than NLL\n- no garbage collector\n- no standard library yet\n- no package manager yet\n- `mink run`, `mink test`, and `mink fmt` are not implemented yet\n\nThese are planned post-V1 development areas and do not invalidate the 1.0.0 release.\n",
+        "assets":  [
+                       {
+                           "name":  "mink-1.0.0-x86_64-windows-pe.zip",
+                           "size":  687138,
+                           "sha256":  "4001b502b57b57b0796b5b4b558795df09deff6f7825a7cfcbcd3c5e181292ee",
+                           "url":  "https://github.com/p4inz-code/mink/releases/download/v1.0.0/mink-1.0.0-x86_64-windows-pe.zip"
+                       }
+                   ]
+    }
+]

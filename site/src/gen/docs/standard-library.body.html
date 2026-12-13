@@ -1,5 +1,5 @@
 <h1 id="mink-standard-library-reference">MINK Standard Library Reference</h1>
-<p><strong>Applies to:</strong> MINK 1.0.5 (current repository build) and MINK 1.0.4 (published npm package). The module contracts below were audited on 2026-11-05 (M6 Session 178) against the then-current 1.0.4 repository build and a 1.0.2 install; audit-time versions are kept where they are part of the evidence. <strong>Status:</strong> Developer reference, audited 2026-11-05 (M6 Session 178); current version line re-checked 2026-11-08 (Session 217). <strong>Companion documents:</strong> <a href="doc-language-basics.html"><code>LANGUAGE_BASICS.md</code></a> for runtime semantics, <a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/language/DEBUGGING_AND_TESTING.md"><code>DEBUGGING_AND_TESTING.md</code></a> for diagnostics and test workflow.</p>
+<p><strong>Applies to:</strong> MINK 1.0.5 (current repository build) and MINK 1.0.4 (published npm package). The module contracts below were audited on 2026-11-05 (M6 Session 178) against the then-current 1.0.4 repository build and a 1.0.2 install; audit-time versions are kept where they are part of the evidence. <strong>Status:</strong> Developer reference, audited 2026-11-05 (M6 Session 178); current version line re-checked 2026-11-08 (Session 217). <strong>Companion documents:</strong> <a href="doc-language-basics.html"><code>LANGUAGE_BASICS.md</code></a> for runtime semantics, <a href="https://github.com/p4inz-code/mink/blob/main/docs/language/DEBUGGING_AND_TESTING.md"><code>DEBUGGING_AND_TESTING.md</code></a> for diagnostics and test workflow.</p>
 <p>This reference is built from the sources in <code>stdlib/*.mink</code> and from programs that were compiled and executed during the audit. Every entry carries an evidence marker:</p>
 <div class="tablewrap"><table><thead><tr><th>Marker</th><th>Meaning</th></tr></thead><tbody>
 <tr><td><strong>EXEC</strong></td><td>The call was compiled and run, and its output/exit code was observed.</td></tr>
@@ -432,6 +432,8 @@ fn main() -&gt; Int {
 <tr><td><code>time_strptime(s, fmt) -&gt; (Int, Bool)</code></td><td>Parsed timestamp and success flag; consumes both strings</td><td>EXEC</td></tr>
 <tr><td><code>time_epoch(y, mo, d, h, mi, s) -&gt; Int</code></td><td>Build a UTC timestamp</td><td>EXEC</td></tr>
 <tr><td><code>time_add(ts, seconds) -&gt; Int</code>, <code>time_diff(a, b) -&gt; Int</code></td><td>Arithmetic</td><td>SOURCE</td></tr>
+<tr><td><code>time_zone_offset() -&gt; Int</code></td><td>How far the PC's time zone is ahead of UTC right now, in seconds (3600 for UTC+1), daylight saving included; 0 when Windows cannot say (1.1)</td><td>EXEC</td></tr>
+<tr><td><code>time_local(ts) -&gt; Int</code></td><td><code>ts</code> shifted to local time, so <code>time_hour(time_local(ts))</code> reads the local clock; do not shift twice (1.1)</td><td>EXEC</td></tr>
 <tr><td>Name helpers</td><td><code>time_month_name/abbr</code>, <code>time_weekday_name/abbr</code></td><td>SOURCE</td></tr>
 </tbody></table></div>
 <p>Verified: <code>time_epoch(2026, 11, 5, 12, 30, 45)</code> = <code>1793881845</code>, and <code>time_format</code> / <code>time_strftime("%Y-%m-%d %H:%M:%S")</code> both print <code>2026-11-05 12:30:45</code>. <code>time_strptime("2026-11-05", "%Y-%m-%d")</code> returns <code>1793836800</code>, true.</p>
@@ -640,6 +642,7 @@ enum Result&lt;T, E&gt; { Ok(T), Err(E) }
 <tr><td>Collection use-after-free or stale handle</td><td><code>E-R05</code>, exit 105 (Sessions 195, 197)</td></tr>
 </tbody></table></div>
 <p>There is no path-sensitive ownership: a value freed inside a conditional is treated as moved for the rest of the function. Structure helpers with one return and unconditional releases rather than freeing in branches.</p>
+<p><strong>Borrowing a string (1.1).</strong> A function that only reads a string can take <code>&amp;Str</code>, and the runtime intrinsics that read a string accept the borrow directly: <code>fn length(s: &amp;Str) -&gt; Int { return rt_str_len(s); }</code>, called as <code>length(&amp;text)</code>. No copy and no <code>rt_str_free</code> in the helper, and <code>text</code> stays usable afterwards. This works for the runtime intrinsics only. A user function declared with <code>s: Str</code> still takes ownership, and a borrow is not accepted there. <code>rt_str_len(*s)</code> still works too.</p>
 <h2 id="24-what-is-not-verified">24. What is not verified</h2>
 <ul>
 <li><code>crypto</code>, <code>hashing</code>, <code>random</code>, <code>tls</code>, <code>network</code>, <code>http</code>, <code>httpserver</code>, <code>threads</code>, <code>tasks</code>, <code>option</code>, <code>result</code>: source inspection only in this session. Their signatures are listed; behavior is covered (or not) by existing tests, not by this audit.</li>
@@ -655,8 +658,8 @@ enum Result&lt;T, E&gt; { Ok(T), Err(E) }
 <h2 id="25-where-to-look-next">25. Where to look next</h2>
 <ul>
 <li><a href="doc-language-basics.html"><code>LANGUAGE_BASICS.md</code></a>: runtime semantics, modules, ownership, filesystem conventions.</li>
-<li><a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/language/DEBUGGING_AND_TESTING.md"><code>DEBUGGING_AND_TESTING.md</code></a>: compiler diagnostics, test harnesses, bug-report template.</li>
-<li><a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/language/CORE_GRAMMAR.md"><code>CORE_GRAMMAR.md</code></a>: syntax authority.</li>
+<li><a href="https://github.com/p4inz-code/mink/blob/main/docs/language/DEBUGGING_AND_TESTING.md"><code>DEBUGGING_AND_TESTING.md</code></a>: compiler diagnostics, test harnesses, bug-report template.</li>
+<li><a href="https://github.com/p4inz-code/mink/blob/main/docs/language/CORE_GRAMMAR.md"><code>CORE_GRAMMAR.md</code></a>: syntax authority.</li>
 <li><code>stdlib/*.mink</code>: implementation and comments.</li>
 <li><code>examples/</code>: complete programs.</li>
 <li><code>benchmarks/m6/session180/</code>: the audit's cold-start application and verifier.</li>
@@ -744,3 +747,89 @@ SD_SEND() -&gt; Int      // 1: stop sending
 SD_BOTH() -&gt; Int      // 2: stop both directions
 </pre></div>
 <p><code>tests/stdlib_docs.rs</code> scans <code>stdlib/*.mink</code> and fails when a public function is missing from this reference, so the appendix stays complete as the surface grows. <code>tests/stdlib_signatures.rs</code> extracts every signature above and compares it with the corresponding top-level source <code>fn</code>, so a stale name, parameter type or return type fails the suite instead of merely being mentioned (Session 208).</p>
+<h2 id="27-windows-toolkit-mod-ui">27. Windows toolkit (<code>mod ui</code>)</h2>
+<p>Added in MINK 1.1. A small window toolkit drawn by MINK itself with GDI: no Windows title bar, border, button or label controls. It uses <a href="https://github.com/p4inz-code/mink/blob/main/docs/language/CALLBACKS.md">callbacks</a> and <code>rt_sys_call</code>. Names begin with <code>ui_</code> because all modules share one namespace. Windows only.</p>
+<div class="tablewrap"><table><thead><tr><th>Function</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>ui_window(title, width, height) -&gt; Int</code></td><td>Creates a window (not shown yet) and returns its handle. <code>width</code> and <code>height</code> are the whole window.</td></tr>
+<tr><td><code>ui_label(win, id, x, y, width, height, text) -&gt; Int</code></td><td>Adds a text label. Returns 0, or -1 when the window is full (64 widgets).</td></tr>
+<tr><td><code>ui_button(win, id, x, y, width, height, text, on_click) -&gt; Int</code></td><td>Adds a button. <code>on_click</code> is <code>fn(id: Int) -&gt; Int</code>; it is called when the button is clicked.</td></tr>
+<tr><td><code>ui_set_text(win, id, text) -&gt; Int</code></td><td>Changes the text of the label or button with this id. Returns 0, or -1 when there is no such widget.</td></tr>
+<tr><td><code>ui_checkbox(win, id, x, y, width, height, text, on_change) -&gt; Int</code></td><td>A check box with a label. <code>on_change</code> is <code>fn(id: Int) -&gt; Int</code>, called after it is toggled.</td></tr>
+<tr><td><code>ui_checked(win, id) -&gt; Int</code></td><td>1 when ticked, 0 when not, -1 when there is no such widget. <code>ui_set_checked(win, id, on)</code> sets it.</td></tr>
+<tr><td><code>ui_progress(win, id, x, y, width, height) -&gt; Int</code></td><td>A progress bar from 0 to 100 percent. <code>ui_set_progress(win, id, percent)</code> moves it (values are held between 0 and 100).</td></tr>
+<tr><td><code>ui_textbox(win, id, x, y, width, height, on_enter) -&gt; Int</code></td><td>A one-line text box. <code>on_enter</code> is called when Enter is pressed in it. Typing takes plain ASCII characters, up to 255.</td></tr>
+<tr><td><code>ui_input(win, id) -&gt; Str</code></td><td>The text in a text box, as a new string (free it with <code>rt_str_free</code>). <code>ui_set_input(win, id, text)</code> replaces it.</td></tr>
+<tr><td><code>ui_timer(win, id, milliseconds, on_tick) -&gt; Int</code></td><td>Calls <code>on_tick</code> (<code>fn(id: Int) -&gt; Int</code>) every <code>milliseconds</code> while the window runs.</td></tr>
+<tr><td><code>ui_list(win, id, x, y, width, height, on_select) -&gt; Int</code></td><td>A list of lines with one selected row. <code>on_select</code> is called when a row is chosen.</td></tr>
+<tr><td><code>ui_list_add(win, id, text) -&gt; Int</code></td><td>Adds a line at the end (up to 64 lines). <code>ui_list_clear(win, id)</code> empties the list.</td></tr>
+<tr><td><code>ui_list_selected(win, id) -&gt; Int</code></td><td>The selected row (0 is the first), or -1 when none. <code>ui_list_len(win, id)</code> is how many lines it holds.</td></tr>
+<tr><td><code>ui_run(win) -&gt; Int</code></td><td>Shows the window and runs until it is closed. Returns 0, or -1 when the window could not be created.</td></tr>
+<tr><td><code>ui_tray(win, tip, on_event) -&gt; Int</code></td><td>Puts an icon for the window in the notification area, with this hover text (up to 127 plain characters). <code>on_event</code> is <code>fn(code: Int) -&gt; Int</code>: 1 for a click, 2 for a right click, 3 for a double click. Returns 0, or -1 when Windows refused the icon.</td></tr>
+<tr><td><code>ui_tray_tip(win, tip) -&gt; Int</code></td><td>Changes the hover text of the tray icon.</td></tr>
+<tr><td><code>ui_notify(win, title, text) -&gt; Int</code></td><td>Shows a notice from the tray icon (a balloon, or a toast on Windows 10 and newer) with a title (up to 63 plain characters) and a message (up to 255). Call <code>ui_tray</code> first. Windows decides whether to show it. Returns 0, or -1 when there is no icon or Windows refused.</td></tr>
+<tr><td><code>ui_tray_remove(win) -&gt; Int</code></td><td>Takes the tray icon away without closing the window. The icon also goes when the window closes.</td></tr>
+<tr><td><code>ui_start_hidden(win) -&gt; Int</code></td><td>Makes <code>ui_run</code> start with the window hidden, for a program that lives in the tray.</td></tr>
+<tr><td><code>ui_hide(win) -&gt; Int</code></td><td>Hides the window; the program and its tray icon keep running.</td></tr>
+<tr><td><code>ui_show(win) -&gt; Int</code></td><td>Shows a hidden window and brings it to the front.</td></tr>
+<tr><td><code>ui_close(win) -&gt; Int</code></td><td>Closes the window, which ends <code>ui_run</code>.</td></tr>
+<tr><td><code>ui_popup(win, x, y) -&gt; Int</code></td><td>Shows the window as a popup menu with its top left corner at (x, y), and runs until a line is chosen or another window is clicked. It has no title bar and no taskbar button, stays on top, and is moved to stay on screen.</td></tr>
+<tr><td><code>ui_popup_at_cursor(win) -&gt; Int</code></td><td>Like <code>ui_popup</code>, at the mouse pointer: above it when the pointer is in the lower half of the screen, as for a tray icon.</td></tr>
+<tr><td><code>ui_free(win)</code></td><td>Releases everything the window holds. Call it once, after <code>ui_run</code> returns.</td></tr>
+</tbody></table></div>
+<p>Ownership: the <code>text</code> and <code>title</code> strings are consumed by the call. The handle, and every callback the toolkit claims for buttons, is released by <code>ui_free</code>; a program that forgets it ends with E-R06. The window itself uses one callback slot while it runs and each button uses one more, out of the 16 a program has.</p>
+<p>The click function and the window share data through a block the program keeps; <code>rt_thread_local_set</code> and <code>rt_thread_local_get</code> give one word per thread for the pointer to it (the counter example in <code>examples/ui_counter</code> does this). The toolkit itself does not use that word.</p>
+<p>A popup menu is an ordinary window: make it with <code>ui_window</code>, add a <code>ui_list</code> that fills it, and call <code>ui_popup_at_cursor</code> from a tray click. Hovering a line highlights it, a click on a line runs the list's function and closes the menu, and clicking anywhere else closes it. Build it fresh each time and <code>ui_free</code> it when <code>ui_popup_at_cursor</code> returns. <code>examples/ui_tray</code> is a complete program (hidden window, tray icon, menu with Show, Say hi and Quit).</p>
+<p>Not there yet: a custom tray icon picture (the standard application icon is used), scrolling in lists, selecting or pasting text in a text box, Tab to move between text boxes, and text outside plain ASCII.</p>
+<h2 id="28-command-line-arguments-mod-cli">28. Command-line arguments (<code>mod cli</code>)</h2>
+<p>Added in MINK 1.1. Helpers over <code>rt_argc</code> and <code>rt_argv</code>. Every <code>Str</code> you pass is consumed, and every <code>Str</code> result is a new string you free with <code>rt_str_free</code>. The example is <code>examples/cli_args</code>.</p>
+<div class="tablewrap"><table><thead><tr><th>Function</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>cli_count() -&gt; Int</code></td><td>How many arguments there are (not counting the program).</td></tr>
+<tr><td><code>cli_arg(index) -&gt; Str</code></td><td>Argument number <code>index</code> (0 is the first).</td></tr>
+<tr><td><code>cli_has(flag) -&gt; Bool</code></td><td>Whether the exact argument <code>flag</code>, such as <code>"--verbose"</code>, is present.</td></tr>
+<tr><td><code>cli_option(name, fallback) -&gt; Str</code></td><td>The value of <code>--name value</code> or <code>--name=value</code>; <code>fallback</code> when the option is not there, or has no value after it.</td></tr>
+<tr><td><code>cli_positional(n) -&gt; Str</code></td><td>The n-th argument (0 is the first) that does not start with <code>-</code>; empty when there are fewer.</td></tr>
+<tr><td><code>cli_positional_count() -&gt; Int</code></td><td>How many arguments do not start with <code>-</code>.</td></tr>
+</tbody></table></div>
+<p>A value that follows an option as a separate argument (<code>--level 3</code>) is also counted as a positional argument. Use the <code>--level=3</code> form when positional arguments are mixed with options.</p>
+<h2 id="29-settings-files-mod-ini">29. Settings files (<code>mod ini</code>)</h2>
+<p>Added in MINK 1.1. Reads and edits the <code>key = value</code> settings format (with <code>[sections]</code>, and comments starting with <code>;</code> or <code>#</code>). Keys before the first section belong to the section named <code>""</code>. Every <code>Str</code> argument is consumed by the call and every <code>Str</code> result is a new string. The example is <code>examples/ini_config</code>.</p>
+<div class="tablewrap"><table><thead><tr><th>Function</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>ini_get(text, section, key, fallback) -&gt; Str</code></td><td>The value, or <code>fallback</code> when the key is not there. Values are trimmed and one pair of double quotes is removed. The first match wins.</td></tr>
+<tr><td><code>ini_has(text, section, key) -&gt; Bool</code></td><td>Whether the key is there.</td></tr>
+<tr><td><code>ini_get_int(text, section, key, fallback) -&gt; Int</code></td><td>The value as a whole number (a leading <code>-</code> is allowed), or <code>fallback</code> when the key is missing or is not a number.</td></tr>
+<tr><td><code>ini_set(text, section, key, value) -&gt; Str</code></td><td>The text with the key set: replaced when it exists, added at the end of its section when it does not, and the section added at the end of the text when that is missing. The rest of the text is kept as it was.</td></tr>
+</tbody></table></div>
+<p>Names are compared exactly (capital letters matter).</p>
+<h2 id="30-html-pages-mod-html">30. HTML pages (<code>mod html</code>)</h2>
+<p>Added in MINK 1.1. Builds HTML without gluing strings by hand and without forgetting to escape. Every <code>Str</code> argument is consumed by the call and every <code>Str</code> result is new. The example is <code>examples/html_page</code>.</p>
+<div class="tablewrap"><table><thead><tr><th>Function</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>html_escape(text) -&gt; Str</code></td><td><code>&amp;</code>, <code>&lt;</code>, <code>&gt;</code>, <code>"</code> and <code>'</code> replaced by their entities.</td></tr>
+<tr><td><code>html_attr(name, value) -&gt; Str</code></td><td><code> name="value"</code> with a leading space and the value escaped.</td></tr>
+<tr><td><code>html_el(tag, inner) -&gt; Str</code></td><td><code>&lt;tag&gt;inner&lt;/tag&gt;</code>. <code>inner</code> is used as it is, so escape text first.</td></tr>
+<tr><td><code>html_el_attr(tag, attrs, inner) -&gt; Str</code></td><td><code>&lt;tag attrs&gt;inner&lt;/tag&gt;</code>, with <code>attrs</code> built from <code>html_attr</code>.</td></tr>
+<tr><td><code>html_text_el(tag, text) -&gt; Str</code></td><td><code>&lt;tag&gt;</code> with the escaped text inside.</td></tr>
+<tr><td><code>html_replace(template, key, value) -&gt; Str</code></td><td>Every <code>{{key}}</code> in the template replaced by <code>value</code> as it is.</td></tr>
+<tr><td><code>html_page(title, body) -&gt; Str</code></td><td>A small complete page: doctype, charset, viewport, the escaped title, and the body.</td></tr>
+</tbody></table></div>
+<h2 id="31-windows-registry-mod-winreg">31. Windows registry (<code>mod winreg</code>)</h2>
+<p>Added in MINK 1.1. Reads and writes registry values through advapi32. Every <code>Str</code> argument is consumed by the call and every <code>Str</code> result is new. Windows only. The example is <code>examples/registry</code>; it works only under your own <code>HKEY_CURRENT_USER</code> and removes what it wrote.</p>
+<div class="tablewrap"><table><thead><tr><th>Function</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>reg_hkcu() -&gt; Int</code>, <code>reg_hklm() -&gt; Int</code></td><td>The roots <code>HKEY_CURRENT_USER</code> (your own settings, no administrator rights) and <code>HKEY_LOCAL_MACHINE</code> (writing needs administrator rights).</td></tr>
+<tr><td><code>reg_get_str(root, key, name, fallback) -&gt; Str</code></td><td>A text value, or <code>fallback</code> when it is missing or is not text. An empty <code>name</code> is the key's default value.</td></tr>
+<tr><td><code>reg_get_int(root, key, name, fallback) -&gt; Int</code></td><td>A 32-bit number value, or <code>fallback</code>.</td></tr>
+<tr><td><code>reg_set_str(root, key, name, value) -&gt; Int</code></td><td>Writes a text value, creating the key if needed. 0 on success, otherwise the Windows error number.</td></tr>
+<tr><td><code>reg_set_int(root, key, name, value) -&gt; Int</code></td><td>Writes a 32-bit number value. 0 on success, otherwise the Windows error number.</td></tr>
+<tr><td><code>reg_delete_value(root, key, name) -&gt; Int</code></td><td>Deletes one value. 0 on success.</td></tr>
+<tr><td><code>reg_delete_key(root, key) -&gt; Int</code></td><td>Deletes the key and everything under it. 0 on success.</td></tr>
+</tbody></table></div>
+<p><code>key</code> is the path under the root, written with doubled backslashes in a MINK string: <code>"Software\MyApp"</code>. Text values up to 4,095 bytes are read.</p>
+<h2 id="32-clipboard-mod-clip">32. Clipboard (<code>mod clip</code>)</h2>
+<p>Added in MINK 1.1. Reads and writes plain text on the Windows clipboard. Text is Unicode: a MINK string is UTF-8 and is converted to the clipboard's UTF-16 text format and back, so accents and non-Latin scripts survive. Every <code>Str</code> argument is consumed by the call and every <code>Str</code> result is new. Windows only. Another program can hold the clipboard for a moment, so each call tries a few times before it gives up.</p>
+<div class="tablewrap"><table><thead><tr><th>Function</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>clip_get() -&gt; Str</code></td><td>The text on the clipboard, or an empty string when it holds no text.</td></tr>
+<tr><td><code>clip_set(text) -&gt; Int</code></td><td>Replaces the clipboard with this text. 0 on success, -1 when Windows refused. Everything else on the clipboard (pictures, files) is replaced too.</td></tr>
+<tr><td><code>clip_clear() -&gt; Int</code></td><td>Empties the clipboard. 0 on success, -1 when Windows refused.</td></tr>
+<tr><td><code>clip_has_text() -&gt; Int</code></td><td>1 when the clipboard holds text, else 0.</td></tr>
+<tr><td><code>clip_formats() -&gt; Int</code></td><td>How many kinds of data the clipboard holds; 0 when it is empty. A program that must not destroy a picture checks this first.</td></tr>
+</tbody></table></div>
+<p><code>tests/clip_lib.rs</code> checks the module against the real clipboard and skips itself when the clipboard holds something that is not text; otherwise it puts the original text back.</p>

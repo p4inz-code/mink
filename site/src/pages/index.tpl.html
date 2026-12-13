@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="{{LANG}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{T_HOME_TITLE}}</title>
+<meta name="description" content="{{T_HOME_DESC}}">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/{{DIR}}">
+<meta property="og:title" content="{{T_HOME_TITLE}}">
+<meta property="og:description" content="{{T_HOME_DESC}}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://p4inz-code.github.io/mink/{{DIR}}">
+<meta property="og:image" content="https://p4inz-code.github.io/mink/img/og.png">
+<link rel="icon" type="image/svg+xml" href="{{R}}img/favicon.svg">
+<link rel="preload" href="{{R}}fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{R}}style.css">
+</head>
+<body data-copy="{{T_COPY}}" data-copied="{{T_COPIED}}" data-press="{{T_PRESS}}">
+<a class="skip" href="#main">{{T_SKIP}}</a>
+{{HEADER}}
+<main id="main">
+  <section class="hero home">
+    <div class="wrap">
+      <div>
+        <h1>{{T_HOME_H1}}</h1>
+        <p class="lead">{{T_HOME_LEAD}}</p>
+        <div class="actions stack"><a class="btn metal" href="download.html">{{T_GET}}</a><a class="btn glass" href="learn.html">{{T_LEARN}}</a></div>
+        <p class="meta">{{T_HOME_META}}</p>
+      </div>
+      <div class="tabs"><input type="radio" name="tab" id="t1" checked aria-label="{{T_TAB_HELLO}}"><input type="radio" name="tab" id="t2" aria-label="{{T_TAB_JSON}}"><input type="radio" name="tab" id="t3" aria-label="{{T_TAB_HASH}}"><input type="radio" name="tab" id="t4" aria-label="{{T_TAB_WEB}}"><div class="tablist"><label for="t1">{{T_TAB_HELLO}}</label><label for="t2">{{T_TAB_JSON}}</label><label for="t3">{{T_TAB_HASH}}</label><label for="t4">{{T_TAB_WEB}}</label></div><div class="pane p1"><div class="card"><div class="cardhead"><span>hello.mink</span></div><pre class="code">{{CODE_HELLO}}</pre><div class="output"><span>{{T_OUTPUT}}</span><pre>{{OUT_HELLO}}</pre></div></div></div><div class="pane p2"><div class="card"><div class="cardhead"><span>json_config/main.mink</span></div><pre class="code">{{CODE_JSON}}</pre><div class="output"><span>{{T_OUTPUT}}</span><pre>{{OUT_JSON}}</pre></div></div></div><div class="pane p3"><div class="card"><div class="cardhead"><span>hash_and_compress/main.mink</span></div><pre class="code">{{CODE_HASH}}</pre><div class="output"><span>{{T_OUTPUT}}</span><pre>{{OUT_HASH}}</pre></div></div></div><div class="pane p4"><div class="card"><div class="cardhead"><span>web_loopback/main.mink</span></div><pre class="code">{{CODE_WEB}}</pre><div class="output"><span>{{T_OUTPUT}}</span><pre>{{OUT_WEB}}</pre></div></div></div></div>
+    </div>
+  </section>
+  <section><div class="wrap three"><div><h3>{{T_F1_H}}</h3><p>{{T_F1_P}}</p></div><div><h3>{{T_F2_H}}</h3><p>{{T_F2_P}}</p></div><div><h3>{{T_F3_H}}</h3><p>{{T_F3_P}}</p></div></div></section>
+  <section><div class="wrap"><h2>{{T_START_H}}</h2><ol class="three steplist"><li><h3>{{T_S1_H}}</h3><p>{{T_S1_P}}</p></li><li><h3>{{T_S2_H}}</h3><p>{{T_S2_P}}</p></li><li><h3>{{T_S3_H}}</h3><p>{{T_S3_P}}</p></li></ol></div></section>
+  <section><div class="wrap"><h2>{{T_LIMITS_H}}</h2><ul class="limits"><li>{{T_L1}}</li><li>{{T_L2}}</li><li>{{T_L3}}</li><li>{{T_L4}}</li><li>{{T_L5}}</li></ul></div></section>
+  <section><div class="wrap"><h2>{{T_HELP_H}}</h2><p class="sub">{{T_HELP_P}}</p>
+    <div class="actions"><a class="btn metal" href="report.html">{{T_REPORT}}</a><a class="btn glass" href="support.html">{{T_SUPPORT_LINK}}</a></div></div></section>
+</main>
+{{FOOTER}}
+</body>
+</html>

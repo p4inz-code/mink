@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ダウンロード | MINK</title>
+<meta name="description" content="Windows 版 MINK：セットアップ、ポータブル zip、npm。チェックサム付き。">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/ja/download.html">
+<meta property="og:title" content="ダウンロード | MINK">
+<meta property="og:description" content="Windows 版 MINK：セットアップ、ポータブル zip、npm。チェックサム付き。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://p4inz-code.github.io/mink/ja/download.html">
+<meta property="og:image" content="https://p4inz-code.github.io/mink/img/og.png">
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg">
+<link rel="preload" href="../fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-copy="コピー" data-copied="コピーしました" data-press="Ctrl+C を押してください">
+<a class="skip" href="#main">本文へ移動</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK"><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">学ぶ</a>
+      <a href="examples.html">サンプル</a>
+      <a href="releases.html">リリース</a>
+      <a href="../docs.html">ドキュメント</a>
+      <a href="support.html">サポート</a>
+      <a class="cta" href="download.html">ダウンロード</a>
+    </nav>
+    <details class="lang"><summary aria-label="言語">JA</summary><div><a href="../download.html" lang="en">English</a><a href="../zh/download.html" lang="zh">中文</a><a href="../es/download.html" lang="es">Español</a><a href="../fr/download.html" lang="fr">Français</a><a href="../de/download.html" lang="de">Deutsch</a><a href="../ja/download.html" lang="ja" aria-current="true">日本語</a><a href="../pt/download.html" lang="pt">Português</a></div></details>
+    <details class="menu">
+      <summary aria-label="メニュー"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">学ぶ</a>
+        <a href="examples.html">サンプル</a>
+        <a href="releases.html">リリース</a>
+        <a href="../docs.html">ドキュメント</a>
+        <a href="support.html">サポート</a>
+        <a class="cta" href="download.html">ダウンロード</a>
+      </div>
+    </details>
+  </div>
+</header>
+<p class="unreviewed wrap">この翻訳はまだネイティブスピーカーの確認を受けていません。改善にご協力ください。</p>
+
+<main id="main">
+  <section class="pagehead"><div class="wrap"><h1>MINK 1.0.5 をダウンロード</h1><p class="lead">2026-11-22 公開。Windows 10 以降、64 ビット。どの方法でも同じコンパイラです。</p></div></section>
+  <section class="tight"><div class="wrap"><div class="dl"><div class="card dlcard"><h3>セットアップ</h3><p>一番簡単な方法。オプションを選べる画面で、自分のアカウントにインストールします。</p><div class="hash">SHA-256<br>3a1857275bfb2690fbbc5f84fa4f962945b9f13cb196bf5b663474f75faa2a7e</div><a class="btn metal" href="https://github.com/p4inz-code/mink/releases/download/v1.0.5/mink-Setup-1.0.5.exe">セットアップを取得、4.1 MB</a></div><div class="card dlcard"><h3>ポータブル zip</h3><p>好きな場所に展開して実行。アカウントには何も書き込みません。</p><div class="hash">SHA-256<br>0c351b63b2d67ef584aaba6fd91270ae0d5d38b37e7b308df9f22681a55e4f93</div><a class="btn glass" href="https://github.com/p4inz-code/mink/releases/download/v1.0.5/mink-1.0.5-portable.zip">zip を取得、2.1 MB</a></div><div class="card dlcard"><h3>npm</h3><p>すでに Node.js をお使いの方向け。</p><div class="cmd">npm install -g @p4inz-code/mink</div><a class="btn glass" href="https://www.npmjs.com/package/@p4inz-code/mink">npm で見る</a></div></div><div class="card warn"><p>ファイルはコード署名されていません。セットアップ実行前に Windows SmartScreen が確認を求めることがあります。</p></div></div></section>
+  <section><div class="wrap prose"><h2>ダウンロードの確認</h2><p>PowerShell で次を実行し、上の SHA-256 と比べてください。</p><div class="card"><pre class="plain">Get-FileHash .\mink-Setup-1.0.5.exe -Algorithm SHA256</pre></div><h2>必要なもの</h2><p>Windows 10 以降、64 ビット。管理者権限もほかのソフトも不要です。</p><h2>動作を確認</h2><div class="card"><pre class="plain">mink --version</pre></div><h2>更新と削除</h2><p>更新は新しいセットアップを上書き実行するか、npm パッケージを更新します。削除は Windows 設定のアプリから、または npm パッケージをアンインストールします。あなたのプログラムは変更されません。</p><div class="card"><pre class="plain">npm install -g @p4inz-code/mink@latest
+npm uninstall -g @p4inz-code/mink</pre></div><p><a href="releases.html">以前のバージョンをお探しですか？全リリースを見る。</a></p></div></section>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>短く読みやすいコードから、Windows ネイティブのプログラムを。</div></div>
+      <div><h4>学ぶ</h4><ul><li><a href="learn.html">学ぶ</a></li><li><a href="examples.html">サンプル</a></li><li><a href="../docs.html">ドキュメント</a></li><li><a href="../faq.html">よくある質問</a></li><li><a href="../benchmarks.html">ベンチマーク</a></li></ul></div>
+      <div><h4>プロジェクト</h4><ul><li><a href="download.html">ダウンロード</a></li><li><a href="releases.html">リリース</a></li><li><a href="report.html">問題を報告</a></li><li><a href="support.html">サポート</a></li><li><a href="https://github.com/p4inz-code/mink">GitHub のソース</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">変更履歴</a></li></ul></div>
+      <div><h4>P4inz の他の作品</h4><ul><li><a href="https://atharvapatil.tech">ポートフォリオ</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>法的情報</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Apache License 2.0</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">表示とクレジット</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">セキュリティ</a></li><li><a href="../brand.html">ブランド</a></li></ul></div>
+    </div>
+    <div class="credit">このサイトは MINK で書かれたプログラムが生成しています。Cookie も追跡もなく、他のサイトからは何も読み込みません。<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a>, P4inz Interactive Labs. MINK とそのロゴは作者に帰属します。 Atkinson Hyperlegible Next, Familjen Grotesk, IBM Plex Mono: SIL Open Font License 1.1 (<a href="../fonts/OFL-AtkinsonHyperlegibleNext.txt">1</a>, <a href="../fonts/OFL-FamiljenGrotesk.txt">2</a>, <a href="../fonts/OFL-IBMPlexMono.txt">3</a>).</div>
+  </div>
+</footer>
+<script src="../site.js" defer></script>
+
+</body>
+</html>

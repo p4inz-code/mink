@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MINK: programas nativos de Windows con código pequeño y legible</title>
+<meta name="description" content="MINK es un lenguaje de programación libre y de código abierto que compila a un único .exe nativo de Windows.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/es/">
+<meta property="og:title" content="MINK: programas nativos de Windows con código pequeño y legible">
+<meta property="og:description" content="MINK es un lenguaje de programación libre y de código abierto que compila a un único .exe nativo de Windows.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://p4inz-code.github.io/mink/es/">
+<meta property="og:image" content="https://p4inz-code.github.io/mink/img/og.png">
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg">
+<link rel="preload" href="../fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body data-copy="Copiar" data-copied="Copiado" data-press="Pulsa Ctrl+C">
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK"><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">Aprender</a>
+      <a href="examples.html">Ejemplos</a>
+      <a href="releases.html">Versiones</a>
+      <a href="../docs.html">Documentación</a>
+      <a href="support.html">Ayuda</a>
+      <a class="cta" href="download.html">Descargar</a>
+    </nav>
+    <details class="lang"><summary aria-label="Idioma">ES</summary><div><a href="../" lang="en">English</a><a href="../zh/" lang="zh">中文</a><a href="../es/" lang="es" aria-current="true">Español</a><a href="../fr/" lang="fr">Français</a><a href="../de/" lang="de">Deutsch</a><a href="../ja/" lang="ja">日本語</a><a href="../pt/" lang="pt">Português</a></div></details>
+    <details class="menu">
+      <summary aria-label="Menú"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">Aprender</a>
+        <a href="examples.html">Ejemplos</a>
+        <a href="releases.html">Versiones</a>
+        <a href="../docs.html">Documentación</a>
+        <a href="support.html">Ayuda</a>
+        <a class="cta" href="download.html">Descargar</a>
+      </div>
+    </details>
+  </div>
+</header>
+<p class="unreviewed wrap">Ningún hablante nativo ha revisado todavía esta traducción. Puedes ayudar a mejorarla.</p>
+
+<main id="main">
+  <section class="hero home">
+    <div class="wrap">
+      <div>
+        <h1>Programas nativos de Windows con código pequeño y legible.</h1>
+        <p class="lead">MINK es un lenguaje de programación libre y de código abierto. Compila tu código en un solo .exe que funciona sin instalar nada más.</p>
+        <div class="actions stack"><a class="btn metal" href="download.html">Obtener MINK 1.0.5</a><a class="btn glass" href="learn.html">Aprender MINK</a></div>
+        <p class="meta">Versión 1.0.5, publicada el 2026-11-22. Windows 10 o posterior, 64 bits.</p>
+      </div>
+      <div class="tabs"><input type="radio" name="tab" id="t1" checked aria-label="Hola"><input type="radio" name="tab" id="t2" aria-label="Leer JSON"><input type="radio" name="tab" id="t3" aria-label="Hash y compresión"><input type="radio" name="tab" id="t4" aria-label="Servidor web"><div class="tablist"><label for="t1">Hola</label><label for="t2">Leer JSON</label><label for="t3">Hash y compresión</label><label for="t4">Servidor web</label></div><div class="pane p1"><div class="card"><div class="cardhead"><span>hello.mink</span></div><pre class="code">fn square(n: Int) -&gt; Int {
+    return n * n;
+}
+
+fn main() {
+    let mut total = 0;
+    for i in 1..6 {
+        total = total + square(i);
+    }
+    rt_print_int(total);
+}
+</pre><div class="output"><span>Salida</span><pre>55</pre></div></div></div><div class="pane p2"><div class="card"><div class="cardhead"><span>json_config/main.mink</span></div><pre class="code">// Configuration: read a JSON document and print what it says.
+mod json;
+
+fn main() -&gt; Int {
+    let arena = rt_alloc(65536);
+    let v = json_parse("{\"name\":\"mink\",\"workers\":4,\"debug\":true}", arena);
+    if v == 0 {
+        rt_print_str("bad json");
+        return 1;
+    }
+    let name = json_as_str(arena, json_obj_get_val(arena, v, 0));
+    rt_print_str(name);
+    rt_str_free(name);
+    rt_print_int(json_as_int(arena, json_obj_get_val(arena, v, 1)));
+    let out = json_to_str(arena, v);
+    rt_print_str(out);
+    rt_str_free(out);
+    rt_free(arena);
+    return 0;
+}
+</pre><div class="output"><span>Salida</span><pre>mink
+4
+{"name":"mink","workers":4,"debug":true}</pre></div></div></div><div class="pane p3"><div class="card"><div class="cardhead"><span>hash_and_compress/main.mink</span></div><pre class="code">// Security and storage: a SHA-256 digest (printed as hex) and the size of a compressed buffer.
+mod hashing;
+mod zlib;
+
+fn main() -&gt; Int {
+    let hex = hash_sha256("mink");
+    rt_print_str(hex);
+    rt_str_free(hex);
+    let packed = zlib_compress("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", 6);
+    rt_print_int(rt_str_len(packed));
+    rt_str_free(packed);
+    return 0;
+}
+</pre><div class="output"><span>Salida</span><pre>7116c83efd0dd269877f09e287c25fda77c7fb112ad1a861e14b9dd4670f36d0
+11</pre></div></div></div><div class="pane p4"><div class="card"><div class="cardhead"><span>web_loopback/main.mink</span></div><pre class="code">// A tiny web service on this PC: a server thread answers one request, the main thread asks it.
+mod network;
+mod http;
+mod httpserver;
+mod threads;
+
+fn serve_one(arg: Ptr&lt;Int&gt;) -&gt; Int {
+    let sock = rt_mem_load(arg);
+    let got = http_server_serve_default(sock);
+    if got.0 == -1 {
+        rt_str_free(got.1);
+        return 1;
+    }
+    let copy = http_server_request_copy(got.1);
+    let path = http_server_path(copy);
+    rt_print_str(path);
+    rt_str_free(path);
+    http_server_respond_ok(got.0, "hello from mink");
+    net_close(got.0);
+    return 0;
+}
+
+fn main() -&gt; Int {
+    net_init();
+    let sock = http_server_listen("127.0.0.1", 18080);
+    if sock &lt; 0 {
+        rt_print_str("listen failed");
+        return 1;
+    }
+    let arg = rt_alloc(8);
+    rt_mem_store(arg, sock);
+    let t = thread_spawn(serve_one, arg);
+    let response = http_client_get_with("127.0.0.1", 18080, "/hello");
+    let dup = rt_str_concat(response, "");
+    let body = http_body(dup);
+    rt_print_int(http_status_code(response));
+    rt_print_str(body);
+    rt_str_free(body);
+    thread_join(t);
+    http_server_close(sock);
+    rt_free(arg);
+    net_cleanup();
+    return 0;
+}
+</pre><div class="output"><span>Salida</span><pre>/hello
+200
+hello from mink</pre></div></div></div></div>
+    </div>
+  </section>
+  <section><div class="wrap three"><div><h3>Un .exe, sin nada más que instalar</h3><p>El compilador escribe él mismo el programa de Windows. No hay enlazador que configurar ni entorno de ejecución que distribuir.</p></div><div><h3>Errores que se explican</h3><p>Cada error tiene un código y una ubicación. Ejecuta mink explain con el código para leer qué significa.</p></div><div><h3>Una biblioteca estándar útil</h3><p>Archivos, JSON, CSV, SQLite, cliente y servidor HTTP, hilos, expresiones regulares, hashes y compresión.</p></div></div></section>
+  <section><div class="wrap"><h2>Tres pasos para tu primer programa</h2><ol class="three steplist"><li><h3>Instalar</h3><p>Ejecuta el instalador o instala con npm. No hacen falta permisos de administrador.</p></li><li><h3>Escribir</h3><p>Guarda tu código como hello.mink con cualquier editor.</p></li><li><h3>Ejecutar o compilar</h3><p>mink run hello.mink lo ejecuta. mink build hello.mink crea un hello.exe que puedes dar a cualquiera.</p></li></ol></div></section>
+  <section><div class="wrap"><h2>Lo que MINK todavía no hace</h2><ul class="limits"><li>Solo Windows 10 o posterior. Sin Linux, macOS, navegador ni móvil.</li><li>Es joven. Habrá asperezas; cuéntanoslas.</li><li>Tú liberas la memoria. Un programa que deja algo sin liberar termina con un error de fuga.</li><li>Las descargas no están firmadas, así que Windows puede pedirte confirmación.</li><li>La velocidad solo se ha medido con cuatro programas pequeños en un PC.</li></ul></div></section>
+  <section><div class="wrap"><h2>¿Algo falla o no se entiende?</h2><p class="sub">Abre una incidencia. Es la vía más rápida y la respuesta también ayuda a otros.</p>
+    <div class="actions"><a class="btn metal" href="report.html">Informar un problema</a><a class="btn glass" href="support.html">Otras formas de obtener ayuda</a></div></div></section>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>Programas nativos de Windows a partir de código pequeño y legible.</div></div>
+      <div><h4>Aprender</h4><ul><li><a href="learn.html">Aprender</a></li><li><a href="examples.html">Ejemplos</a></li><li><a href="../docs.html">Documentación</a></li><li><a href="../faq.html">Preguntas frecuentes</a></li><li><a href="../benchmarks.html">Rendimiento</a></li></ul></div>
+      <div><h4>Proyecto</h4><ul><li><a href="download.html">Descargar</a></li><li><a href="releases.html">Versiones</a></li><li><a href="report.html">Informar un problema</a></li><li><a href="support.html">Ayuda</a></li><li><a href="https://github.com/p4inz-code/mink">Código en GitHub</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">Registro de cambios</a></li></ul></div>
+      <div><h4>Más de P4inz</h4><ul><li><a href="https://atharvapatil.tech">Portafolio</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Licencia Apache 2.0</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">Aviso y créditos</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">Seguridad</a></li><li><a href="../brand.html">Marca</a></li></ul></div>
+    </div>
+    <div class="credit">Este sitio lo genera un programa escrito en MINK. Sin cookies, sin rastreadores, sin nada cargado de otros sitios.<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a>, P4inz Interactive Labs. MINK y su logotipo pertenecen a su creador. Atkinson Hyperlegible Next, Familjen Grotesk, IBM Plex Mono: SIL Open Font License 1.1 (<a href="../fonts/OFL-AtkinsonHyperlegibleNext.txt">1</a>, <a href="../fonts/OFL-FamiljenGrotesk.txt">2</a>, <a href="../fonts/OFL-IBMPlexMono.txt">3</a>).</div>
+  </div>
+</footer>
+<script src="../site.js" defer></script>
+
+</body>
+</html>
