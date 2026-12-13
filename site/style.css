@@ -394,43 +394,39 @@ summary { cursor: pointer; }
 button.btn { cursor: pointer; font-family: var(--body); background-color: transparent; }
 button.btn.metal { background: var(--metal); }
 
-/* The look follows the MINK mark: thin continuous lines, soft curves and polished surfaces. No bevels,
-   grids or rulers. Satin metal is one smooth fall of light with a single bright reflection. */
-.btn, .nav a.cta, .menu .panel a.cta { border-radius: 999px; letter-spacing: 0; }
-.btn.metal, button.btn.metal, .nav a.cta, .menu .panel a.cta, .release:first-child .badge {
-  color: #141416; border: 0; text-shadow: none;
-  background: linear-gradient(168deg, #ffffff 0%, #f4f4f2 34%, #c9cacd 68%, #e9e9ea 100%);
-  box-shadow: inset 0 1px 1px #fff, inset 0 -6px 12px rgba(90,92,104,.18), 0 10px 30px rgba(0,0,0,.55), 0 0 36px rgba(244,244,242,.10);
+/* Measured from nodejs.org/en (1280px): a 400px word column and a 530px code box with 112px between them,
+   48/64 headline, 18/28 lead, 45px buttons with an 8px radius and a light tint, underlined text tabs.
+   MINK keeps its own black, type and neutral tint. */
+.btn, .btn.metal, button.btn.metal, .btn.glass, .nav a.cta, .menu .panel a.cta {
+  min-height: 45px; padding: 10px 18px; border-radius: 8px; font-size: 16px; font-weight: 600; color: #fff;
+  background: rgba(244,244,242,.05); border: 1px solid rgba(244,244,242,.16); box-shadow: 0 1px 2px rgba(0,0,0,.4); filter: none;
 }
-.btn.glass, .btn.glass:hover, .lang summary, .menu summary, .copy {
-  color: #f4f4f2; border: 1px solid transparent; text-shadow: none;
-  background: linear-gradient(#0d0d0f, #0d0d0f) padding-box, linear-gradient(165deg, rgba(255,255,255,.55), rgba(255,255,255,.08) 45%, rgba(255,255,255,.28)) border-box;
-  box-shadow: inset 0 10px 18px -12px rgba(255,255,255,.22);
-}
-.lang summary, .menu summary, .copy { border-radius: 999px; }
-.btn:hover, .nav a.cta:hover { filter: brightness(1.06); }
-.btn:active, .nav a.cta:active { transform: translateY(1px) scale(.99); }
+.btn.metal, button.btn.metal, .nav a.cta, .menu .panel a.cta { background: rgba(244,244,242,.13); border-color: rgba(244,244,242,.42); }
+.btn.metal::after, .nav a.cta::after { content: none; }
+.btn:hover, .nav a.cta:hover { background: rgba(244,244,242,.2); border-color: rgba(244,244,242,.6); filter: none; box-shadow: 0 1px 2px rgba(0,0,0,.4); transform: none; }
 
-/* sample switcher: one soft track, the chosen one a polished pill */
-.home .tablist { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 4px; margin-bottom: 14px; border-radius: 26px; background: #0d0d0f; border: 1px solid var(--line); }
-.home .tablist label { border: 0; background: transparent; border-radius: 999px; padding: 8px 15px; min-height: 40px; font-size: 15px; transform: none; }
-.home .tablist label:hover { color: #fff; background: rgba(255,255,255,.06); }
-#t1:checked ~ .tablist label[for=t1], #t2:checked ~ .tablist label[for=t2], #t3:checked ~ .tablist label[for=t3], #t4:checked ~ .tablist label[for=t4] {
-  color: #141416; background: linear-gradient(168deg, #fff, #f4f4f2 40%, #c9cacd); box-shadow: inset 0 1px 1px #fff, 0 2px 8px rgba(0,0,0,.5);
-}
-
-/* hero: one soft light, and the mink resting on the code */
-.hero.home { background: radial-gradient(900px 520px at 70% 30%, rgba(244,244,242,.085), transparent 70%); }
+.hero.home { padding: 0; display: flex; flex-direction: column; min-height: min(760px, calc(100vh - 66px)); background: radial-gradient(620px 460px at 52% 46%, rgba(200,205,218,.11), transparent 72%); }
 body:has(.hero.home)::before { display: none; }
-.home .tabs { position: relative; }
-.perch { position: absolute; right: 14px; top: -12px; width: 138px; z-index: 2; pointer-events: none; }
-.home .pane .card { border-radius: 20px; border: 1px solid transparent; overflow: hidden;
-  background: linear-gradient(#0b0b0d, #0b0b0d) padding-box, linear-gradient(160deg, rgba(255,255,255,.42), rgba(255,255,255,.07) 35%, rgba(255,255,255,.07) 70%, rgba(255,255,255,.22)) border-box;
-  box-shadow: 0 40px 90px rgba(0,0,0,.6); }
-.home .cardhead { border-bottom: 0; padding-top: 16px; }
-.home .pane .ln::before { content: none; }
-.home .output { background: rgba(255,255,255,.028); border-top-color: rgba(255,255,255,.08); }
-.card, .field input, .field select, .field textarea, .lang div { border-radius: 16px; }
-.steplist li::before { background: linear-gradient(168deg, #fff, #c9cacd); }
-section + section::before { height: 1px; left: 8%; right: 8%; opacity: 1; background: linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent); }
-@media (max-width: 1099px) { .perch { display: none; } }
+.hero.home .wrap { flex: 1; width: min(1042px, 100% - var(--gutter) * 2); grid-template-columns: minmax(0, 400px) minmax(0, 530px); justify-content: space-between; align-items: center; gap: 56px; padding: 56px 0; }
+.hero.home h1 { font-size: clamp(34px, 3.3vw, 42px); line-height: 1.3; letter-spacing: -.01em; background: linear-gradient(#fff, rgba(255,255,255,.8)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.hero.home h1 .w { -webkit-text-fill-color: #fff; }
+.hero.home .lead { margin-top: 16px; font-size: 18px; line-height: 28px; color: #f4f4f2; }
+.actions.stack { gap: 8px; max-width: none; margin-top: 32px; }
+.hero.home .meta { text-align: center; font-size: 14px; }
+
+.home .tablist { margin: 0; gap: 20px; padding: 10px 16px 0; flex-wrap: nowrap; overflow-x: auto; background: #0a0b0e; border: 1px solid var(--line); border-radius: 4px 4px 0 0; }
+.home .tablist label { min-height: 36px; padding: 0 4px 8px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; font-size: 14px; font-weight: 600; color: var(--muted); transform: none; }
+#t1:checked ~ .tablist label[for=t1], #t2:checked ~ .tablist label[for=t2], #t3:checked ~ .tablist label[for=t3], #t4:checked ~ .tablist label[for=t4] { background: none; color: #fff; border-bottom-color: #fff; }
+.home .pane .card { border-radius: 0 0 4px 4px; border: 1px solid var(--line); border-top: 0; background: #0a0b0e; box-shadow: none; }
+.home .pane .card::after, .home .cardhead { display: none; }
+.home .pane pre.code { height: 310px; padding: 16px; font-size: 14px; line-height: 24px; }
+.home .output { background: transparent; min-height: 0; height: 122px; overflow: auto; padding: 10px 16px; }
+.home .output pre { font-size: 14px; }
+.home .pane .copy { top: auto; bottom: 8px; right: 8px; opacity: 1; }
+
+.strip { display: flex; justify-content: space-between; align-items: center; width: min(1180px, 100% - var(--gutter) * 2); margin: 0 auto; padding: 0 0 20px; font-size: 14px; color: var(--muted); }
+.strip a { text-decoration: none; min-height: 40px; display: inline-flex; align-items: center; }
+.pill { gap: 8px; padding: 0 12px 0 4px; border: 1px solid var(--line-strong); border-radius: 999px; }
+.pill b { font-size: 12px; padding: 2px 10px; border-radius: 999px; background: #f4f4f2; color: #000; }
+@media (max-width: 1099px) { .hero.home { min-height: 0; } .hero.home .wrap { grid-template-columns: minmax(0, 1fr); gap: 40px; } }
+section + section::before { content: none; }

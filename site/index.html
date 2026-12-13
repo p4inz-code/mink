@@ -54,7 +54,7 @@
         <div class="actions stack"><a class="btn metal" href="download.html">Get MINK 1.0.5</a><a class="btn glass" href="learn.html">Learn MINK</a></div>
         <p class="meta">Version 1.0.5, released 2026-11-22. Windows 10 and newer, 64-bit.</p>
       </div>
-      <div class="tabs"><input type="radio" name="tab" id="t1" checked aria-label="Hello"><input type="radio" name="tab" id="t2" aria-label="Read JSON"><input type="radio" name="tab" id="t3" aria-label="Hash and compress"><input type="radio" name="tab" id="t4" aria-label="Web server"><img class="perch" src="img/mink-symbol-white.svg" alt=""><div class="tablist"><label for="t1">Hello</label><label for="t2">Read JSON</label><label for="t3">Hash and compress</label><label for="t4">Web server</label></div><div class="pane p1"><div class="card"><div class="cardhead"><span>hello.mink</span></div><pre class="code">fn square(n: Int) -&gt; Int {
+      <div class="tabs"><input type="radio" name="tab" id="t1" checked aria-label="Hello"><input type="radio" name="tab" id="t2" aria-label="Read JSON"><input type="radio" name="tab" id="t3" aria-label="Hash and compress"><input type="radio" name="tab" id="t4" aria-label="Web server"><div class="tablist"><label for="t1">Hello</label><label for="t2">Read JSON</label><label for="t3">Hash and compress</label><label for="t4">Web server</label></div><div class="pane p1"><div class="card"><div class="cardhead"><span>hello.mink</span></div><pre class="code">fn square(n: Int) -&gt; Int {
     return n * n;
 }
 
@@ -149,6 +149,7 @@ fn main() -&gt; Int {
 200
 hello from mink</pre></div></div></div></div>
     </div>
+    <div class="strip"><a class="pill" href="releases.html"><b>v1.0.5</b><span>Latest</span></a><a href="https://github.com/p4inz-code/mink">GitHub</a></div>
   </section>
   <section><div class="wrap three"><div><h3>One .exe, nothing to install with it</h3><p>The compiler writes the Windows program itself. No linker to set up and no runtime to ship.</p></div><div><h3>Errors that explain themselves</h3><p>Each error has a code and a location. Run mink explain with the code to read what it means.</p></div><div><h3>A useful standard library</h3><p>Files, JSON, CSV, SQLite, an HTTP client and server, threads, regular expressions, hashing and compression.</p></div></div></section>
   <section><div class="wrap"><h2>Three steps to your first program</h2><ol class="three steplist"><li><h3>Install</h3><p>Run the setup file, or install with npm. No administrator rights needed.</p></li><li><h3>Write</h3><p>Save your code as hello.mink in any editor.</p></li><li><h3>Run or build</h3><p>mink run hello.mink runs it. mink build hello.mink writes a hello.exe you can give to anyone.</p></li></ol></div></section>
