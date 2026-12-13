@@ -51,6 +51,10 @@ pub trait Host {
     fn uninstall_location(&self) -> Result<Option<String>, String> {
         Err("not supported on this host".to_string())
     }
+    /// Downloads an `https` address and returns the bytes. Used only when the user asks for an update check.
+    fn fetch(&self, _url: &str) -> Result<Vec<u8>, String> {
+        Err("downloads are not supported on this host".to_string())
+    }
     /// Free space, in bytes, on the drive that holds `dir`.
     fn free_bytes(&self, _dir: &Path) -> Result<u64, String> {
         Err("not supported on this host".to_string())
@@ -173,6 +177,13 @@ impl Host for WindowsHost {
             .output()
             .map_err(|error| format!("could not start cmd.exe: {error}"))?;
         Ok(String::from_utf8_lossy(&output.stdout).trim().to_string())
+    }
+
+    fn fetch(&self, url: &str) -> Result<Vec<u8>, String> {
+        if !url.starts_with("https://") {
+            return Err("only https addresses are fetched".to_string());
+        }
+        crate::package::registry::fetch_web(url).map_err(|e| e.to_string())
     }
 
     fn free_bytes(&self, dir: &Path) -> Result<u64, String> {

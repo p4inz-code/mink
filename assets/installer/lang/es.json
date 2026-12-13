@@ -175,5 +175,16 @@
  "MINK {0} is now the default.": "MINK {0} es ahora la versión predeterminada.",
  "MINK {0} was removed.": "MINK {0} se quitó.",
  "Only one version is installed. To remove MINK itself, use Remove.": "Solo hay una versión instalada. Para quitar MINK por completo, usa Quitar.",
- "Several versions can live side by side. The default is the one that runs unless a project asks for another with a .mink-version file.": "Varias versiones pueden convivir. La predeterminada es la que se ejecuta, salvo que un proyecto pida otra con un archivo .mink-version."
+ "Several versions can live side by side. The default is the one that runs unless a project asks for another with a .mink-version file.": "Varias versiones pueden convivir. La predeterminada es la que se ejecuta, salvo que un proyecto pida otra con un archivo .mink-version.",
+ "Check for updates": "Buscar actualizaciones",
+ "This contacts GitHub only when you click Check now. Nothing is sent about you.": "Esto solo contacta con GitHub cuando haces clic en Comprobar ahora. No se envía nada sobre ti.",
+ "Check now": "Comprobar ahora",
+ "Checking...": "Comprobando...",
+ "Could not check: {0}": "No se pudo comprobar: {0}",
+ "You have the newest version ({0}).": "Tienes la versión más reciente ({0}).",
+ "MINK {0} is available. You have {1}.": "MINK {0} está disponible. Tienes la {1}.",
+ "Release page": "Página de la versión",
+ "Download and check": "Descargar y comprobar",
+ "Downloaded and checked: {0}. Close this window and run that file to update.": "Descargado y comprobado: {0}. Cierra esta ventana y ejecuta ese archivo para actualizar.",
+ "The download was refused: {0}": "Se rechazó la descarga: {0}"
 }

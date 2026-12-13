@@ -30,6 +30,7 @@ pub mod json;
 pub mod manifest;
 pub mod server;
 pub mod support;
+pub mod update;
 
 use std::io::Write;
 use std::net::TcpListener;

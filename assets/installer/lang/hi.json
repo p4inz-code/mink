@@ -175,5 +175,16 @@
  "MINK {0} is now the default.": "MINK {0} अब डिफ़ॉल्ट है।",
  "MINK {0} was removed.": "MINK {0} हटा दिया गया।",
  "Only one version is installed. To remove MINK itself, use Remove.": "सिर्फ़ एक संस्करण इंस्टॉल है। MINK को ही हटाने के लिए \"हटाएँ\" इस्तेमाल करें।",
- "Several versions can live side by side. The default is the one that runs unless a project asks for another with a .mink-version file.": "कई संस्करण साथ-साथ रह सकते हैं। डिफ़ॉल्ट वही चलता है जब तक कोई प्रोजेक्ट .mink-version फ़ाइल से दूसरा न माँगे।"
+ "Several versions can live side by side. The default is the one that runs unless a project asks for another with a .mink-version file.": "कई संस्करण साथ-साथ रह सकते हैं। डिफ़ॉल्ट वही चलता है जब तक कोई प्रोजेक्ट .mink-version फ़ाइल से दूसरा न माँगे।",
+ "Check for updates": "अपडेट जाँचें",
+ "This contacts GitHub only when you click Check now. Nothing is sent about you.": "यह GitHub से सिर्फ़ तब संपर्क करता है जब आप \"अभी जाँचें\" दबाते हैं। आपके बारे में कुछ नहीं भेजा जाता।",
+ "Check now": "अभी जाँचें",
+ "Checking...": "जाँच हो रही है...",
+ "Could not check: {0}": "जाँच नहीं हो सकी: {0}",
+ "You have the newest version ({0}).": "आपके पास सबसे नया संस्करण ({0}) है।",
+ "MINK {0} is available. You have {1}.": "MINK {0} उपलब्ध है। आपके पास {1} है।",
+ "Release page": "रिलीज़ पेज",
+ "Download and check": "डाउनलोड करें और जाँचें",
+ "Downloaded and checked: {0}. Close this window and run that file to update.": "डाउनलोड और जाँच पूरी: {0}। अपडेट करने के लिए इस विंडो को बंद करें और वह फ़ाइल चलाएँ।",
+ "The download was refused: {0}": "डाउनलोड अस्वीकार कर दिया गया: {0}"
 }

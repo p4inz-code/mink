@@ -305,6 +305,11 @@ fn read_location(location: &str) -> Result<Vec<u8>, RegistryError> {
     }
 }
 
+/// Downloads a web address with `curl.exe` (limits: 60 seconds, 64 MB).
+pub fn fetch_web(url: &str) -> Result<Vec<u8>, RegistryError> {
+    read_location(url)
+}
+
 fn join_location(base: &str, file: &str) -> String {
     if is_web(file) || Path::new(file).is_absolute() {
         return file.to_string();

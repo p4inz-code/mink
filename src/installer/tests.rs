@@ -1040,6 +1040,7 @@ struct SimHost {
     location: Mutex<Option<String>>,
     fail_scripts: bool,
     registrations: Mutex<Vec<Vec<String>>>,
+    fetches: Mutex<std::collections::HashMap<String, Vec<u8>>>,
 }
 
 impl SimHost {
@@ -1053,11 +1054,16 @@ impl SimHost {
             location: Mutex::new(Some(root.display().to_string())),
             fail_scripts: false,
             registrations: Mutex::new(Vec::new()),
+            fetches: Mutex::new(std::collections::HashMap::new()),
         }
     }
 }
 
 impl Host for SimHost {
+    fn fetch(&self, url: &str) -> Result<Vec<u8>, String> {
+        self.fetches.lock().unwrap().get(url).cloned().ok_or_else(|| format!("no such address: {url}"))
+    }
+
     fn run_script(&self, script: &Path, args: &[String]) -> Result<(i32, String), String> {
         if self.fail_scripts {
             return Ok((1, "boom".to_string()));
@@ -1810,6 +1816,52 @@ fn the_versions_page_lists_switches_and_removes_only_what_is_safe() {
     assert!(layout.version_dir("1.0.4").exists());
 
     assert_eq!(http(p, "POST", "/api/useversion", &[], "{\"version\":\"1.0.4\"}").status, 403, "the token is needed");
+    http(p, "POST", "/api/finish", &api(&running), "{}");
+    running.handle.join().unwrap();
+    let _ = fs::remove_dir_all(work);
+}
+
+#[test]
+fn the_update_check_downloads_only_a_file_whose_hash_matches() {
+    let (work, root, payload, host) = installed_sim("api_update");
+    let setup = b"pretend setup file".to_vec();
+    let hash = crate::package::sha256::hex_digest(&setup);
+    let base = "https://github.com/p4inz-code/mink/releases/download/v9.0.0/";
+    let feed = format!(
+        "{{\"tag_name\":\"v9.0.0\",\"html_url\":\"https://github.com/p4inz-code/mink/releases/tag/v9.0.0\",\"assets\":[         {{\"name\":\"mink-Setup-9.0.0.exe\",\"browser_download_url\":\"{base}mink-Setup-9.0.0.exe\"}},         {{\"name\":\"mink-Setup-9.0.0.exe.sha256\",\"browser_download_url\":\"{base}mink-Setup-9.0.0.exe.sha256\"}}]}}"
+    );
+    {
+        let mut map = host.fetches.lock().unwrap();
+        map.insert(update::FEED.to_string(), feed.into_bytes());
+        map.insert(format!("{base}mink-Setup-9.0.0.exe"), setup.clone());
+        map.insert(format!("{base}mink-Setup-9.0.0.exe.sha256"), format!("{hash}  mink-Setup-9.0.0.exe
+").into_bytes());
+    }
+    let host = Arc::new(host);
+    let running = start_server_with(host.clone(), Some(payload), root.clone());
+    let p = running.port;
+    let info = json::parse(&http(p, "GET", "/api/update", &api(&running), "").body).unwrap();
+    assert_eq!(info.get("latest").and_then(Value::as_str), Some("9.0.0"));
+    assert_eq!(info.get("newer").and_then(|v| v.as_bool()), Some(true));
+    assert_eq!(info.get("canDownload").and_then(|v| v.as_bool()), Some(true));
+    assert_eq!(http(p, "GET", "/api/update", &[], "").status, 403, "the token is needed");
+
+    let good = http(p, "POST", "/api/downloadupdate", &api(&running), "{}");
+    assert_eq!(good.status, 200, "{}", good.body);
+    let path = json::parse(&good.body).unwrap().get("path").and_then(Value::as_str).unwrap().to_string();
+    assert_eq!(fs::read(&path).unwrap(), setup, "the checked file was kept");
+    let _ = fs::remove_file(&path);
+
+    // A file that does not match its hash is refused and nothing is saved.
+    host.fetches.lock().unwrap().insert(format!("{base}mink-Setup-9.0.0.exe"), b"tampered".to_vec());
+    let bad = http(p, "POST", "/api/downloadupdate", &api(&running), "{}");
+    assert_eq!(bad.status, 502);
+    assert!(bad.body.contains("does not match its SHA-256"), "{}", bad.body);
+    assert!(!std::path::Path::new(&path).exists());
+
+    // A feed that cannot be reached is reported, not hidden.
+    host.fetches.lock().unwrap().remove(update::FEED);
+    assert_eq!(http(p, "GET", "/api/update", &api(&running), "").status, 502);
     http(p, "POST", "/api/finish", &api(&running), "{}");
     running.handle.join().unwrap();
     let _ = fs::remove_dir_all(work);

@@ -175,5 +175,16 @@
  "MINK {0} is now the default.": "MINK {0} est maintenant la version par défaut.",
  "MINK {0} was removed.": "MINK {0} a été supprimé.",
  "Only one version is installed. To remove MINK itself, use Remove.": "Une seule version est installée. Pour supprimer MINK lui-même, utilisez Supprimer.",
- "Several versions can live side by side. The default is the one that runs unless a project asks for another with a .mink-version file.": "Plusieurs versions peuvent coexister. La version par défaut est celle qui s’exécute, sauf si un projet en demande une autre avec un fichier .mink-version."
+ "Several versions can live side by side. The default is the one that runs unless a project asks for another with a .mink-version file.": "Plusieurs versions peuvent coexister. La version par défaut est celle qui s’exécute, sauf si un projet en demande une autre avec un fichier .mink-version.",
+ "Check for updates": "Rechercher des mises à jour",
+ "This contacts GitHub only when you click Check now. Nothing is sent about you.": "Cela ne contacte GitHub que lorsque vous cliquez sur Vérifier maintenant. Rien n’est envoyé à votre sujet.",
+ "Check now": "Vérifier maintenant",
+ "Checking...": "Vérification...",
+ "Could not check: {0}": "Vérification impossible : {0}",
+ "You have the newest version ({0}).": "Vous avez la version la plus récente ({0}).",
+ "MINK {0} is available. You have {1}.": "MINK {0} est disponible. Vous avez la {1}.",
+ "Release page": "Page de la version",
+ "Download and check": "Télécharger et vérifier",
+ "Downloaded and checked: {0}. Close this window and run that file to update.": "Téléchargé et vérifié : {0}. Fermez cette fenêtre et lancez ce fichier pour mettre à jour.",
+ "The download was refused: {0}": "Le téléchargement a été refusé : {0}"
 }

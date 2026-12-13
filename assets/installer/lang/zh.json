@@ -175,5 +175,16 @@
  "MINK {0} is now the default.": "MINK {0} 现在是默认版本。",
  "MINK {0} was removed.": "MINK {0} 已卸载。",
  "Only one version is installed. To remove MINK itself, use Remove.": "只安装了一个版本。要卸载 MINK 本身，请使用“卸载”。",
- "Several versions can live side by side. The default is the one that runs unless a project asks for another with a .mink-version file.": "多个版本可以并存。除非项目用 .mink-version 文件指定了其他版本，否则运行的是默认版本。"
+ "Several versions can live side by side. The default is the one that runs unless a project asks for another with a .mink-version file.": "多个版本可以并存。除非项目用 .mink-version 文件指定了其他版本，否则运行的是默认版本。",
+ "Check for updates": "检查更新",
+ "This contacts GitHub only when you click Check now. Nothing is sent about you.": "只有在你点击“立即检查”时才会联系 GitHub。不会发送任何关于你的信息。",
+ "Check now": "立即检查",
+ "Checking...": "正在检查...",
+ "Could not check: {0}": "无法检查：{0}",
+ "You have the newest version ({0}).": "你已是最新版本（{0}）。",
+ "MINK {0} is available. You have {1}.": "MINK {0} 可用。你当前是 {1}。",
+ "Release page": "发布页面",
+ "Download and check": "下载并校验",
+ "Downloaded and checked: {0}. Close this window and run that file to update.": "已下载并校验：{0}。请关闭此窗口并运行该文件来更新。",
+ "The download was refused: {0}": "下载被拒绝：{0}"
 }

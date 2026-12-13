@@ -234,7 +234,7 @@
   // Draw the current screen again after a language change.
   function redraw() {
     if (!state || busy) return;
-    const again = { welcome, license, location, options, maintenance: () => maintenance(), doctor: () => doctor(), versions: () => versions(), remove: () => confirmRemove() };
+    const again = { welcome, license, location, options, maintenance: () => maintenance(), doctor: () => doctor(), versions: () => versions(), update: () => updates(), remove: () => confirmRemove() };
     (again[screen] || welcome)();
   }
 
@@ -649,6 +649,7 @@
       h('div', { class: 'quick' },
         button(t('Check this install'), () => doctor(), 'small'),
         button(t('Versions'), () => versions(), 'small'),
+        button(t('Check for updates'), () => updates(), 'small'),
         button(t('Reinstall {0} from the setup files', state.version), license, 'small'),
         button(t('Remove MINK'), () => confirmRemove(true), 'small')),
       h('div', { class: 'spacer' }),
@@ -656,6 +657,50 @@
     );
     show('maintenance', [tk('Maintenance')], 0, children);
     sync();
+  }
+
+  // ---------------------------------------------------------------- the update check (only when asked)
+  function updates() {
+    const result = h('div', { class: 'quick', role: 'status' });
+    const out = h('div', {});
+    const note = (text, bad) => out.replaceChildren(h('div', { class: 'notice' + (bad ? ' bad' : '') }, h('span', { text })));
+    const check = async () => {
+      result.replaceChildren();
+      note(t('Checking...'));
+      let info;
+      try {
+        info = await call('/api/update');
+      } catch (error) {
+        note(t('Could not check: {0}', error.message), true);
+        return;
+      }
+      if (!info.newer) {
+        note(t('You have the newest version ({0}).', info.current));
+        return;
+      }
+      note(t('MINK {0} is available. You have {1}.', info.latest, info.current));
+      if (info.page) result.append(link(t('Release page'), info.page));
+      if (info.canDownload) {
+        result.append(button(t('Download and check'), async () => {
+          note(t('Checking...'));
+          try {
+            const got = await call('/api/downloadupdate', {});
+            note(t('Downloaded and checked: {0}. Close this window and run that file to update.', got.path));
+          } catch (error) {
+            note(t('The download was refused: {0}', error.message), true);
+          }
+        }, 'small'));
+      }
+    };
+    show('update', [tk('Check for updates')], 0, [
+      h('h1', { text: t('Check for updates') }),
+      h('p', { text: t('This contacts GitHub only when you click Check now. Nothing is sent about you.') }),
+      h('div', { class: 'quick' }, button(t('Check now'), check, 'small')),
+      out,
+      result,
+      h('div', { class: 'spacer' }),
+      h('div', { class: 'footer' }, button(t('Back'), () => maintenance()), button(t('Close'), closeWindow, 'primary')),
+    ]);
   }
 
   // ---------------------------------------------------------------- the Versions page

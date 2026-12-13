@@ -175,5 +175,16 @@
  "MINK {0} is now the default.": "MINK {0} が既定になりました。",
  "MINK {0} was removed.": "MINK {0} を削除しました。",
  "Only one version is installed. To remove MINK itself, use Remove.": "インストールされているバージョンは 1 つだけです。MINK 自体を削除するには「削除」を使ってください。",
- "Several versions can live side by side. The default is the one that runs unless a project asks for another with a .mink-version file.": "複数のバージョンを並べて置けます。プロジェクトが .mink-version ファイルで別のものを指定しない限り、既定のバージョンが実行されます。"
+ "Several versions can live side by side. The default is the one that runs unless a project asks for another with a .mink-version file.": "複数のバージョンを並べて置けます。プロジェクトが .mink-version ファイルで別のものを指定しない限り、既定のバージョンが実行されます。",
+ "Check for updates": "更新を確認",
+ "This contacts GitHub only when you click Check now. Nothing is sent about you.": "「今すぐ確認」をクリックしたときだけ GitHub に接続します。あなたに関する情報は送信されません。",
+ "Check now": "今すぐ確認",
+ "Checking...": "確認しています...",
+ "Could not check: {0}": "確認できませんでした：{0}",
+ "You have the newest version ({0}).": "最新のバージョン（{0}）をお使いです。",
+ "MINK {0} is available. You have {1}.": "MINK {0} が利用できます。現在は {1} です。",
+ "Release page": "リリースページ",
+ "Download and check": "ダウンロードして検証",
+ "Downloaded and checked: {0}. Close this window and run that file to update.": "ダウンロードして検証しました：{0}。このウィンドウを閉じて、そのファイルを実行すると更新できます。",
+ "The download was refused: {0}": "ダウンロードは拒否されました：{0}"
 }

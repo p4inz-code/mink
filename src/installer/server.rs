@@ -18,6 +18,7 @@ use super::doctor::{self, Check, Risk, State};
 use super::engine::{self, Choices, InstallError, Layout, Progress, Record};
 use super::fixes;
 use super::support;
+use super::update;
 use super::flow::{self, InstallRequest};
 use super::host::Host;
 use super::json::{self, Value};
@@ -560,6 +561,36 @@ impl Server {
                     Some("Careful") => json_reply(stream, "200 OK", &self.fix_group(Risk::Careful)),
                     Some("Risky") => json_reply(stream, "200 OK", &self.fix_group(Risk::Risky)),
                     _ => error_reply(stream, "400 Bad Request", "the request was not understood"),
+                }
+            }
+            ("GET", "/api/update") => match update::latest(self.host.as_ref()) {
+                Ok(release) => {
+                    let newer = update::is_newer(&self.config.version, &release.version);
+                    json_reply(
+                        stream,
+                        "200 OK",
+                        &Value::object(vec![
+                            ("current", Value::text(self.config.version.clone())),
+                            ("latest", Value::text(release.version.clone())),
+                            ("newer", Value::Bool(newer)),
+                            ("page", Value::text(release.page.clone())),
+                            ("canDownload", Value::Bool(release.setup.is_some())),
+                        ]),
+                    );
+                }
+                Err(error) => error_reply(stream, "502 Bad Gateway", &error),
+            },
+            ("POST", "/api/downloadupdate") => {
+                let folder = std::env::temp_dir().join("mink-update");
+                let done = update::latest(self.host.as_ref()).and_then(|release| {
+                    if !update::is_newer(&self.config.version, &release.version) {
+                        return Err("there is no newer version to download".to_string());
+                    }
+                    update::download(self.host.as_ref(), &release, &folder)
+                });
+                match done {
+                    Ok(path) => json_reply(stream, "200 OK", &Value::object(vec![("path", Value::text(path.display().to_string()))])),
+                    Err(error) => error_reply(stream, "502 Bad Gateway", &error),
                 }
             }
             ("GET", "/api/versions") => {
