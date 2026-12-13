@@ -361,8 +361,15 @@ fn main() -> Int {
     }
 
     // ---- local TCP loopback ----------------------------------------------
-    let port = 41000 + (pid % 15000);
-    let srv = net_listen_on("127.0.0.1", port, 4);
+    // Windows reserves some ports and others may be busy, so try a few before giving up.
+    let mut port = 41000 + (pid % 15000);
+    let mut srv = net_listen_on("127.0.0.1", port, 4);
+    let mut tries = 0;
+    while srv <= 0 && tries < 40 {
+        tries = tries + 1;
+        port = 41000 + ((port - 41000 + 997) % 15000);
+        srv = net_listen_on("127.0.0.1", port, 4);
+    }
     let mut net_code = -2;
     if srv > 0 {
         let cli = net_dial("127.0.0.1", port);

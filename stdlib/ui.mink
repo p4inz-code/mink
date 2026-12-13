@@ -735,6 +735,7 @@ fn ui_window(title: Str, width: Int, height: Int) -> Int {
     rt_mem_store(st + UI_S_COUNT, 0);
     rt_mem_store(st + UI_S_HOVER, 0 - 1);
     rt_mem_store(st + UI_S_PRESSED, 0 - 1);
+    rt_mem_store(st + UI_S_FOCUS, 0 - 1);
     rt_mem_store(st + UI_S_WIDTH, width);
     rt_mem_store(st + UI_S_HEIGHT, height);
     rt_mem_store(st + UI_S_TITLE, rt_ptr_to_int(rt_to_cstr(title)));

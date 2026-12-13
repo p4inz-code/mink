@@ -7,6 +7,7 @@ All notable changes to MINK. The newest release is first.
 ### Added
 - The setup window stays usable in Windows high-contrast mode, and the prepared winget manifest now carries the hash of the published setup file (the earlier one did not, so a winget install would have failed).
 - **`pub` now means something.** In a module that marks any declaration `pub`, naming an unmarked one as `module::name` or in `use` is an error. Modules with no `pub` behave as before. Unqualified names are still shared by all modules.
+- Fixed: a `mod ui` window ended with E-R05 if a key was pressed before anything had been clicked. Found by flooding the example windows with messages.
 - **Debugging.** `mink build --debug` writes a `.pdb`, so Visual Studio, VS Code (C/C++ extension) and WinDbg can stop on lines of MINK source, step through them and show the call stack. Variables are not recorded yet. See `docs/toolchain/DEBUGGING.md`.
 - Website rebuilt: a home page modelled on nodejs.org, a release centre generated from the published releases, a report form that fills in the GitHub issue forms, a support page, and seven languages. It is built and checked on every push to main.
 - **Callbacks.** `rt_callback(function, argument_count)` hands Windows a function address that calls your MINK
