@@ -18,6 +18,8 @@ All notable changes to MINK. The newest release is first.
 
 - **`mod cli`: command-line arguments.** `cli_has("--verbose")`, `cli_option("--out", "default.txt")` for
   `--out value` and `--out=value`, `cli_positional(n)` and the counts. Example: `examples/cli_args`.
+- **`mod ini`: settings files.** `ini_get`, `ini_has`, `ini_get_int` and `ini_set` read and edit `key = value` files with
+  `[sections]` and comments, keeping the rest of the text as it was. Example: `examples/ini_config`.
 
 ### Changed
 - **Less manual memory for strings.** A function that only reads a string can take `&Str`, and the runtime intrinsics

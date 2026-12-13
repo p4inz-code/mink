@@ -1235,3 +1235,18 @@ new string you free with `rt_str_free`. The example is `examples/cli_args`.
 
 A value that follows an option as a separate argument (`--level 3`) is also counted as a positional argument. Use the
 `--level=3` form when positional arguments are mixed with options.
+
+## 29. Settings files (`mod ini`)
+
+Added in MINK 1.1. Reads and edits the `key = value` settings format (with `[sections]`, and comments starting with `;` or
+`#`). Keys before the first section belong to the section named `""`. Every `Str` argument is consumed by the call and every
+`Str` result is a new string. The example is `examples/ini_config`.
+
+| Function | What it does |
+| --- | --- |
+| `ini_get(text, section, key, fallback) -> Str` | The value, or `fallback` when the key is not there. Values are trimmed and one pair of double quotes is removed. The first match wins. |
+| `ini_has(text, section, key) -> Bool` | Whether the key is there. |
+| `ini_get_int(text, section, key, fallback) -> Int` | The value as a whole number (a leading `-` is allowed), or `fallback` when the key is missing or is not a number. |
+| `ini_set(text, section, key, value) -> Str` | The text with the key set: replaced when it exists, added at the end of its section when it does not, and the section added at the end of the text when that is missing. The rest of the text is kept as it was. |
+
+Names are compared exactly (capital letters matter).

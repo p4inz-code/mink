@@ -1,0 +1,26 @@
+// Reads and edits settings in the INI format with `mod ini`.
+mod ini;
+
+fn main() -> Int {
+    let text = rt_str_concat("; settings\nname = MINK\n[window]\nwidth = 800\ntitle = \"My app\"\n\n[paths]\nhome = C:\\Users\\me\n[numbers]\nneg = -5\nbad = abc\n", "");
+    let name = ini_get(rt_str_concat(text, ""), "", "name", "none");
+    rt_print_str(name);
+    rt_str_free(name);
+    rt_print_int(ini_get_int(rt_str_concat(text, ""), "window", "width", 0 - 1));
+    let title = ini_get(rt_str_concat(text, ""), "window", "title", "");
+    rt_print_str(title);
+    rt_str_free(title);
+    rt_print_int(ini_get_int(rt_str_concat(text, ""), "window", "height", 600));
+    if ini_has(rt_str_concat(text, ""), "paths", "home") {
+        rt_print_str("has home");
+    }
+    rt_print_int(ini_get_int(rt_str_concat(text, ""), "numbers", "neg", 0));
+    rt_print_int(ini_get_int(rt_str_concat(text, ""), "numbers", "bad", 42));
+    let changed = ini_set(rt_str_concat(text, ""), "window", "width", "1024");
+    let added_key = ini_set(changed, "window", "fullscreen", "no");
+    let added_section = ini_set(added_key, "net", "port", "8080");
+    rt_print_str(added_section);
+    rt_str_free(added_section);
+    rt_str_free(text);
+    return 0;
+}
