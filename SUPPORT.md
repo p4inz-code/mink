@@ -16,3 +16,7 @@
 Security problems go through [SECURITY.md](SECURITY.md), not a public issue.
 
 MINK is made by one person. Replies can take a few days.
+
+**Where to ask:** open an issue first. It is the best route: the answer helps everyone who hits the same problem, and it is
+where MINK looks first. Email is only for major matters that do not belong in public (security, legal); for those use
+the address in [SECURITY.md](SECURITY.md).
