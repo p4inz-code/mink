@@ -51,6 +51,13 @@ struct FakeHost {
     elevated: bool,
     script_code: i32,
     script_text: String,
+    user_path: Mutex<Option<String>>,
+    machine_path: Option<String>,
+    owner: Option<String>,
+    icon: Option<String>,
+    location: Option<String>,
+    free: u64,
+    version_text: Option<String>,
 }
 
 impl Host for FakeHost {
@@ -69,6 +76,27 @@ impl Host for FakeHost {
     }
     fn is_elevated(&self) -> bool {
         self.elevated
+    }
+    fn user_path(&self) -> Result<Option<String>, String> {
+        Ok(self.user_path.lock().unwrap().clone())
+    }
+    fn machine_path(&self) -> Result<Option<String>, String> {
+        Ok(self.machine_path.clone())
+    }
+    fn file_type_owner(&self) -> Result<Option<String>, String> {
+        Ok(self.owner.clone())
+    }
+    fn file_type_icon(&self) -> Result<Option<String>, String> {
+        Ok(self.icon.clone())
+    }
+    fn uninstall_location(&self) -> Result<Option<String>, String> {
+        Ok(self.location.clone())
+    }
+    fn free_bytes(&self, _dir: &Path) -> Result<u64, String> {
+        Ok(self.free)
+    }
+    fn run_version(&self, _exe: &Path) -> Result<String, String> {
+        self.version_text.clone().ok_or_else(|| "does not run".to_string())
     }
 }
 
@@ -760,4 +788,240 @@ fn a_hostile_version_file_never_reaches_the_launcher_path() {
     std::fs::write(dir.join("default-version.txt"), "..\\..\\evil\n").unwrap();
     assert_eq!(default_version(&Layout::new(&dir)), None);
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+// -------------------------------------------------------------------- doctor
+
+use super::doctor::{self, Check, FixId, Group, Risk, State};
+
+/// A host that reports a healthy machine for the install in `root`.
+fn healthy_host(root: &Path) -> FakeHost {
+    let layout = Layout::new(root);
+    FakeHost {
+        user_path: Mutex::new(Some(format!("C:\\Tools;{}", layout.bin_dir().display()))),
+        machine_path: Some("C:\\Windows\\System32".to_string()),
+        owner: Some("MINK.SourceFile".to_string()),
+        icon: Some(layout.kit_dir().join("mink-app.ico").display().to_string()),
+        location: Some(root.display().to_string()),
+        free: 5_000_000_000,
+        version_text: Some("mink 1.0.5".to_string()),
+        ..FakeHost::default()
+    }
+}
+
+fn installed(label: &str) -> (PathBuf, PathBuf, FakeHost) {
+    let work = scratch(label);
+    let payload = make_payload(&work, "1.0.5");
+    let root = work.join("MINK");
+    flow::perform_install(&payload, &request(&root, Choices::defaults()), &FakeHost::default(), &mut Quiet).unwrap();
+    let host = healthy_host(&root);
+    (work, root, host)
+}
+
+fn find<'a>(checks: &'a [Check], id: &str) -> &'a Check {
+    checks.iter().find(|c| c.id == id).unwrap_or_else(|| panic!("no check {id} in {:?}", checks.iter().map(|c| c.id).collect::<Vec<_>>()))
+}
+
+#[test]
+fn a_healthy_install_has_no_warnings() {
+    let (work, root, host) = installed("doc_ok");
+    let checks = doctor::run(&Layout::new(&root), &host);
+    let bad: Vec<_> = checks.iter().filter(|c| c.state != State::Ok).map(|c| (c.id, c.detail.clone())).collect();
+    assert!(bad.is_empty(), "{bad:?}");
+    assert_eq!(doctor::worst(&checks), State::Ok);
+    let _ = fs::remove_dir_all(work);
+}
+
+#[test]
+fn a_missing_record_is_a_problem_and_can_be_rewritten() {
+    let (work, root, host) = installed("doc_record");
+    let layout = Layout::new(&root);
+    fs::remove_file(layout.record_path()).unwrap();
+    let c = doctor::run(&layout, &host);
+    let check = find(&c, "files.record");
+    assert_eq!(check.state, State::Problem);
+    assert_eq!(check.fix.as_ref().unwrap().id, FixId::RewriteRecord);
+    assert_eq!(check.fix.as_ref().unwrap().risk, Risk::Safe);
+    let _ = fs::remove_dir_all(work);
+}
+
+#[test]
+fn a_changed_or_missing_program_file_is_found_by_name() {
+    let (work, root, host) = installed("doc_files");
+    let layout = Layout::new(&root);
+    fs::write(layout.version_dir("1.0.5").join("stdlib").join("json.mink"), "tampered").unwrap();
+    fs::remove_file(layout.version_dir("1.0.5").join("stdlib").join("math.mink")).unwrap();
+    let c = doctor::run(&layout, &host);
+    let check = find(&c, "files.versions");
+    assert_eq!(check.state, State::Problem);
+    assert!(check.detail.contains("json.mink was changed"), "{}", check.detail);
+    assert!(check.detail.contains("math.mink is missing"), "{}", check.detail);
+    assert_eq!(check.fix.as_ref().unwrap().id, FixId::ReinstallFromPayload);
+    assert_eq!(check.group, Group::Files);
+    let _ = fs::remove_dir_all(work);
+}
+
+#[test]
+fn a_missing_version_folder_is_found() {
+    let (work, root, host) = installed("doc_vfolder");
+    let layout = Layout::new(&root);
+    fs::remove_dir_all(layout.version_dir("1.0.5")).unwrap();
+    let c = doctor::run(&layout, &host);
+    assert_eq!(find(&c, "files.versions").state, State::Problem);
+    assert!(find(&c, "files.versions").detail.contains("missing version folder"));
+    assert_eq!(find(&c, "files.default").state, State::Problem);
+    let _ = fs::remove_dir_all(work);
+}
+
+#[test]
+fn a_bad_default_version_can_be_reset_to_the_newest() {
+    let (work, root, host) = installed("doc_default");
+    let layout = Layout::new(&root);
+    fs::write(layout.default_path(), "9.9.9\n").unwrap();
+    let c = doctor::run(&layout, &host);
+    let check = find(&c, "files.default");
+    assert_eq!(check.state, State::Problem);
+    assert_eq!(check.fix.as_ref().unwrap().id, FixId::SetDefault);
+    fs::remove_file(layout.default_path()).unwrap();
+    let c = doctor::run(&layout, &host);
+    assert!(find(&c, "files.default").detail.contains("missing"));
+    let _ = fs::remove_dir_all(work);
+}
+
+#[test]
+fn a_launcher_that_is_missing_or_different_is_reported() {
+    let (work, root, host) = installed("doc_launcher");
+    let layout = Layout::new(&root);
+    fs::write(layout.shim(), "something else").unwrap();
+    let c = doctor::run(&layout, &host);
+    let check = find(&c, "files.launcher");
+    assert_eq!(check.state, State::Warning);
+    assert_eq!(check.fix.as_ref().unwrap().id, FixId::RestoreLauncher);
+    fs::remove_file(layout.shim()).unwrap();
+    let c = doctor::run(&layout, &host);
+    assert_eq!(find(&c, "files.launcher").state, State::Problem);
+    assert_eq!(find(&c, "other.runs").state, State::Problem);
+    let _ = fs::remove_dir_all(work);
+}
+
+#[test]
+fn a_launcher_that_will_not_run_is_a_problem() {
+    let (work, root, mut host) = installed("doc_runs");
+    host.version_text = None;
+    let c = doctor::run(&Layout::new(&root), &host);
+    assert_eq!(find(&c, "other.runs").state, State::Problem);
+    let _ = fs::remove_dir_all(work);
+}
+
+#[test]
+fn path_missing_duplicated_or_not_wanted() {
+    let (work, root, host) = installed("doc_path");
+    let layout = Layout::new(&root);
+    let bin = layout.bin_dir().display().to_string();
+    *host.user_path.lock().unwrap() = Some("C:\\Tools".to_string());
+    let c = doctor::run(&layout, &host);
+    let check = find(&c, "windows.path");
+    assert_eq!(check.state, State::Problem);
+    assert_eq!(check.fix.as_ref().unwrap().id, FixId::AddToPath);
+    assert_eq!(check.fix.as_ref().unwrap().risk, Risk::Careful);
+    *host.user_path.lock().unwrap() = Some(format!("{bin};C:\\Tools;{bin}\\"));
+    let c = doctor::run(&layout, &host);
+    assert_eq!(find(&c, "windows.path").state, State::Warning);
+    assert!(find(&c, "windows.path").detail.contains("2 times"));
+    let _ = fs::remove_dir_all(work);
+}
+
+#[test]
+fn another_mink_earlier_on_the_path_is_found_with_every_action() {
+    let (work, root, host) = installed("doc_shadow");
+    let layout = Layout::new(&root);
+    let other = work.join("old mink");
+    fs::create_dir_all(&other).unwrap();
+    fs::write(other.join("mink.exe"), "MZ old").unwrap();
+    *host.user_path.lock().unwrap() = Some(format!("{};{}", other.display(), layout.bin_dir().display()));
+    let c = doctor::run(&layout, &host);
+    let shadow = find(&c, "windows.shadow");
+    assert_eq!(shadow.state, State::Warning);
+    assert!(shadow.detail.contains("old mink"));
+    assert_eq!(shadow.fix.as_ref().unwrap().id, FixId::MovePathFirst);
+    let copy = find(&c, "windows.shadow_copy");
+    assert_eq!(copy.fix.as_ref().unwrap().risk, Risk::Risky);
+    assert_eq!(copy.fix.as_ref().unwrap().id, FixId::RemoveOtherCopy(other.join("mink.exe")));
+
+    // After ours it is only a note.
+    *host.user_path.lock().unwrap() = Some(format!("{};{}", layout.bin_dir().display(), other.display()));
+    let c = doctor::run(&layout, &host);
+    assert_eq!(find(&c, "windows.shadow").state, State::Ok);
+    assert!(find(&c, "windows.shadow").detail.contains("after this one"));
+    let _ = fs::remove_dir_all(work);
+}
+
+#[test]
+fn a_machine_path_mink_always_wins_so_there_is_no_reorder_fix() {
+    let (work, root, mut host) = installed("doc_machine");
+    let layout = Layout::new(&root);
+    let other = work.join("machine mink");
+    fs::create_dir_all(&other).unwrap();
+    fs::write(other.join("mink.exe"), "MZ").unwrap();
+    host.machine_path = Some(other.display().to_string());
+    let c = doctor::run(&layout, &host);
+    let shadow = find(&c, "windows.shadow");
+    assert_eq!(shadow.state, State::Warning);
+    assert!(shadow.fix.is_none(), "reordering the user PATH cannot beat the machine PATH");
+    let _ = fs::remove_dir_all(work);
+}
+
+#[test]
+fn the_file_type_is_checked_for_owner_and_icon() {
+    let (work, root, mut host) = installed("doc_type");
+    let layout = Layout::new(&root);
+    host.owner = None;
+    let c = doctor::run(&layout, &host);
+    assert_eq!(find(&c, "windows.file_type").state, State::Problem);
+    assert_eq!(find(&c, "windows.file_type").fix.as_ref().unwrap().id, FixId::RegisterFileType);
+    host.owner = Some("Other.App".to_string());
+    assert_eq!(find(&doctor::run(&layout, &host), "windows.file_type").state, State::Warning);
+    host.owner = Some("MINK.SourceFile".to_string());
+    host.icon = Some(work.join("gone.ico").display().to_string());
+    assert_eq!(find(&doctor::run(&layout, &host), "windows.file_type").state, State::Problem);
+    host.icon = None;
+    assert_eq!(find(&doctor::run(&layout, &host), "windows.file_type").state, State::Warning);
+    let _ = fs::remove_dir_all(work);
+}
+
+#[test]
+fn the_apps_entry_is_checked_for_presence_and_location() {
+    let (work, root, mut host) = installed("doc_apps");
+    let layout = Layout::new(&root);
+    host.location = None;
+    let c = doctor::run(&layout, &host);
+    assert_eq!(find(&c, "windows.apps_entry").state, State::Problem);
+    assert_eq!(find(&c, "windows.apps_entry").fix.as_ref().unwrap().id, FixId::WriteAppsEntry);
+    host.location = Some("D:\\Somewhere\\Else".to_string());
+    assert_eq!(find(&doctor::run(&layout, &host), "windows.apps_entry").state, State::Warning);
+    let _ = fs::remove_dir_all(work);
+}
+
+#[test]
+fn low_disk_space_is_a_warning() {
+    let (work, root, mut host) = installed("doc_space");
+    host.free = 10 * 1024 * 1024;
+    let c = doctor::run(&Layout::new(&root), &host);
+    assert_eq!(find(&c, "other.space").state, State::Warning);
+    assert!(find(&c, "other.space").detail.contains("10 MB"));
+    let _ = fs::remove_dir_all(work);
+}
+
+#[test]
+fn a_folder_with_no_install_reports_problems_and_changes_nothing() {
+    let work = scratch("doc_none");
+    let root = work.join("MINK");
+    let host = healthy_host(&root);
+    let before: Vec<_> = fs::read_dir(&work).unwrap().map(|e| e.unwrap().path()).collect();
+    let c = doctor::run(&Layout::new(&root), &host);
+    assert_eq!(find(&c, "files.record").state, State::Problem);
+    assert_eq!(doctor::worst(&c), State::Problem);
+    let after: Vec<_> = fs::read_dir(&work).unwrap().map(|e| e.unwrap().path()).collect();
+    assert_eq!(before, after, "the doctor only looks");
+    let _ = fs::remove_dir_all(work);
 }

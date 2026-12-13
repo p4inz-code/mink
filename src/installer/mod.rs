@@ -21,6 +21,7 @@
 //! administrator, 4 MINK is in use, 6 folder not allowed, 7 damaged installer
 //! files, 8 cancelled.
 
+pub mod doctor;
 pub mod engine;
 pub mod flow;
 pub mod host;
