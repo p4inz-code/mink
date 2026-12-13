@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action https://github.com; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>6. Le travail courant | MINK</title>
+<meta name="description" content="6. Le travail courant">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/fr/doc-learn-06.html">
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg">
+<link rel="preload" href="../fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK"><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">Apprendre</a>
+      <a href="examples.html">Exemples</a>
+      <a href="releases.html">Versions</a>
+      <a href="../docs.html">Documentation</a>
+      <a href="support.html">Aide</a>
+      <a class="cta" href="download.html">Télécharger</a>
+    </nav>
+    <details class="lang"><summary aria-label="Langue">FR</summary><div><a href="../support.html" lang="en">English</a><a href="../zh/support.html" lang="zh">中文</a><a href="../es/support.html" lang="es">Español</a><a href="../fr/support.html" lang="fr" aria-current="true">Français</a><a href="../de/support.html" lang="de">Deutsch</a><a href="../ja/support.html" lang="ja">日本語</a><a href="../pt/support.html" lang="pt">Português</a></div></details>
+    <details class="menu">
+      <summary aria-label="Menu"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">Apprendre</a>
+        <a href="examples.html">Exemples</a>
+        <a href="releases.html">Versions</a>
+        <a href="../docs.html">Documentation</a>
+        <a href="support.html">Aide</a>
+        <a class="cta" href="download.html">Télécharger</a>
+      </div>
+    </details>
+  </div>
+</header>
+<p class="unreviewed wrap">Cette traduction n’a pas encore été relue par un locuteur natif. Vous pouvez aider à l’améliorer.</p>
+
+<main id="main">
+  <div class="wrap docs-layout">
+    <aside class="docs-side" aria-label="Le cours complet">
+      <a class="docs-home" href="learn.html">Le cours complet</a>
+      <nav><ul><li><a href="doc-learn-01.html">1. Votre premier programme</a></li><li><a href="doc-learn-02.html">2. Valeurs, décisions, boucles et fonctions</a></li><li><a href="doc-learn-03.html">3. Texte et mémoire</a></li><li><a href="doc-learn-04.html">4. Vos propres types</a></li><li><a href="doc-learn-05.html">5. Collections et modules</a></li><li><a href="doc-learn-06.html">6. Le travail courant</a></li><li><a href="doc-learn-07.html">7. MINK avancé</a></li><li><a href="doc-learn-08.html">8. Travailler comme un professionnel</a></li></ul></nav>
+    </aside>
+    <article class="docs-body prose">
+<h1 id="6-le-travail-courant">6. Le travail courant</h1>
+<p>Beaucoup de fonctions de la bibliothèque <strong>prennent</strong> le texte que vous leur passez. S’il vous le faut encore, donnez-leur une copie avec <code>rt_str_concat(text, "")</code>.</p>
+<h2 id="texte">Texte</h2>
+<div class="card has-copy"><pre class="code">mod strings;
+
+fn show(value: Bool) {
+    let text = rt_str_from_bool(value);
+    rt_print_str(text);
+    rt_str_free(text);
+}
+
+fn main() {
+    let raw = rt_str_concat("  Hello, World  ", "");
+    let clean = str_trim(raw);
+    let loud = str_to_upper(rt_str_concat(clean, ""));
+    rt_print_str(clean);
+    rt_print_str(loud);
+    rt_str_free(loud);
+    let found = str_contains(clean, "World");
+    show(found.0);
+    let swapped = str_replace_all(found.1, "World", "MINK");
+    rt_print_str(swapped);
+    rt_str_free(swapped);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">Hello, World
+HELLO, WORLD
+true
+Hello, MINK
+</pre></div>
+<h2 id="mathmatiques">Mathématiques</h2>
+<div class="card has-copy"><pre class="code">mod math;
+
+fn main() {
+    rt_print_int(math_pow(2, 16));
+    rt_print_int(math_isqrt(144));
+    rt_print_int(math_gcd(84, 36));
+    rt_print_int(math_clamp(120, 0, 100));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">65536
+12
+12
+100
+</pre></div>
+<h2 id="fichiers">Fichiers</h2>
+<p>Écrire, lire, puis supprimer. Le texte lu est à vous de libérer.</p>
+<div class="card has-copy"><pre class="code">mod filesystem;
+
+fn show(value: Bool) {
+    let text = rt_str_from_bool(value);
+    rt_print_str(text);
+    rt_str_free(text);
+}
+
+fn main() {
+    fs_write("note.txt", "remember the milk");
+    show(fs_exists("note.txt"));
+    let body = fs_read("note.txt");
+    rt_print_str(body);
+    rt_str_free(body);
+    fs_remove_file("note.txt");
+    show(fs_exists("note.txt"));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">true
+remember the milk
+false
+</pre></div>
+<h2 id="json">JSON</h2>
+<p>Le document analysé vit dans un bloc de mémoire que vous fournissez, appelé arène.</p>
+<div class="card has-copy"><pre class="code">mod json;
+
+fn main() {
+    let arena = rt_alloc(65536);
+    let doc = json_parse("{\"name\":\"mink\",\"workers\":4}", arena);
+    let name = json_as_str(arena, json_obj_get_val(arena, doc, 0));
+    rt_print_str(name);
+    rt_str_free(name);
+    rt_print_int(json_as_int(arena, json_obj_get_val(arena, doc, 1)));
+    rt_free(arena);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">mink
+4
+</pre></div>
+<h2 id="arguments-de-la-ligne-de-commande">Arguments de la ligne de commande</h2>
+<div class="card has-copy"><pre class="code">mod cli;
+
+fn main() {
+    if cli_has("--verbose") {
+        rt_print_str("verbose");
+    }
+    let out = cli_option("--out", "result.txt");
+    rt_print_str(out);
+    rt_str_free(out);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">result.txt
+</pre></div>
+<p>Essayez <code>mink build</code> puis <code>.\main.exe --verbose --out data.txt</code>. <code>mod cli</code> arrive avec la version qui suit la 1.0.5.</p>
+<h2 id="nombres-alatoires-et-vrifications">Nombres aléatoires et vérifications</h2>
+<p>Une graine rend les nombres aléatoires reproductibles. <code>assert</code> arrête le programme quand une chose n’est pas vraie.</p>
+<div class="card has-copy"><pre class="code">mod random;
+mod assert;
+
+fn main() {
+    random_seed(7);
+    let a = random_int(1, 100);
+    random_seed(7);
+    let b = random_int(1, 100);
+    assert_eq_int(a, b);
+    rt_print_str("repeatable");
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">repeatable
+</pre></div>
+<h2 id="lancer-un-autre-programme">Lancer un autre programme</h2>
+<div class="card has-copy"><pre class="code">mod process;
+
+fn main() {
+    let code = process_run("cmd /c echo from another program");
+    rt_print_int(code);
+    rt_print_str(process_stdout());
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">0
+from another program
+</pre></div>
+<p>Suite : <a href="doc-learn-07.html">MINK avancé</a>.</p>
+
+    </article>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>Des programmes Windows natifs à partir d’un code court et lisible.</div></div>
+      <div><h4>Apprendre</h4><ul><li><a href="learn.html">Apprendre</a></li><li><a href="examples.html">Exemples</a></li><li><a href="../docs.html">Documentation</a></li><li><a href="../faq.html">FAQ</a></li><li><a href="../benchmarks.html">Performances</a></li></ul></div>
+      <div><h4>Projet</h4><ul><li><a href="download.html">Télécharger</a></li><li><a href="releases.html">Versions</a></li><li><a href="report.html">Signaler un problème</a></li><li><a href="support.html">Aide</a></li><li><a href="https://github.com/p4inz-code/mink">Code source sur GitHub</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">Journal des changements</a></li></ul></div>
+      <div><h4>Aussi par P4inz</h4><ul><li><a href="https://atharvapatil.tech">Portfolio</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>Mentions légales</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Licence Apache 2.0</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">Avis et crédits</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">Sécurité</a></li><li><a href="../brand.html">Identité</a></li></ul></div>
+    </div>
+    <div class="credit">Ce site est généré par un programme écrit en MINK. Aucun cookie, aucun traceur, rien n’est chargé depuis d’autres sites.<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a>, P4inz Interactive Labs. MINK et son logo appartiennent à leur créateur. Atkinson Hyperlegible Next, Familjen Grotesk, IBM Plex Mono: SIL Open Font License 1.1 (<a href="../fonts/OFL-AtkinsonHyperlegibleNext.txt">1</a>, <a href="../fonts/OFL-FamiljenGrotesk.txt">2</a>, <a href="../fonts/OFL-IBMPlexMono.txt">3</a>).</div>
+  </div>
+</footer>
+<script src="../site.js" defer></script>
+
+<script src="../site.js" defer></script>
+</body>
+</html>

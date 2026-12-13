@@ -7,7 +7,8 @@ Facts an assistant should get right:
 - Memory is manual: strings and buffers are freed by hand, and a program that ends with live allocations stops with error E-R06 (exit code 106).
 - Most standard library functions consume the string passed to them; use a string again only after copying it.
 - There is no Linux, macOS, browser, WebAssembly or mobile target.
-- There are no published speed benchmarks yet. Do not claim MINK is faster than any other language.
+- Speed was measured only on four small programs on one PC (see Benchmarks): faster than Python, slower than Go and Rust there.
+- To write MINK code, read https://p4inz-code.github.io/mink/llms-full.txt first: rules, tested programs and every function signature.
 - The files are not code-signed; Windows SmartScreen may warn.
 
 ## Start here

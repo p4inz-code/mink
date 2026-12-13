@@ -143,6 +143,7 @@ try {
             if ($LASTEXITCODE -ne 0) { throw "sitegen failed on $dir$page" }
         }
         Write-Host "built $code ($($pages.Count) pages)"
+        if ($code -ne 'en') { Write-Text (Join-Path $gen "course_$code.data") (($data -join "`n") + "`n") }
     }
 
     # English-only pages share the English header and footer. Their data file is also used by build_docs.ps1.
@@ -165,6 +166,14 @@ try {
     Write-Text (Join-Path $gen 'site.en.data') (($english -join "`n") + "`n")
 
     & (Join-Path $PSScriptRoot 'build_docs.ps1') -Mink $Mink
+    & (Join-Path $PSScriptRoot 'build_agent_file.ps1')
+    foreach ($code in @($languages.Keys | Where-Object { $_ -ne 'en' })) {
+        # The page's own words, with a language menu that points at the same chapter in the others.
+        $file = Join-Path $gen "course_$code.data"
+        & (Join-Path $PSScriptRoot 'build_course.ps1') -Code $code -DataFile $file
+        Remove-Item $file -Force
+        Write-Host "built the course in $code"
+    }
     foreach ($tpl in Get-ChildItem site\src -Filter *.tpl.html) {
         $name = $tpl.Name -replace '\.tpl\.html$', '.html'
         & .\testapps\sitegen\main.exe "site\src\$($tpl.Name)" site\src\gen\site.en.data "site\$name" | Out-Null

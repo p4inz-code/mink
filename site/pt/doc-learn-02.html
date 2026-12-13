@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action https://github.com; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2. Valores, decisões, laços e funções | MINK</title>
+<meta name="description" content="2. Valores, decisões, laços e funções">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/pt/doc-learn-02.html">
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg">
+<link rel="preload" href="../fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK"><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">Aprender</a>
+      <a href="examples.html">Exemplos</a>
+      <a href="releases.html">Versões</a>
+      <a href="../docs.html">Documentação</a>
+      <a href="support.html">Ajuda</a>
+      <a class="cta" href="download.html">Baixar</a>
+    </nav>
+    <details class="lang"><summary aria-label="Idioma">PT</summary><div><a href="../support.html" lang="en">English</a><a href="../zh/support.html" lang="zh">中文</a><a href="../es/support.html" lang="es">Español</a><a href="../fr/support.html" lang="fr">Français</a><a href="../de/support.html" lang="de">Deutsch</a><a href="../ja/support.html" lang="ja">日本語</a><a href="../pt/support.html" lang="pt" aria-current="true">Português</a></div></details>
+    <details class="menu">
+      <summary aria-label="Menu"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">Aprender</a>
+        <a href="examples.html">Exemplos</a>
+        <a href="releases.html">Versões</a>
+        <a href="../docs.html">Documentação</a>
+        <a href="support.html">Ajuda</a>
+        <a class="cta" href="download.html">Baixar</a>
+      </div>
+    </details>
+  </div>
+</header>
+<p class="unreviewed wrap">Esta tradução ainda não foi revisada por um falante nativo. Você pode ajudar a melhorá-la.</p>
+
+<main id="main">
+  <div class="wrap docs-layout">
+    <aside class="docs-side" aria-label="O curso completo">
+      <a class="docs-home" href="learn.html">O curso completo</a>
+      <nav><ul><li><a href="doc-learn-01.html">1. Seu primeiro programa</a></li><li><a href="doc-learn-02.html">2. Valores, decisões, laços e funções</a></li><li><a href="doc-learn-03.html">3. Texto e memória</a></li><li><a href="doc-learn-04.html">4. Seus próprios tipos</a></li><li><a href="doc-learn-05.html">5. Coleções e módulos</a></li><li><a href="doc-learn-06.html">6. O trabalho do dia a dia</a></li><li><a href="doc-learn-07.html">7. MINK avançado</a></li><li><a href="doc-learn-08.html">8. Trabalhar como um profissional</a></li></ul></nav>
+    </aside>
+    <article class="docs-body prose">
+<h1 id="2-valores-decises-laos-e-funes">2. Valores, decisões, laços e funções</h1>
+<h2 id="valores-e-nomes">Valores e nomes</h2>
+<p><code>let</code> dá um nome a um valor. Um nome não muda, a menos que você escreva <code>mut</code> (mutável).</p>
+<div class="card has-copy"><pre class="code">fn main() {
+    let apples = 5;
+    let mut total = apples;
+    total = total + 3;
+    total += 2;
+    rt_print_int(total);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">10
+</pre></div>
+<p>Os tipos básicos:</p>
+<div class="tablewrap"><table><thead><tr><th>Tipo</th><th>Guarda</th><th>Exemplo</th><th>Imprime com</th></tr></thead><tbody>
+<tr><td><code>Int</code></td><td>números inteiros de 64 bits</td><td><code>42</code></td><td><code>rt_print_int</code></td></tr>
+<tr><td><code>Bool</code></td><td>sim ou não</td><td><code>true</code></td><td><code>rt_str_from_bool</code>, depois <code>rt_print_str</code></td></tr>
+<tr><td><code>Float</code></td><td>números com casas decimais</td><td><code>2.5</code></td><td><code>rt_print_float</code></td></tr>
+<tr><td><code>Str</code></td><td>texto</td><td><code>"mink"</code></td><td><code>rt_print_str</code></td></tr>
+</tbody></table></div>
+<p>O compilador descobre o tipo. Você também pode escrevê-lo: <code>let n: Int = 3;</code>.</p>
+<h2 id="contas-e-comparaes">Contas e comparações</h2>
+<div class="card has-copy"><pre class="code">fn show(value: Bool) {
+    let text = rt_str_from_bool(value);
+    rt_print_str(text);
+    rt_str_free(text);
+}
+
+fn main() {
+    rt_print_int(7 + 2 * 3);
+    rt_print_int(17 / 5);
+    rt_print_int(17 % 5);
+    show(3 &lt; 4 &amp;&amp; 4 &lt; 3);
+    show(3 &lt; 4 || 4 &lt; 3);
+    show(!true);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">13
+3
+2
+false
+true
+false
+</pre></div>
+<p><code>/</code> entre inteiros descarta o resto, e <code>%</code> dá o resto.</p>
+<h2 id="decises">Decisões</h2>
+<div class="card has-copy"><pre class="code">fn main() {
+    let hour = 15;
+    if hour &lt; 12 {
+        rt_print_str("morning");
+    } else if hour &lt; 18 {
+        rt_print_str("afternoon");
+    } else {
+        rt_print_str("evening");
+    }
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">afternoon
+</pre></div>
+<p><code>if</code> também pode produzir um valor: <code>let sign = if n &lt; 0 { -1 } else { 1 };</code></p>
+<h2 id="laos">Laços</h2>
+<p><code>for</code> percorre um intervalo. <code>0..3</code> para antes do 3; <code>0..=3</code> inclui o 3. <code>while</code> repete enquanto algo for verdadeiro. <code>loop</code> repete até <code>break</code>. <code>continue</code> pula para a próxima volta.</p>
+<div class="card has-copy"><pre class="code">fn main() {
+    for i in 0..3 {
+        rt_print_int(i);
+    }
+    let mut n = 10;
+    while n &gt; 7 {
+        n -= 1;
+    }
+    rt_print_int(n);
+    let mut k = 0;
+    loop {
+        k += 1;
+        if k % 2 == 0 {
+            continue;
+        }
+        if k &gt; 6 {
+            break;
+        }
+        rt_print_int(k);
+    }
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">0
+1
+2
+7
+1
+3
+5
+</pre></div>
+<h2 id="funes">Funções</h2>
+<p>Uma função recebe valores e pode devolver um. Escreva os tipos dos parâmetros e do resultado com <code>-&gt;</code>.</p>
+<div class="card has-copy"><pre class="code">fn square(n: Int) -&gt; Int {
+    return n * n;
+}
+
+fn biggest(a: Int, b: Int) -&gt; Int {
+    if a &gt; b {
+        return a;
+    }
+    return b;
+}
+
+fn main() {
+    rt_print_int(square(9));
+    rt_print_int(biggest(4, 11));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">81
+11
+</pre></div>
+<p>Funções podem chamar a si mesmas (recursão):</p>
+<div class="card has-copy"><pre class="code">fn fib(n: Int) -&gt; Int {
+    if n &lt; 2 {
+        return n;
+    }
+    return fib(n - 1) + fib(n - 2);
+}
+
+fn main() {
+    rt_print_int(fib(20));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">6765
+</pre></div>
+<h2 id="o-cdigo-de-sada">O código de saída</h2>
+<p><code>main</code> pode devolver um número. <code>0</code> significa sucesso; outros programas e scripts podem lê-lo.</p>
+<div class="card has-copy"><pre class="code">fn main() -&gt; Int {
+    return 0;
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain"></pre></div>
+<p>Experimente: imprima os números de 1 a 30, mas imprima <code>-1</code> no lugar dos múltiplos de 3.</p>
+<p>A seguir: <a href="doc-learn-03.html">texto e memória</a>.</p>
+
+    </article>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>Programas nativos para Windows a partir de um código curto e legível.</div></div>
+      <div><h4>Aprender</h4><ul><li><a href="learn.html">Aprender</a></li><li><a href="examples.html">Exemplos</a></li><li><a href="../docs.html">Documentação</a></li><li><a href="../faq.html">Perguntas frequentes</a></li><li><a href="../benchmarks.html">Desempenho</a></li></ul></div>
+      <div><h4>Projeto</h4><ul><li><a href="download.html">Baixar</a></li><li><a href="releases.html">Versões</a></li><li><a href="report.html">Relatar um problema</a></li><li><a href="support.html">Ajuda</a></li><li><a href="https://github.com/p4inz-code/mink">Código no GitHub</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">Registro de mudanças</a></li></ul></div>
+      <div><h4>Mais da P4inz</h4><ul><li><a href="https://atharvapatil.tech">Portfólio</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>Jurídico</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Licença Apache 2.0</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">Aviso e créditos</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">Segurança</a></li><li><a href="../brand.html">Marca</a></li></ul></div>
+    </div>
+    <div class="credit">Este site é gerado por um programa escrito em MINK. Sem cookies, sem rastreadores, nada carregado de outros sites.<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a>, P4inz Interactive Labs. MINK e o logotipo MINK pertencem ao seu criador. Atkinson Hyperlegible Next, Familjen Grotesk, IBM Plex Mono: SIL Open Font License 1.1 (<a href="../fonts/OFL-AtkinsonHyperlegibleNext.txt">1</a>, <a href="../fonts/OFL-FamiljenGrotesk.txt">2</a>, <a href="../fonts/OFL-IBMPlexMono.txt">3</a>).</div>
+  </div>
+</footer>
+<script src="../site.js" defer></script>
+
+<script src="../site.js" defer></script>
+</body>
+</html>

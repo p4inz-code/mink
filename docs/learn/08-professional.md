@@ -62,20 +62,20 @@ These are in the repository and not in 1.0.5:
 
 ## Cheat sheet
 
-```text
-let x = 1;               a value that does not change
-let mut y = 1;           a value that can
-fn f(a: Int) -> Int {}   a function
-if c {} else {}          a decision
-for i in 0..n {}         a counted loop
-while c {}               a loop with a condition
-match v { p => e, }      pick a case
-struct S { a: Int }      your own record
-enum E { A, B(Int) }     one of several
-mod name;                load a file or library module
-defer { }                run when leaving the block
-&x  *r                   borrow, and read through a borrow
-```
+| Write | Meaning |
+| --- | --- |
+| `let x = 1;` | a value that does not change |
+| `let mut y = 1;` | a value that can |
+| `fn f(a: Int) -> Int {}` | a function |
+| `if c {} else {}` | a decision |
+| `for i in 0..n {}` | a counted loop |
+| `while c {}` | a loop with a condition |
+| `match v { p => e, }` | pick a case |
+| `struct S { a: Int }` | your own record |
+| `enum E { A, B(Int) }` | one of several |
+| `mod name;` | load a file or library module |
+| `defer { }` | run when leaving the block |
+| `&x  *r` | borrow, and read through a borrow |
 
 Where next: the examples gallery, the language guide, and the standard library reference. When something is
 broken or unclear, open an issue from the Report page.

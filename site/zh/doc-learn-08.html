@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action https://github.com; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>8. 像专业人士一样工作 | MINK</title>
+<meta name="description" content="8. 像专业人士一样工作">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/zh/doc-learn-08.html">
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg">
+<link rel="preload" href="../fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK"><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">学习</a>
+      <a href="examples.html">示例</a>
+      <a href="releases.html">版本</a>
+      <a href="../docs.html">文档</a>
+      <a href="support.html">帮助</a>
+      <a class="cta" href="download.html">下载</a>
+    </nav>
+    <details class="lang"><summary aria-label="语言">ZH</summary><div><a href="../support.html" lang="en">English</a><a href="../zh/support.html" lang="zh" aria-current="true">中文</a><a href="../es/support.html" lang="es">Español</a><a href="../fr/support.html" lang="fr">Français</a><a href="../de/support.html" lang="de">Deutsch</a><a href="../ja/support.html" lang="ja">日本語</a><a href="../pt/support.html" lang="pt">Português</a></div></details>
+    <details class="menu">
+      <summary aria-label="菜单"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">学习</a>
+        <a href="examples.html">示例</a>
+        <a href="releases.html">版本</a>
+        <a href="../docs.html">文档</a>
+        <a href="support.html">帮助</a>
+        <a class="cta" href="download.html">下载</a>
+      </div>
+    </details>
+  </div>
+</header>
+<p class="unreviewed wrap">本页翻译尚未经母语者审校。欢迎帮助改进。</p>
+
+<main id="main">
+  <div class="wrap docs-layout">
+    <aside class="docs-side" aria-label="完整课程">
+      <a class="docs-home" href="learn.html">完整课程</a>
+      <nav><ul><li><a href="doc-learn-01.html">1. 第一个程序</a></li><li><a href="doc-learn-02.html">2. 值、判断、循环与函数</a></li><li><a href="doc-learn-03.html">3. 文本与内存</a></li><li><a href="doc-learn-04.html">4. 自定义类型</a></li><li><a href="doc-learn-05.html">5. 集合与模块</a></li><li><a href="doc-learn-06.html">6. 日常工作</a></li><li><a href="doc-learn-07.html">7. 进阶 MINK</a></li><li><a href="doc-learn-08.html">8. 像专业人士一样工作</a></li></ul></nav>
+    </aside>
+    <article class="docs-body prose">
+<h1 id="8-">8. 像专业人士一样工作</h1>
+<h2 id="">工具</h2>
+<div class="tablewrap"><table><thead><tr><th>命令</th><th>作用</th></tr></thead><tbody>
+<tr><td><code>mink run main.mink</code></td><td>编译并运行</td></tr>
+<tr><td><code>mink build main.mink</code></td><td>生成 <code>main.exe</code></td></tr>
+<tr><td><code>mink check main.mink</code></td><td>不生成文件，只查错</td></tr>
+<tr><td><code>mink test main.mink</code></td><td>运行所有名为 <code>test_*</code> 的函数</td></tr>
+<tr><td><code>mink fmt .</code></td><td>把文件夹中的文件统一为 MINK 唯一的格式</td></tr>
+<tr><td><code>mink explain E-S10</code></td><td>查看错误代码含义</td></tr>
+<tr><td><code>mink repl</code></td><td>逐行尝试</td></tr>
+<tr><td><code>mink lsp</code></td><td>编辑器使用的语言服务器</td></tr>
+</tbody></table></div>
+<h2 id="">测试</h2>
+<div class="card has-copy"><pre class="code">mod assert;
+
+fn double(n: Int) -&gt; Int {
+    return n * 2;
+}
+
+fn test_double() {
+    assert_eq_int(double(4), 8);
+}
+
+fn main() {
+    rt_print_int(double(4));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">8
+</pre></div>
+<p>运行 <code>mink test main.mink</code> 执行 <code>test_double</code>。</p>
+<h2 id="">较大的项目</h2>
+<p>保持 <code>main.mink</code> 简短，用 <code>mod</code> 把每个主题放进单独的文件。<code>mink init</code> 生成记录项目名称和依赖的 <code>mink.toml</code>； <code>mink add</code>、<code>mink install</code> 和 <code>mink update</code> 管理依赖，<code>mink env</code> 维护相互独立的包集合。</p>
+<h2 id="">值得养成的习惯</h2>
+<ul>
+<li>在创建文本的地方释放它，或交给唯一一个负责释放的拥有者。</li>
+<li>只读取的函数优先使用 <code>&amp;Str</code> 参数。</li>
+<li>给每个随意选定的数字用 <code>const</code> 命名。</li>
+<li>分享代码前运行 <code>mink fmt</code> 和 <code>mink test</code>。</li>
+<li>程序以运行时代码停止时，用 <code>mink explain</code> 查看：提示信息会指出行号。</li>
+</ul>
+<h2 id="">下一版本的内容</h2>
+<p>以下内容已在代码仓库中，但不在 1.0.5 里：</p>
+<ul>
+<li><strong>带按钮的窗口</strong>（<code>mod ui</code>）、托盘图标和弹出菜单，均由 MINK 自己绘制。</li>
+<li><strong><code>mink build --debug</code></strong>，可在 Visual Studio 或 VS Code 中逐行调试源码。</li>
+<li><strong><code>mink doc</code></strong>，根据注释生成文档。</li>
+<li><strong>包文件</strong>（<code>mink pack</code>、<code>mink search</code>）以及 <code>mod cli</code>、<code>mod ini</code>、<code>mod winreg</code>、<code>mod clip</code>、<code>mod html</code>。</li>
+</ul>
+<h2 id="">速查表</h2>
+<div class="tablewrap"><table><thead><tr><th>写法</th><th>含义</th></tr></thead><tbody>
+<tr><td><code>let x = 1;</code></td><td>不可变的值</td></tr>
+<tr><td><code>let mut y = 1;</code></td><td>可变的值</td></tr>
+<tr><td><code>fn f(a: Int) -&gt; Int {}</code></td><td>函数</td></tr>
+<tr><td><code>if c {} else {}</code></td><td>判断</td></tr>
+<tr><td><code>for i in 0..n {}</code></td><td>计数循环</td></tr>
+<tr><td><code>while c {}</code></td><td>条件循环</td></tr>
+<tr><td><code>match v { p =&gt; e, }</code></td><td>选择分支</td></tr>
+<tr><td><code>struct S { a: Int }</code></td><td>自定义记录</td></tr>
+<tr><td><code>enum E { A, B(Int) }</code></td><td>几种形态之一</td></tr>
+<tr><td><code>mod name;</code></td><td>加载文件或库模块</td></tr>
+<tr><td><code>defer { }</code></td><td>离开代码块时执行</td></tr>
+<tr><td><code>&amp;x  *r</code></td><td>借用，以及通过借用读取</td></tr>
+</tbody></table></div>
+<p>继续学习：示例库、语言指南和标准库参考。遇到故障或看不懂的地方，请在反馈页面提交 issue。</p>
+
+    </article>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>用简短易读的代码编写原生 Windows 程序。</div></div>
+      <div><h4>学习</h4><ul><li><a href="learn.html">学习</a></li><li><a href="examples.html">示例</a></li><li><a href="../docs.html">文档</a></li><li><a href="../faq.html">常见问题</a></li><li><a href="../benchmarks.html">性能测试</a></li></ul></div>
+      <div><h4>项目</h4><ul><li><a href="download.html">下载</a></li><li><a href="releases.html">版本</a></li><li><a href="report.html">反馈问题</a></li><li><a href="support.html">帮助</a></li><li><a href="https://github.com/p4inz-code/mink">GitHub 源代码</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">更新日志</a></li></ul></div>
+      <div><h4>P4inz 的其他作品</h4><ul><li><a href="https://atharvapatil.tech">作品集</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>法律信息</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Apache 2.0 许可证</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">声明与署名</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">安全</a></li><li><a href="../brand.html">品牌</a></li></ul></div>
+    </div>
+    <div class="credit">本网站由一个 MINK 程序生成。没有 Cookie，没有跟踪器，不从其他网站加载任何内容。<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a>, P4inz Interactive Labs. MINK 及其标志归创作者所有。 Atkinson Hyperlegible Next, Familjen Grotesk, IBM Plex Mono: SIL Open Font License 1.1 (<a href="../fonts/OFL-AtkinsonHyperlegibleNext.txt">1</a>, <a href="../fonts/OFL-FamiljenGrotesk.txt">2</a>, <a href="../fonts/OFL-IBMPlexMono.txt">3</a>).</div>
+  </div>
+</footer>
+<script src="../site.js" defer></script>
+
+<script src="../site.js" defer></script>
+</body>
+</html>

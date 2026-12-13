@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action https://github.com; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2. 值、判断、循环与函数 | MINK</title>
+<meta name="description" content="2. 值、判断、循环与函数">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/zh/doc-learn-02.html">
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg">
+<link rel="preload" href="../fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK"><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">学习</a>
+      <a href="examples.html">示例</a>
+      <a href="releases.html">版本</a>
+      <a href="../docs.html">文档</a>
+      <a href="support.html">帮助</a>
+      <a class="cta" href="download.html">下载</a>
+    </nav>
+    <details class="lang"><summary aria-label="语言">ZH</summary><div><a href="../support.html" lang="en">English</a><a href="../zh/support.html" lang="zh" aria-current="true">中文</a><a href="../es/support.html" lang="es">Español</a><a href="../fr/support.html" lang="fr">Français</a><a href="../de/support.html" lang="de">Deutsch</a><a href="../ja/support.html" lang="ja">日本語</a><a href="../pt/support.html" lang="pt">Português</a></div></details>
+    <details class="menu">
+      <summary aria-label="菜单"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">学习</a>
+        <a href="examples.html">示例</a>
+        <a href="releases.html">版本</a>
+        <a href="../docs.html">文档</a>
+        <a href="support.html">帮助</a>
+        <a class="cta" href="download.html">下载</a>
+      </div>
+    </details>
+  </div>
+</header>
+<p class="unreviewed wrap">本页翻译尚未经母语者审校。欢迎帮助改进。</p>
+
+<main id="main">
+  <div class="wrap docs-layout">
+    <aside class="docs-side" aria-label="完整课程">
+      <a class="docs-home" href="learn.html">完整课程</a>
+      <nav><ul><li><a href="doc-learn-01.html">1. 第一个程序</a></li><li><a href="doc-learn-02.html">2. 值、判断、循环与函数</a></li><li><a href="doc-learn-03.html">3. 文本与内存</a></li><li><a href="doc-learn-04.html">4. 自定义类型</a></li><li><a href="doc-learn-05.html">5. 集合与模块</a></li><li><a href="doc-learn-06.html">6. 日常工作</a></li><li><a href="doc-learn-07.html">7. 进阶 MINK</a></li><li><a href="doc-learn-08.html">8. 像专业人士一样工作</a></li></ul></nav>
+    </aside>
+    <article class="docs-body prose">
+<h1 id="2-">2. 值、判断、循环与函数</h1>
+<h2 id="">值与名称</h2>
+<p><code>let</code> 给一个值取名。名称不能改变，除非写上 <code>mut</code>（可变）。</p>
+<div class="card has-copy"><pre class="code">fn main() {
+    let apples = 5;
+    let mut total = apples;
+    total = total + 3;
+    total += 2;
+    rt_print_int(total);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">10
+</pre></div>
+<p>基本类型：</p>
+<div class="tablewrap"><table><thead><tr><th>类型</th><th>存放内容</th><th>示例</th><th>打印方式</th></tr></thead><tbody>
+<tr><td><code>Int</code></td><td>64 位整数</td><td><code>42</code></td><td><code>rt_print_int</code></td></tr>
+<tr><td><code>Bool</code></td><td>是或否</td><td><code>true</code></td><td>先 <code>rt_str_from_bool</code>，再 <code>rt_print_str</code></td></tr>
+<tr><td><code>Float</code></td><td>小数</td><td><code>2.5</code></td><td><code>rt_print_float</code></td></tr>
+<tr><td><code>Str</code></td><td>文本</td><td><code>"mink"</code></td><td><code>rt_print_str</code></td></tr>
+</tbody></table></div>
+<p>编译器会推断类型。你也可以写明：<code>let n: Int = 3;</code>。</p>
+<h2 id="">运算与比较</h2>
+<div class="card has-copy"><pre class="code">fn show(value: Bool) {
+    let text = rt_str_from_bool(value);
+    rt_print_str(text);
+    rt_str_free(text);
+}
+
+fn main() {
+    rt_print_int(7 + 2 * 3);
+    rt_print_int(17 / 5);
+    rt_print_int(17 % 5);
+    show(3 &lt; 4 &amp;&amp; 4 &lt; 3);
+    show(3 &lt; 4 || 4 &lt; 3);
+    show(!true);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">13
+3
+2
+false
+true
+false
+</pre></div>
+<p>整数之间的 <code>/</code> 舍去余数，<code>%</code> 得到余数。</p>
+<h2 id="">判断</h2>
+<div class="card has-copy"><pre class="code">fn main() {
+    let hour = 15;
+    if hour &lt; 12 {
+        rt_print_str("morning");
+    } else if hour &lt; 18 {
+        rt_print_str("afternoon");
+    } else {
+        rt_print_str("evening");
+    }
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">afternoon
+</pre></div>
+<p><code>if</code> 也可以产生一个值：<code>let sign = if n &lt; 0 { -1 } else { 1 };</code></p>
+<h2 id="">循环</h2>
+<p><code>for</code> 遍历一个范围。<code>0..3</code> 到 3 之前停止；<code>0..=3</code> 包含 3。<code>while</code> 在条件成立时重复。 <code>loop</code> 一直重复到 <code>break</code>。<code>continue</code> 跳到下一轮。</p>
+<div class="card has-copy"><pre class="code">fn main() {
+    for i in 0..3 {
+        rt_print_int(i);
+    }
+    let mut n = 10;
+    while n &gt; 7 {
+        n -= 1;
+    }
+    rt_print_int(n);
+    let mut k = 0;
+    loop {
+        k += 1;
+        if k % 2 == 0 {
+            continue;
+        }
+        if k &gt; 6 {
+            break;
+        }
+        rt_print_int(k);
+    }
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">0
+1
+2
+7
+1
+3
+5
+</pre></div>
+<h2 id="">函数</h2>
+<p>函数接收值，并可以返回一个值。参数和结果的类型要写明，结果类型用 <code>-&gt;</code>。</p>
+<div class="card has-copy"><pre class="code">fn square(n: Int) -&gt; Int {
+    return n * n;
+}
+
+fn biggest(a: Int, b: Int) -&gt; Int {
+    if a &gt; b {
+        return a;
+    }
+    return b;
+}
+
+fn main() {
+    rt_print_int(square(9));
+    rt_print_int(biggest(4, 11));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">81
+11
+</pre></div>
+<p>函数可以调用自己（递归）：</p>
+<div class="card has-copy"><pre class="code">fn fib(n: Int) -&gt; Int {
+    if n &lt; 2 {
+        return n;
+    }
+    return fib(n - 1) + fib(n - 2);
+}
+
+fn main() {
+    rt_print_int(fib(20));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">6765
+</pre></div>
+<h2 id="">退出码</h2>
+<p><code>main</code> 可以返回一个数字。<code>0</code> 表示成功；其他程序和脚本可以读取它。</p>
+<div class="card has-copy"><pre class="code">fn main() -&gt; Int {
+    return 0;
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain"></pre></div>
+<p>动手试试：打印 1 到 30，但 3 的倍数打印 <code>-1</code>。</p>
+<p>下一章：<a href="doc-learn-03.html">文本与内存</a>。</p>
+
+    </article>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>用简短易读的代码编写原生 Windows 程序。</div></div>
+      <div><h4>学习</h4><ul><li><a href="learn.html">学习</a></li><li><a href="examples.html">示例</a></li><li><a href="../docs.html">文档</a></li><li><a href="../faq.html">常见问题</a></li><li><a href="../benchmarks.html">性能测试</a></li></ul></div>
+      <div><h4>项目</h4><ul><li><a href="download.html">下载</a></li><li><a href="releases.html">版本</a></li><li><a href="report.html">反馈问题</a></li><li><a href="support.html">帮助</a></li><li><a href="https://github.com/p4inz-code/mink">GitHub 源代码</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">更新日志</a></li></ul></div>
+      <div><h4>P4inz 的其他作品</h4><ul><li><a href="https://atharvapatil.tech">作品集</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>法律信息</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Apache 2.0 许可证</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">声明与署名</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">安全</a></li><li><a href="../brand.html">品牌</a></li></ul></div>
+    </div>
+    <div class="credit">本网站由一个 MINK 程序生成。没有 Cookie，没有跟踪器，不从其他网站加载任何内容。<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a>, P4inz Interactive Labs. MINK 及其标志归创作者所有。 Atkinson Hyperlegible Next, Familjen Grotesk, IBM Plex Mono: SIL Open Font License 1.1 (<a href="../fonts/OFL-AtkinsonHyperlegibleNext.txt">1</a>, <a href="../fonts/OFL-FamiljenGrotesk.txt">2</a>, <a href="../fonts/OFL-IBMPlexMono.txt">3</a>).</div>
+  </div>
+</footer>
+<script src="../site.js" defer></script>
+
+<script src="../site.js" defer></script>
+</body>
+</html>

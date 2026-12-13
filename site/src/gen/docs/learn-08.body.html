@@ -47,17 +47,18 @@ fn main() {
 <li><strong>Package files</strong> (<code>mink pack</code>, <code>mink search</code>) and <code>mod cli</code>, <code>mod ini</code>, <code>mod winreg</code>, <code>mod clip</code>, <code>mod html</code>.</li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
-<div class="card has-copy"><pre class="plain">let x = 1;               a value that does not change
-let mut y = 1;           a value that can
-fn f(a: Int) -&gt; Int {}   a function
-if c {} else {}          a decision
-for i in 0..n {}         a counted loop
-while c {}               a loop with a condition
-match v { p =&gt; e, }      pick a case
-struct S { a: Int }      your own record
-enum E { A, B(Int) }     one of several
-mod name;                load a file or library module
-defer { }                run when leaving the block
-&amp;x  *r                   borrow, and read through a borrow
-</pre></div>
+<div class="tablewrap"><table><thead><tr><th>Write</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>let x = 1;</code></td><td>a value that does not change</td></tr>
+<tr><td><code>let mut y = 1;</code></td><td>a value that can</td></tr>
+<tr><td><code>fn f(a: Int) -&gt; Int {}</code></td><td>a function</td></tr>
+<tr><td><code>if c {} else {}</code></td><td>a decision</td></tr>
+<tr><td><code>for i in 0..n {}</code></td><td>a counted loop</td></tr>
+<tr><td><code>while c {}</code></td><td>a loop with a condition</td></tr>
+<tr><td><code>match v { p =&gt; e, }</code></td><td>pick a case</td></tr>
+<tr><td><code>struct S { a: Int }</code></td><td>your own record</td></tr>
+<tr><td><code>enum E { A, B(Int) }</code></td><td>one of several</td></tr>
+<tr><td><code>mod name;</code></td><td>load a file or library module</td></tr>
+<tr><td><code>defer { }</code></td><td>run when leaving the block</td></tr>
+<tr><td><code>&amp;x  *r</code></td><td>borrow, and read through a borrow</td></tr>
+</tbody></table></div>
 <p>Where next: the examples gallery, the language guide, and the standard library reference. When something is broken or unclear, open an issue from the Report page.</p>

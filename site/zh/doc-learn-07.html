@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action https://github.com; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>7. 进阶 MINK | MINK</title>
+<meta name="description" content="7. 进阶 MINK">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/zh/doc-learn-07.html">
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg">
+<link rel="preload" href="../fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK"><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">学习</a>
+      <a href="examples.html">示例</a>
+      <a href="releases.html">版本</a>
+      <a href="../docs.html">文档</a>
+      <a href="support.html">帮助</a>
+      <a class="cta" href="download.html">下载</a>
+    </nav>
+    <details class="lang"><summary aria-label="语言">ZH</summary><div><a href="../support.html" lang="en">English</a><a href="../zh/support.html" lang="zh" aria-current="true">中文</a><a href="../es/support.html" lang="es">Español</a><a href="../fr/support.html" lang="fr">Français</a><a href="../de/support.html" lang="de">Deutsch</a><a href="../ja/support.html" lang="ja">日本語</a><a href="../pt/support.html" lang="pt">Português</a></div></details>
+    <details class="menu">
+      <summary aria-label="菜单"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">学习</a>
+        <a href="examples.html">示例</a>
+        <a href="releases.html">版本</a>
+        <a href="../docs.html">文档</a>
+        <a href="support.html">帮助</a>
+        <a class="cta" href="download.html">下载</a>
+      </div>
+    </details>
+  </div>
+</header>
+<p class="unreviewed wrap">本页翻译尚未经母语者审校。欢迎帮助改进。</p>
+
+<main id="main">
+  <div class="wrap docs-layout">
+    <aside class="docs-side" aria-label="完整课程">
+      <a class="docs-home" href="learn.html">完整课程</a>
+      <nav><ul><li><a href="doc-learn-01.html">1. 第一个程序</a></li><li><a href="doc-learn-02.html">2. 值、判断、循环与函数</a></li><li><a href="doc-learn-03.html">3. 文本与内存</a></li><li><a href="doc-learn-04.html">4. 自定义类型</a></li><li><a href="doc-learn-05.html">5. 集合与模块</a></li><li><a href="doc-learn-06.html">6. 日常工作</a></li><li><a href="doc-learn-07.html">7. 进阶 MINK</a></li><li><a href="doc-learn-08.html">8. 像专业人士一样工作</a></li></ul></nav>
+    </aside>
+    <article class="docs-body prose">
+<h1 id="7--mink">7. 进阶 MINK</h1>
+<h2 id="">线程</h2>
+<p>线程让一个函数与程序其余部分同时运行。它接收一块内存的地址。 锁用来防止两个线程同时修改同一个数。</p>
+<div class="card has-copy"><pre class="code">mod threads;
+
+fn add_up(block: Ptr&lt;Int&gt;) -&gt; Int {
+    let lock = rt_mem_load(block);
+    lock_acquire(lock);
+    rt_mem_store(block + 8, rt_mem_load(block + 8) + 100);
+    lock_release(lock);
+    return 0;
+}
+
+fn main() {
+    let block = rt_alloc(16);
+    rt_mem_store(block, lock_new());
+    rt_mem_store(block + 8, 0);
+    let a = thread_spawn(add_up, block);
+    let b = thread_spawn(add_up, block);
+    thread_join(a);
+    thread_join(b);
+    rt_print_int(rt_mem_load(block + 8));
+    lock_free(rt_mem_load(block));
+    rt_free(block);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">200
+</pre></div>
+<p><code>rt_alloc</code>、<code>rt_mem_load</code>、<code>rt_mem_store</code> 和 <code>rt_free</code> 操作原始内存。每个字为 8 字节。</p>
+<h2 id="async--await">任务：async 与 await</h2>
+<div class="card has-copy"><pre class="code">mod tasks;
+
+async fn double(n: Int) -&gt; Int {
+    return n * 2;
+}
+
+fn main() {
+    let task = double(21);
+    rt_print_int(await task);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">42
+</pre></div>
+<h2 id="-web-">一个程序里的 Web 服务器和客户端</h2>
+<div class="card has-copy"><pre class="code">mod network;
+mod http;
+mod httpserver;
+mod threads;
+
+fn serve_one(arg: Ptr&lt;Int&gt;) -&gt; Int {
+    let sock = rt_mem_load(arg);
+    let got = http_server_serve_default(sock);
+    if got.0 == -1 {
+        rt_str_free(got.1);
+        return 1;
+    }
+    rt_str_free(got.1);
+    http_server_respond_ok(got.0, "hello from mink");
+    net_close(got.0);
+    return 0;
+}
+
+fn main() -&gt; Int {
+    net_init();
+    let sock = http_server_listen("127.0.0.1", 18093);
+    if sock &lt; 0 {
+        rt_print_str("port busy");
+        return 1;
+    }
+    let arg = rt_alloc(8);
+    rt_mem_store(arg, sock);
+    let server = thread_spawn(serve_one, arg);
+    let response = http_client_get_with("127.0.0.1", 18093, "/hi");
+    let copy = rt_str_concat(response, "");
+    let body = http_body(copy);
+    rt_print_int(http_status_code(response));
+    rt_print_str(body);
+    rt_str_free(body);
+    thread_join(server);
+    http_server_close(sock);
+    rt_free(arg);
+    net_cleanup();
+    return 0;
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">200
+hello from mink
+</pre></div>
+<h2 id="">数据库</h2>
+<p><code>mod sqlite</code> 是用 MINK 编写的小型 SQL 引擎。每次调用接收数据库并交还。</p>
+<div class="card has-copy"><pre class="code">mod sqlite;
+
+fn run(db: Str, sql: Str) -&gt; Str {
+    let result = sql_exec(db, sql);
+    rt_print_str(result.0);
+    rt_str_free(result.0);
+    return result.1;
+}
+
+fn main() {
+    let mut db = sql_new();
+    db = run(db, "CREATE TABLE pets (name STR, age INT)");
+    db = run(db, "INSERT INTO pets VALUES ('mink', 3)");
+    db = run(db, "SELECT * FROM pets WHERE age &gt; 1");
+    sql_free(db);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">OK
+OK
+mink	3
+</pre></div>
+<h2 id="-windows">直接调用 Windows</h2>
+<p>Windows 库中的任何函数都可以调用。加载库、找到函数、把参数放入至少四个字的内存块，并说明参数个数。 下面的程序查询屏幕宽度。</p>
+<div class="card has-copy"><pre class="code">fn show(value: Bool) {
+    let text = rt_str_from_bool(value);
+    rt_print_str(text);
+    rt_str_free(text);
+}
+
+fn main() -&gt; Int {
+    let user = rt_sys_load_lib("user32.dll");
+    if user == 0 {
+        return 1;
+    }
+    let metrics = rt_sys_get_proc(user, "GetSystemMetrics");
+    let args = rt_alloc(32);
+    rt_mem_store(args, 0);
+    let width = rt_sys_call(metrics, args, 1);
+    show(width &gt; 0);
+    rt_free(args);
+    return 0;
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">true
+</pre></div>
+<h2 id="">速度如何</h2>
+<p>编译器直接生成机器码。数组和算术代码比 Python 快很多倍，但仍慢于 Go 和 Rust；具体数字见性能测试页面。</p>
+<p>下一章：<a href="doc-learn-08.html">像专业人士一样工作</a>。</p>
+
+    </article>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>用简短易读的代码编写原生 Windows 程序。</div></div>
+      <div><h4>学习</h4><ul><li><a href="learn.html">学习</a></li><li><a href="examples.html">示例</a></li><li><a href="../docs.html">文档</a></li><li><a href="../faq.html">常见问题</a></li><li><a href="../benchmarks.html">性能测试</a></li></ul></div>
+      <div><h4>项目</h4><ul><li><a href="download.html">下载</a></li><li><a href="releases.html">版本</a></li><li><a href="report.html">反馈问题</a></li><li><a href="support.html">帮助</a></li><li><a href="https://github.com/p4inz-code/mink">GitHub 源代码</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">更新日志</a></li></ul></div>
+      <div><h4>P4inz 的其他作品</h4><ul><li><a href="https://atharvapatil.tech">作品集</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>法律信息</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Apache 2.0 许可证</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">声明与署名</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">安全</a></li><li><a href="../brand.html">品牌</a></li></ul></div>
+    </div>
+    <div class="credit">本网站由一个 MINK 程序生成。没有 Cookie，没有跟踪器，不从其他网站加载任何内容。<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a>, P4inz Interactive Labs. MINK 及其标志归创作者所有。 Atkinson Hyperlegible Next, Familjen Grotesk, IBM Plex Mono: SIL Open Font License 1.1 (<a href="../fonts/OFL-AtkinsonHyperlegibleNext.txt">1</a>, <a href="../fonts/OFL-FamiljenGrotesk.txt">2</a>, <a href="../fonts/OFL-IBMPlexMono.txt">3</a>).</div>
+  </div>
+</footer>
+<script src="../site.js" defer></script>
+
+<script src="../site.js" defer></script>
+</body>
+</html>

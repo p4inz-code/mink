@@ -38,6 +38,8 @@ fn every_program_in_the_course_does_what_the_page_says() {
     let course = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("docs/learn");
     let mut chapters: Vec<PathBuf> = std::fs::read_dir(course).unwrap().map(|e| e.unwrap().path()).collect();
     chapters.sort();
+    // The guide handed to coding agents is held to the same standard.
+    chapters.push(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("docs/ai/MINK_AGENT_GUIDE.md"));
     let work = std::env::temp_dir().join(format!("mink-course-{}", std::process::id()));
     let mut problems = Vec::new();
     let mut ran = 0;

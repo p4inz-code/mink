@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action https://github.com; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>3. 文本与内存 | MINK</title>
+<meta name="description" content="3. 文本与内存">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/zh/doc-learn-03.html">
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg">
+<link rel="preload" href="../fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK"><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">学习</a>
+      <a href="examples.html">示例</a>
+      <a href="releases.html">版本</a>
+      <a href="../docs.html">文档</a>
+      <a href="support.html">帮助</a>
+      <a class="cta" href="download.html">下载</a>
+    </nav>
+    <details class="lang"><summary aria-label="语言">ZH</summary><div><a href="../support.html" lang="en">English</a><a href="../zh/support.html" lang="zh" aria-current="true">中文</a><a href="../es/support.html" lang="es">Español</a><a href="../fr/support.html" lang="fr">Français</a><a href="../de/support.html" lang="de">Deutsch</a><a href="../ja/support.html" lang="ja">日本語</a><a href="../pt/support.html" lang="pt">Português</a></div></details>
+    <details class="menu">
+      <summary aria-label="菜单"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">学习</a>
+        <a href="examples.html">示例</a>
+        <a href="releases.html">版本</a>
+        <a href="../docs.html">文档</a>
+        <a href="support.html">帮助</a>
+        <a class="cta" href="download.html">下载</a>
+      </div>
+    </details>
+  </div>
+</header>
+<p class="unreviewed wrap">本页翻译尚未经母语者审校。欢迎帮助改进。</p>
+
+<main id="main">
+  <div class="wrap docs-layout">
+    <aside class="docs-side" aria-label="完整课程">
+      <a class="docs-home" href="learn.html">完整课程</a>
+      <nav><ul><li><a href="doc-learn-01.html">1. 第一个程序</a></li><li><a href="doc-learn-02.html">2. 值、判断、循环与函数</a></li><li><a href="doc-learn-03.html">3. 文本与内存</a></li><li><a href="doc-learn-04.html">4. 自定义类型</a></li><li><a href="doc-learn-05.html">5. 集合与模块</a></li><li><a href="doc-learn-06.html">6. 日常工作</a></li><li><a href="doc-learn-07.html">7. 进阶 MINK</a></li><li><a href="doc-learn-08.html">8. 像专业人士一样工作</a></li></ul></nav>
+    </aside>
+    <article class="docs-body prose">
+<h1 id="3-">3. 文本与内存</h1>
+<p>这一章讲一条让人意外的规则：<strong>自己分配的内存自己释放</strong>。MINK 没有垃圾回收。 换来的是程序小而可预期，出错时编译器和运行时会告诉你。</p>
+<h2 id="">两种文本</h2>
+<p><code>"hello"</code> 这样的字面量是程序的一部分。<em>运行时产生</em>的文本（拼接、转换、从文件读取）占用内存，归持有它的一方所有。</p>
+<div class="card has-copy"><pre class="code">fn main() {
+    let name = "Sam";
+    let line = rt_str_concat("hello ", name);
+    rt_print_str(line);
+    rt_print_int(rt_str_len(line));
+    rt_str_free(line);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">hello Sam
+9
+</pre></div>
+<p>用 <code>rt_str_from_int</code>、<code>rt_str_from_float</code> 和 <code>rt_str_from_bool</code> 把数字变成文本：</p>
+<div class="card has-copy"><pre class="code">fn main() {
+    let n = rt_str_from_int(42);
+    let line = rt_str_concat("answer: ", n);
+    rt_str_free(n);
+    rt_print_str(line);
+    rt_str_free(line);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">answer: 42
+</pre></div>
+<p>注意顺序：<code>n</code> 先使用，再释放。不要把刚生成的字符串直接传给另一个调用，否则就没有名称可以用来释放它。</p>
+<h2 id="">忘记释放</h2>
+<p>下面的程序有内存泄漏。它能运行，随后以错误 E-R06 和退出码 106 停止：</p>
+<div class="card has-copy"><pre class="code">fn main() {
+    let s = rt_str_concat("a", "b");
+    rt_print_str(s);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">E-R06
+</pre></div>
+<h2 id="">所有权：同一时间只有一个拥有者</h2>
+<p>把文本传给你自己的函数，会把它<strong>移动</strong>过去。之后再使用就是编译错误：</p>
+<div class="card has-copy"><pre class="code">fn show(s: Str) {
+    rt_print_str(s);
+    rt_str_free(s);
+}
+
+fn main() {
+    let s = rt_str_concat("a", "b");
+    show(s);
+    rt_print_str(s);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">E-S10
+</pre></div>
+<p>如果函数只需查看而不拿走，用 <code>&amp;</code> 借用，用 <code>*</code> 读取：</p>
+<div class="card has-copy"><pre class="code">fn length(s: &amp;Str) -&gt; Int {
+    return rt_str_len(*s);
+}
+
+fn main() {
+    let s = rt_str_concat("mi", "nk");
+    rt_print_int(length(&amp;s));
+    rt_print_str(s);
+    rt_str_free(s);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">4
+mink
+</pre></div>
+<p>只读取的内置函数（<code>rt_print_str</code>、<code>rt_str_len</code>、<code>rt_str_byte</code>、<code>rt_str_eq</code>）只是借用，之后仍可使用该文本。 返回文本的函数把所有权交给调用者。</p>
+<h2 id="defer">不会忘记的清理：defer</h2>
+<p>无论以何种方式离开代码块，<code>defer { ... }</code> 都会执行：</p>
+<div class="card has-copy"><pre class="code">fn work(early: Bool) {
+    rt_print_str("start");
+    defer {
+        rt_print_str("cleanup");
+    }
+    if early {
+        rt_print_str("leaving early");
+        return;
+    }
+    rt_print_str("normal end");
+}
+
+fn main() {
+    work(true);
+    work(false);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">start
+leaving early
+cleanup
+start
+normal end
+cleanup
+</pre></div>
+<p>要让 <code>defer</code> 释放属于你的东西，用 <code>defer move</code> 交给它：</p>
+<div class="card has-copy"><pre class="code">fn main() {
+    let s = rt_str_concat("x", "y");
+    defer move (s) {
+        rt_str_free(s);
+    }
+    rt_print_str("working");
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">working
+</pre></div>
+<h2 id="">查看文本内部</h2>
+<div class="card has-copy"><pre class="code">fn show(value: Bool) {
+    let text = rt_str_from_bool(value);
+    rt_print_str(text);
+    rt_str_free(text);
+}
+
+fn main() {
+    let text = "abc";
+    let mut i = 0;
+    while i &lt; rt_str_len(text) {
+        rt_print_int(rt_str_byte(text, i));
+        i += 1;
+    }
+    show(rt_str_eq(text, "abc"));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">97
+98
+99
+true
+</pre></div>
+<p>下一章：<a href="doc-learn-04.html">自定义类型</a>。</p>
+
+    </article>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>用简短易读的代码编写原生 Windows 程序。</div></div>
+      <div><h4>学习</h4><ul><li><a href="learn.html">学习</a></li><li><a href="examples.html">示例</a></li><li><a href="../docs.html">文档</a></li><li><a href="../faq.html">常见问题</a></li><li><a href="../benchmarks.html">性能测试</a></li></ul></div>
+      <div><h4>项目</h4><ul><li><a href="download.html">下载</a></li><li><a href="releases.html">版本</a></li><li><a href="report.html">反馈问题</a></li><li><a href="support.html">帮助</a></li><li><a href="https://github.com/p4inz-code/mink">GitHub 源代码</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">更新日志</a></li></ul></div>
+      <div><h4>P4inz 的其他作品</h4><ul><li><a href="https://atharvapatil.tech">作品集</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>法律信息</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Apache 2.0 许可证</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">声明与署名</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">安全</a></li><li><a href="../brand.html">品牌</a></li></ul></div>
+    </div>
+    <div class="credit">本网站由一个 MINK 程序生成。没有 Cookie，没有跟踪器，不从其他网站加载任何内容。<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a>, P4inz Interactive Labs. MINK 及其标志归创作者所有。 Atkinson Hyperlegible Next, Familjen Grotesk, IBM Plex Mono: SIL Open Font License 1.1 (<a href="../fonts/OFL-AtkinsonHyperlegibleNext.txt">1</a>, <a href="../fonts/OFL-FamiljenGrotesk.txt">2</a>, <a href="../fonts/OFL-IBMPlexMono.txt">3</a>).</div>
+  </div>
+</footer>
+<script src="../site.js" defer></script>
+
+<script src="../site.js" defer></script>
+</body>
+</html>

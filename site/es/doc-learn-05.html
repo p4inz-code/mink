@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action https://github.com; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>5. Colecciones y módulos | MINK</title>
+<meta name="description" content="5. Colecciones y módulos">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/es/doc-learn-05.html">
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg">
+<link rel="preload" href="../fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK"><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">Aprender</a>
+      <a href="examples.html">Ejemplos</a>
+      <a href="releases.html">Versiones</a>
+      <a href="../docs.html">Documentación</a>
+      <a href="support.html">Ayuda</a>
+      <a class="cta" href="download.html">Descargar</a>
+    </nav>
+    <details class="lang"><summary aria-label="Idioma">ES</summary><div><a href="../support.html" lang="en">English</a><a href="../zh/support.html" lang="zh">中文</a><a href="../es/support.html" lang="es" aria-current="true">Español</a><a href="../fr/support.html" lang="fr">Français</a><a href="../de/support.html" lang="de">Deutsch</a><a href="../ja/support.html" lang="ja">日本語</a><a href="../pt/support.html" lang="pt">Português</a></div></details>
+    <details class="menu">
+      <summary aria-label="Menú"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">Aprender</a>
+        <a href="examples.html">Ejemplos</a>
+        <a href="releases.html">Versiones</a>
+        <a href="../docs.html">Documentación</a>
+        <a href="support.html">Ayuda</a>
+        <a class="cta" href="download.html">Descargar</a>
+      </div>
+    </details>
+  </div>
+</header>
+<p class="unreviewed wrap">Ningún hablante nativo ha revisado todavía esta traducción. Puedes ayudar a mejorarla.</p>
+
+<main id="main">
+  <div class="wrap docs-layout">
+    <aside class="docs-side" aria-label="El curso completo">
+      <a class="docs-home" href="learn.html">El curso completo</a>
+      <nav><ul><li><a href="doc-learn-01.html">1. Tu primer programa</a></li><li><a href="doc-learn-02.html">2. Valores, decisiones, bucles y funciones</a></li><li><a href="doc-learn-03.html">3. Texto y memoria</a></li><li><a href="doc-learn-04.html">4. Tus propios tipos</a></li><li><a href="doc-learn-05.html">5. Colecciones y módulos</a></li><li><a href="doc-learn-06.html">6. El trabajo diario</a></li><li><a href="doc-learn-07.html">7. MINK avanzado</a></li><li><a href="doc-learn-08.html">8. Trabajar como un profesional</a></li></ul></nav>
+    </aside>
+    <article class="docs-body prose">
+<h1 id="5-colecciones-y-mdulos">5. Colecciones y módulos</h1>
+<h2 id="vec-una-lista-que-crece">Vec: una lista que crece</h2>
+<p>Una colección es un manejador que debes liberar. Las operaciones que pueden moverla te devuelven el manejador, así que asigna siempre el resultado.</p>
+<div class="card has-copy"><pre class="code">fn main() {
+    let mut list = rt_vec_new(4);
+    for i in 1..=5 {
+        list = rt_vec_push(list, i * i);
+    }
+    rt_print_int(rt_vec_len(list));
+    rt_print_int(rt_vec_get(list, 4));
+    rt_vec_free(list);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">5
+25
+</pre></div>
+<h2 id="map-buscar-por-clave">Map: buscar por clave</h2>
+<div class="card has-copy"><pre class="code">fn show(value: Bool) {
+    let text = rt_str_from_bool(value);
+    rt_print_str(text);
+    rt_str_free(text);
+}
+
+fn main() {
+    let mut ages = rt_map_new(8);
+    ages = rt_map_insert(ages, 1, 30);
+    ages = rt_map_insert(ages, 2, 41);
+    ages = rt_map_insert(ages, 1, 31);
+    rt_print_int(rt_map_len(ages));
+    rt_print_int(rt_map_get(ages, 1));
+    show(rt_map_has(ages, 3));
+    rt_map_free(ages);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">2
+31
+false
+</pre></div>
+<h2 id="set-cada-valor-una-sola-vez">Set: cada valor una sola vez</h2>
+<div class="card has-copy"><pre class="code">fn show(value: Bool) {
+    let text = rt_str_from_bool(value);
+    rt_print_str(text);
+    rt_str_free(text);
+}
+
+fn main() {
+    let mut seen = rt_set_new(8);
+    seen = rt_set_insert(seen, 5);
+    seen = rt_set_insert(seen, 5);
+    seen = rt_set_insert(seen, 9);
+    rt_print_int(rt_set_len(seen));
+    show(rt_set_has(seen, 9));
+    rt_set_free(seen);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">2
+true
+</pre></div>
+<h2 id="dividir-un-programa-en-archivos">Dividir un programa en archivos</h2>
+<p><code>mod name;</code> carga <code>name.mink</code> de la misma carpeta. <code>pub</code> marca lo que un módulo muestra a los demás.</p>
+<p><code>shapes.mink</code>:</p>
+<div class="card has-copy"><pre class="code">pub fn square_area(side: Int) -&gt; Int {
+    return side * side;
+}
+</pre></div>
+<p><code>main.mink</code>, a su lado:</p>
+<div class="card has-copy"><pre class="code">mod shapes;
+
+fn main() {
+    rt_print_int(shapes::square_area(6));
+    rt_print_int(square_area(2));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">36
+4
+</pre></div>
+<p>Todos los módulos comparten un espacio de nombres, así que dos módulos no pueden definir una función con el mismo nombre. A partir de la versión posterior a la 1.0.5, un elemento sin <code>pub</code> en un módulo así no se puede nombrar como <code>shapes::item</code>.</p>
+<h2 id="la-biblioteca-estndar">La biblioteca estándar</h2>
+<p>El mismo <code>mod</code> carga los módulos que vienen con MINK:</p>
+<div class="tablewrap"><table><thead><tr><th>Módulo</th><th>Para</th></tr></thead><tbody>
+<tr><td><code>strings</code></td><td>buscar, cortar, recortar, reemplazar</td></tr>
+<tr><td><code>math</code></td><td>potencias, raíces, límites, máximo común divisor</td></tr>
+<tr><td><code>collections</code></td><td>más ayudas para listas, mapas y conjuntos</td></tr>
+<tr><td><code>filesystem</code></td><td>archivos, carpetas, rutas</td></tr>
+<tr><td><code>json</code>, <code>csv</code>, <code>encoding</code></td><td>formatos comunes</td></tr>
+<tr><td><code>time</code>, <code>random</code></td><td>relojes y números aleatorios</td></tr>
+<tr><td><code>process</code>, <code>environment</code></td><td>otros programas y ajustes</td></tr>
+<tr><td><code>threads</code>, <code>tasks</code></td><td>hacer varias cosas a la vez</td></tr>
+<tr><td><code>network</code>, <code>http</code>, <code>httpserver</code>, <code>tls</code></td><td>la red</td></tr>
+<tr><td><code>sqlite</code></td><td>una base de datos pequeña</td></tr>
+<tr><td><code>hashing</code>, <code>crypto</code>, <code>zlib</code>, <code>zip</code></td><td>hashes y compresión</td></tr>
+</tbody></table></div>
+<p>Todas las funciones están en la referencia de la biblioteca estándar.</p>
+<p>Siguiente: <a href="doc-learn-06.html">trabajar con la biblioteca estándar</a>.</p>
+
+    </article>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>Programas nativos de Windows a partir de código pequeño y legible.</div></div>
+      <div><h4>Aprender</h4><ul><li><a href="learn.html">Aprender</a></li><li><a href="examples.html">Ejemplos</a></li><li><a href="../docs.html">Documentación</a></li><li><a href="../faq.html">Preguntas frecuentes</a></li><li><a href="../benchmarks.html">Rendimiento</a></li></ul></div>
+      <div><h4>Proyecto</h4><ul><li><a href="download.html">Descargar</a></li><li><a href="releases.html">Versiones</a></li><li><a href="report.html">Informar un problema</a></li><li><a href="support.html">Ayuda</a></li><li><a href="https://github.com/p4inz-code/mink">Código en GitHub</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">Registro de cambios</a></li></ul></div>
+      <div><h4>Más de P4inz</h4><ul><li><a href="https://atharvapatil.tech">Portafolio</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Licencia Apache 2.0</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">Aviso y créditos</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">Seguridad</a></li><li><a href="../brand.html">Marca</a></li></ul></div>
+    </div>
+    <div class="credit">Este sitio lo genera un programa escrito en MINK. Sin cookies, sin rastreadores, sin nada cargado de otros sitios.<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a>, P4inz Interactive Labs. MINK y su logotipo pertenecen a su creador. Atkinson Hyperlegible Next, Familjen Grotesk, IBM Plex Mono: SIL Open Font License 1.1 (<a href="../fonts/OFL-AtkinsonHyperlegibleNext.txt">1</a>, <a href="../fonts/OFL-FamiljenGrotesk.txt">2</a>, <a href="../fonts/OFL-IBMPlexMono.txt">3</a>).</div>
+  </div>
+</footer>
+<script src="../site.js" defer></script>
+
+<script src="../site.js" defer></script>
+</body>
+</html>

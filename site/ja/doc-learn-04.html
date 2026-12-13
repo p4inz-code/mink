@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action https://github.com; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>4. 自分の型 | MINK</title>
+<meta name="description" content="4. 自分の型">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/ja/doc-learn-04.html">
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg">
+<link rel="preload" href="../fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK"><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">学ぶ</a>
+      <a href="examples.html">サンプル</a>
+      <a href="releases.html">リリース</a>
+      <a href="../docs.html">ドキュメント</a>
+      <a href="support.html">サポート</a>
+      <a class="cta" href="download.html">ダウンロード</a>
+    </nav>
+    <details class="lang"><summary aria-label="言語">JA</summary><div><a href="../support.html" lang="en">English</a><a href="../zh/support.html" lang="zh">中文</a><a href="../es/support.html" lang="es">Español</a><a href="../fr/support.html" lang="fr">Français</a><a href="../de/support.html" lang="de">Deutsch</a><a href="../ja/support.html" lang="ja" aria-current="true">日本語</a><a href="../pt/support.html" lang="pt">Português</a></div></details>
+    <details class="menu">
+      <summary aria-label="メニュー"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">学ぶ</a>
+        <a href="examples.html">サンプル</a>
+        <a href="releases.html">リリース</a>
+        <a href="../docs.html">ドキュメント</a>
+        <a href="support.html">サポート</a>
+        <a class="cta" href="download.html">ダウンロード</a>
+      </div>
+    </details>
+  </div>
+</header>
+<p class="unreviewed wrap">この翻訳はまだネイティブスピーカーの確認を受けていません。改善にご協力ください。</p>
+
+<main id="main">
+  <div class="wrap docs-layout">
+    <aside class="docs-side" aria-label="完全コース">
+      <a class="docs-home" href="learn.html">完全コース</a>
+      <nav><ul><li><a href="doc-learn-01.html">1. 最初のプログラム</a></li><li><a href="doc-learn-02.html">2. 値、条件分岐、ループ、関数</a></li><li><a href="doc-learn-03.html">3. 文字列とメモリ</a></li><li><a href="doc-learn-04.html">4. 自分の型</a></li><li><a href="doc-learn-05.html">5. コレクションとモジュール</a></li><li><a href="doc-learn-06.html">6. 日々の作業</a></li><li><a href="doc-learn-07.html">7. MINK の応用</a></li><li><a href="doc-learn-08.html">8. プロのように作業する</a></li></ul></nav>
+    </aside>
+    <article class="docs-body prose">
+<h1 id="4-">4. 自分の型</h1>
+<h2 id="">配列</h2>
+<p>同じ型の値を決まった数だけ持ちます。範囲外を読むと、でたらめな値を返さずにプログラムが停止します。</p>
+<div class="card has-copy"><pre class="code">fn main() {
+    let mut scores = [90, 72, 85];
+    scores[1] = 75;
+    let mut sum = 0;
+    for i in 0..3 {
+        sum += scores[i];
+    }
+    rt_print_int(sum);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">250
+</pre></div>
+<h2 id="">構造体：まとまった値</h2>
+<div class="card has-copy"><pre class="code">struct Point { x: Int, y: Int }
+
+fn moved(p: Point, dx: Int) -&gt; Point {
+    return Point { x: p.x + dx, y: p.y };
+}
+
+fn main() {
+    let start = Point { x: 1, y: 2 };
+    let next = moved(start, 10);
+    rt_print_int(next.x);
+    rt_print_int(next.y);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">11
+2
+</pre></div>
+<h2 id="">タプル</h2>
+<p>型に名前を付けずに値をまとめます。</p>
+<div class="card has-copy"><pre class="code">fn divide(a: Int, b: Int) -&gt; (Int, Int) {
+    return (a / b, a % b);
+}
+
+fn main() {
+    let (quotient, remainder) = divide(17, 5);
+    rt_print_int(quotient);
+    rt_print_int(remainder);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">3
+2
+</pre></div>
+<h2 id="">列挙型：いくつかの形の一つ</h2>
+<p>バリアントはデータを持てます。<code>match</code> で場合分けし、コンパイラは漏れがないか確認します。</p>
+<div class="card has-copy"><pre class="code">struct Rect { width: Int, height: Int }
+
+enum Shape {
+    Square(Int),
+    Rectangle(Rect),
+    Nothing,
+}
+
+fn area(shape: Shape) -&gt; Int {
+    return match shape {
+        Shape::Square(side) =&gt; side * side,
+        Shape::Rectangle(Rect { width, height }) =&gt; width * height,
+        Shape::Nothing =&gt; 0,
+    };
+}
+
+fn main() {
+    rt_print_int(area(Shape::Square(3)));
+    rt_print_int(area(Shape::Rectangle(Rect { width: 4, height: 5 })));
+    rt_print_int(area(Shape::Nothing));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">9
+20
+0
+</pre></div>
+<h2 id="-match">数値の match</h2>
+<p>パターンには複数の値や範囲を書け、条件も付けられます。<code>_</code> はそれ以外すべてです。</p>
+<div class="card has-copy"><pre class="code">fn name(n: Int) -&gt; Int {
+    return match n {
+        0 =&gt; 10,
+        1 | 2 =&gt; 20,
+        3..=9 =&gt; 30,
+        x if x &lt; 0 =&gt; 40,
+        _ =&gt; 50,
+    };
+}
+
+fn main() {
+    rt_print_int(name(0));
+    rt_print_int(name(2));
+    rt_print_int(name(7));
+    rt_print_int(name(-4));
+    rt_print_int(name(100));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">10
+20
+30
+40
+50
+</pre></div>
+<h2 id="">ジェネリクス：一つの関数で多くの型</h2>
+<div class="card has-copy"><pre class="code">fn first&lt;T&gt;(a: T, b: T) -&gt; T {
+    return a;
+}
+
+fn show(value: Bool) {
+    let text = rt_str_from_bool(value);
+    rt_print_str(text);
+    rt_str_free(text);
+}
+
+fn main() {
+    rt_print_int(first(1, 2));
+    show(first(true, false));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">1
+true
+</pre></div>
+<h2 id="">クロージャ：その場で作る小さな関数</h2>
+<div class="card has-copy"><pre class="code">fn main() {
+    let step = 10;
+    let add_step = |x: Int| x + step;
+    rt_print_int(add_step(5));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">15
+</pre></div>
+<p>次へ：<a href="doc-learn-05.html">コレクションとモジュール</a></p>
+
+    </article>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>短く読みやすいコードから、Windows ネイティブのプログラムを。</div></div>
+      <div><h4>学ぶ</h4><ul><li><a href="learn.html">学ぶ</a></li><li><a href="examples.html">サンプル</a></li><li><a href="../docs.html">ドキュメント</a></li><li><a href="../faq.html">よくある質問</a></li><li><a href="../benchmarks.html">ベンチマーク</a></li></ul></div>
+      <div><h4>プロジェクト</h4><ul><li><a href="download.html">ダウンロード</a></li><li><a href="releases.html">リリース</a></li><li><a href="report.html">問題を報告</a></li><li><a href="support.html">サポート</a></li><li><a href="https://github.com/p4inz-code/mink">GitHub のソース</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">変更履歴</a></li></ul></div>
+      <div><h4>P4inz の他の作品</h4><ul><li><a href="https://atharvapatil.tech">ポートフォリオ</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>法的情報</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Apache License 2.0</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">表示とクレジット</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">セキュリティ</a></li><li><a href="../brand.html">ブランド</a></li></ul></div>
+    </div>
+    <div class="credit">このサイトは MINK で書かれたプログラムが生成しています。Cookie も追跡もなく、他のサイトからは何も読み込みません。<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a>, P4inz Interactive Labs. MINK とそのロゴは作者に帰属します。 Atkinson Hyperlegible Next, Familjen Grotesk, IBM Plex Mono: SIL Open Font License 1.1 (<a href="../fonts/OFL-AtkinsonHyperlegibleNext.txt">1</a>, <a href="../fonts/OFL-FamiljenGrotesk.txt">2</a>, <a href="../fonts/OFL-IBMPlexMono.txt">3</a>).</div>
+  </div>
+</footer>
+<script src="../site.js" defer></script>
+
+<script src="../site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action https://github.com; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>6. 日々の作業 | MINK</title>
+<meta name="description" content="6. 日々の作業">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/ja/doc-learn-06.html">
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg">
+<link rel="preload" href="../fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK"><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">学ぶ</a>
+      <a href="examples.html">サンプル</a>
+      <a href="releases.html">リリース</a>
+      <a href="../docs.html">ドキュメント</a>
+      <a href="support.html">サポート</a>
+      <a class="cta" href="download.html">ダウンロード</a>
+    </nav>
+    <details class="lang"><summary aria-label="言語">JA</summary><div><a href="../support.html" lang="en">English</a><a href="../zh/support.html" lang="zh">中文</a><a href="../es/support.html" lang="es">Español</a><a href="../fr/support.html" lang="fr">Français</a><a href="../de/support.html" lang="de">Deutsch</a><a href="../ja/support.html" lang="ja" aria-current="true">日本語</a><a href="../pt/support.html" lang="pt">Português</a></div></details>
+    <details class="menu">
+      <summary aria-label="メニュー"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">学ぶ</a>
+        <a href="examples.html">サンプル</a>
+        <a href="releases.html">リリース</a>
+        <a href="../docs.html">ドキュメント</a>
+        <a href="support.html">サポート</a>
+        <a class="cta" href="download.html">ダウンロード</a>
+      </div>
+    </details>
+  </div>
+</header>
+<p class="unreviewed wrap">この翻訳はまだネイティブスピーカーの確認を受けていません。改善にご協力ください。</p>
+
+<main id="main">
+  <div class="wrap docs-layout">
+    <aside class="docs-side" aria-label="完全コース">
+      <a class="docs-home" href="learn.html">完全コース</a>
+      <nav><ul><li><a href="doc-learn-01.html">1. 最初のプログラム</a></li><li><a href="doc-learn-02.html">2. 値、条件分岐、ループ、関数</a></li><li><a href="doc-learn-03.html">3. 文字列とメモリ</a></li><li><a href="doc-learn-04.html">4. 自分の型</a></li><li><a href="doc-learn-05.html">5. コレクションとモジュール</a></li><li><a href="doc-learn-06.html">6. 日々の作業</a></li><li><a href="doc-learn-07.html">7. MINK の応用</a></li><li><a href="doc-learn-08.html">8. プロのように作業する</a></li></ul></nav>
+    </aside>
+    <article class="docs-body prose">
+<h1 id="6-">6. 日々の作業</h1>
+<p>多くのライブラリ関数は、渡した文字列を<strong>受け取って</strong>しまいます。後でも使うなら <code>rt_str_concat(text, "")</code> で複製を 渡してください。</p>
+<h2 id="">文字列</h2>
+<div class="card has-copy"><pre class="code">mod strings;
+
+fn show(value: Bool) {
+    let text = rt_str_from_bool(value);
+    rt_print_str(text);
+    rt_str_free(text);
+}
+
+fn main() {
+    let raw = rt_str_concat("  Hello, World  ", "");
+    let clean = str_trim(raw);
+    let loud = str_to_upper(rt_str_concat(clean, ""));
+    rt_print_str(clean);
+    rt_print_str(loud);
+    rt_str_free(loud);
+    let found = str_contains(clean, "World");
+    show(found.0);
+    let swapped = str_replace_all(found.1, "World", "MINK");
+    rt_print_str(swapped);
+    rt_str_free(swapped);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">Hello, World
+HELLO, WORLD
+true
+Hello, MINK
+</pre></div>
+<h2 id="">数学</h2>
+<div class="card has-copy"><pre class="code">mod math;
+
+fn main() {
+    rt_print_int(math_pow(2, 16));
+    rt_print_int(math_isqrt(144));
+    rt_print_int(math_gcd(84, 36));
+    rt_print_int(math_clamp(120, 0, 100));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">65536
+12
+12
+100
+</pre></div>
+<h2 id="">ファイル</h2>
+<p>書き込み、読み込み、削除します。読み込んだ文字列は自分で解放します。</p>
+<div class="card has-copy"><pre class="code">mod filesystem;
+
+fn show(value: Bool) {
+    let text = rt_str_from_bool(value);
+    rt_print_str(text);
+    rt_str_free(text);
+}
+
+fn main() {
+    fs_write("note.txt", "remember the milk");
+    show(fs_exists("note.txt"));
+    let body = fs_read("note.txt");
+    rt_print_str(body);
+    rt_str_free(body);
+    fs_remove_file("note.txt");
+    show(fs_exists("note.txt"));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">true
+remember the milk
+false
+</pre></div>
+<h2 id="json">JSON</h2>
+<p>解析した文書は、アリーナと呼ぶ、自分で用意したメモリ領域に置かれます。</p>
+<div class="card has-copy"><pre class="code">mod json;
+
+fn main() {
+    let arena = rt_alloc(65536);
+    let doc = json_parse("{\"name\":\"mink\",\"workers\":4}", arena);
+    let name = json_as_str(arena, json_obj_get_val(arena, doc, 0));
+    rt_print_str(name);
+    rt_str_free(name);
+    rt_print_int(json_as_int(arena, json_obj_get_val(arena, doc, 1)));
+    rt_free(arena);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">mink
+4
+</pre></div>
+<h2 id="">コマンドライン引数</h2>
+<div class="card has-copy"><pre class="code">mod cli;
+
+fn main() {
+    if cli_has("--verbose") {
+        rt_print_str("verbose");
+    }
+    let out = cli_option("--out", "result.txt");
+    rt_print_str(out);
+    rt_str_free(out);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">result.txt
+</pre></div>
+<p><code>mink build</code> の後、<code>.\main.exe --verbose --out data.txt</code> を試してください。<code>mod cli</code> は 1.0.5 の次のリリースで 使えます。</p>
+<h2 id="">乱数と検査</h2>
+<p>シードを指定すると乱数を再現できます。<code>assert</code> は条件が成り立たないときにプログラムを止めます。</p>
+<div class="card has-copy"><pre class="code">mod random;
+mod assert;
+
+fn main() {
+    random_seed(7);
+    let a = random_int(1, 100);
+    random_seed(7);
+    let b = random_int(1, 100);
+    assert_eq_int(a, b);
+    rt_print_str("repeatable");
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">repeatable
+</pre></div>
+<h2 id="">別のプログラムを実行する</h2>
+<div class="card has-copy"><pre class="code">mod process;
+
+fn main() {
+    let code = process_run("cmd /c echo from another program");
+    rt_print_int(code);
+    rt_print_str(process_stdout());
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">0
+from another program
+</pre></div>
+<p>次へ：<a href="doc-learn-07.html">MINK の応用</a></p>
+
+    </article>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>短く読みやすいコードから、Windows ネイティブのプログラムを。</div></div>
+      <div><h4>学ぶ</h4><ul><li><a href="learn.html">学ぶ</a></li><li><a href="examples.html">サンプル</a></li><li><a href="../docs.html">ドキュメント</a></li><li><a href="../faq.html">よくある質問</a></li><li><a href="../benchmarks.html">ベンチマーク</a></li></ul></div>
+      <div><h4>プロジェクト</h4><ul><li><a href="download.html">ダウンロード</a></li><li><a href="releases.html">リリース</a></li><li><a href="report.html">問題を報告</a></li><li><a href="support.html">サポート</a></li><li><a href="https://github.com/p4inz-code/mink">GitHub のソース</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">変更履歴</a></li></ul></div>
+      <div><h4>P4inz の他の作品</h4><ul><li><a href="https://atharvapatil.tech">ポートフォリオ</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>法的情報</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Apache License 2.0</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">表示とクレジット</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">セキュリティ</a></li><li><a href="../brand.html">ブランド</a></li></ul></div>
+    </div>
+    <div class="credit">このサイトは MINK で書かれたプログラムが生成しています。Cookie も追跡もなく、他のサイトからは何も読み込みません。<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a>, P4inz Interactive Labs. MINK とそのロゴは作者に帰属します。 Atkinson Hyperlegible Next, Familjen Grotesk, IBM Plex Mono: SIL Open Font License 1.1 (<a href="../fonts/OFL-AtkinsonHyperlegibleNext.txt">1</a>, <a href="../fonts/OFL-FamiljenGrotesk.txt">2</a>, <a href="../fonts/OFL-IBMPlexMono.txt">3</a>).</div>
+  </div>
+</footer>
+<script src="../site.js" defer></script>
+
+<script src="../site.js" defer></script>
+</body>
+</html>

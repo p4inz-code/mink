@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action https://github.com; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>3. Texto y memoria | MINK</title>
+<meta name="description" content="3. Texto y memoria">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/es/doc-learn-03.html">
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg">
+<link rel="preload" href="../fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK"><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">Aprender</a>
+      <a href="examples.html">Ejemplos</a>
+      <a href="releases.html">Versiones</a>
+      <a href="../docs.html">Documentación</a>
+      <a href="support.html">Ayuda</a>
+      <a class="cta" href="download.html">Descargar</a>
+    </nav>
+    <details class="lang"><summary aria-label="Idioma">ES</summary><div><a href="../support.html" lang="en">English</a><a href="../zh/support.html" lang="zh">中文</a><a href="../es/support.html" lang="es" aria-current="true">Español</a><a href="../fr/support.html" lang="fr">Français</a><a href="../de/support.html" lang="de">Deutsch</a><a href="../ja/support.html" lang="ja">日本語</a><a href="../pt/support.html" lang="pt">Português</a></div></details>
+    <details class="menu">
+      <summary aria-label="Menú"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">Aprender</a>
+        <a href="examples.html">Ejemplos</a>
+        <a href="releases.html">Versiones</a>
+        <a href="../docs.html">Documentación</a>
+        <a href="support.html">Ayuda</a>
+        <a class="cta" href="download.html">Descargar</a>
+      </div>
+    </details>
+  </div>
+</header>
+<p class="unreviewed wrap">Ningún hablante nativo ha revisado todavía esta traducción. Puedes ayudar a mejorarla.</p>
+
+<main id="main">
+  <div class="wrap docs-layout">
+    <aside class="docs-side" aria-label="El curso completo">
+      <a class="docs-home" href="learn.html">El curso completo</a>
+      <nav><ul><li><a href="doc-learn-01.html">1. Tu primer programa</a></li><li><a href="doc-learn-02.html">2. Valores, decisiones, bucles y funciones</a></li><li><a href="doc-learn-03.html">3. Texto y memoria</a></li><li><a href="doc-learn-04.html">4. Tus propios tipos</a></li><li><a href="doc-learn-05.html">5. Colecciones y módulos</a></li><li><a href="doc-learn-06.html">6. El trabajo diario</a></li><li><a href="doc-learn-07.html">7. MINK avanzado</a></li><li><a href="doc-learn-08.html">8. Trabajar como un profesional</a></li></ul></nav>
+    </aside>
+    <article class="docs-body prose">
+<h1 id="3-texto-y-memoria">3. Texto y memoria</h1>
+<p>Este capítulo trata la única regla que sorprende: <strong>tú liberas lo que reservas</strong>. MINK no tiene recolector de basura. A cambio, los programas son pequeños y predecibles, y el compilador y el entorno de ejecución te avisan cuando te equivocas.</p>
+<h2 id="dos-clases-de-texto">Dos clases de texto</h2>
+<p>Un literal como <code>"hello"</code> forma parte del programa. El texto que se <em>crea durante la ejecución</em> (unido, convertido, leído de un archivo) ocupa memoria y pertenece a quien lo tenga.</p>
+<div class="card has-copy"><pre class="code">fn main() {
+    let name = "Sam";
+    let line = rt_str_concat("hello ", name);
+    rt_print_str(line);
+    rt_print_int(rt_str_len(line));
+    rt_str_free(line);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">hello Sam
+9
+</pre></div>
+<p>Los números se convierten en texto con <code>rt_str_from_int</code>, <code>rt_str_from_float</code> y <code>rt_str_from_bool</code>:</p>
+<div class="card has-copy"><pre class="code">fn main() {
+    let n = rt_str_from_int(42);
+    let line = rt_str_concat("answer: ", n);
+    rt_str_free(n);
+    rt_print_str(line);
+    rt_str_free(line);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">answer: 42
+</pre></div>
+<p>Fíjate en el orden: <code>n</code> se usa y luego se libera. No pases nunca una cadena recién creada directamente a otra llamada, porque entonces nada tiene un nombre con el que liberarla.</p>
+<h2 id="olvidar-liberar">Olvidar liberar</h2>
+<p>Este programa tiene una fuga. Se ejecuta y luego se detiene con el error E-R06 y el código de salida 106:</p>
+<div class="card has-copy"><pre class="code">fn main() {
+    let s = rt_str_concat("a", "b");
+    rt_print_str(s);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">E-R06
+</pre></div>
+<h2 id="propiedad-un-solo-dueo-a-la-vez">Propiedad: un solo dueño a la vez</h2>
+<p>Pasar un texto a tu propia función lo <strong>mueve</strong> allí. Usarlo después es un error de compilación:</p>
+<div class="card has-copy"><pre class="code">fn show(s: Str) {
+    rt_print_str(s);
+    rt_str_free(s);
+}
+
+fn main() {
+    let s = rt_str_concat("a", "b");
+    show(s);
+    rt_print_str(s);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">E-S10
+</pre></div>
+<p>Para que una función mire sin quedarse con el valor, préstalo con <code>&amp;</code> y léelo con <code>*</code>:</p>
+<div class="card has-copy"><pre class="code">fn length(s: &amp;Str) -&gt; Int {
+    return rt_str_len(*s);
+}
+
+fn main() {
+    let s = rt_str_concat("mi", "nk");
+    rt_print_int(length(&amp;s));
+    rt_print_str(s);
+    rt_str_free(s);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">4
+mink
+</pre></div>
+<p>Las funciones integradas que solo leen (<code>rt_print_str</code>, <code>rt_str_len</code>, <code>rt_str_byte</code>, <code>rt_str_eq</code>) toman prestado, así que puedes seguir usando el texto. Una función que devuelve texto entrega la propiedad a quien la llama.</p>
+<h2 id="limpieza-que-no-puedes-olvidar-defer">Limpieza que no puedes olvidar: defer</h2>
+<p><code>defer { ... }</code> se ejecuta al salir del bloque, se salga como se salga:</p>
+<div class="card has-copy"><pre class="code">fn work(early: Bool) {
+    rt_print_str("start");
+    defer {
+        rt_print_str("cleanup");
+    }
+    if early {
+        rt_print_str("leaving early");
+        return;
+    }
+    rt_print_str("normal end");
+}
+
+fn main() {
+    work(true);
+    work(false);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">start
+leaving early
+cleanup
+start
+normal end
+cleanup
+</pre></div>
+<p>Para que <code>defer</code> libere algo que es tuyo, entrégaselo con <code>defer move</code>:</p>
+<div class="card has-copy"><pre class="code">fn main() {
+    let s = rt_str_concat("x", "y");
+    defer move (s) {
+        rt_str_free(s);
+    }
+    rt_print_str("working");
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">working
+</pre></div>
+<h2 id="mirar-dentro-del-texto">Mirar dentro del texto</h2>
+<div class="card has-copy"><pre class="code">fn show(value: Bool) {
+    let text = rt_str_from_bool(value);
+    rt_print_str(text);
+    rt_str_free(text);
+}
+
+fn main() {
+    let text = "abc";
+    let mut i = 0;
+    while i &lt; rt_str_len(text) {
+        rt_print_int(rt_str_byte(text, i));
+        i += 1;
+    }
+    show(rt_str_eq(text, "abc"));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">97
+98
+99
+true
+</pre></div>
+<p>Siguiente: <a href="doc-learn-04.html">tus propios tipos</a>.</p>
+
+    </article>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>Programas nativos de Windows a partir de código pequeño y legible.</div></div>
+      <div><h4>Aprender</h4><ul><li><a href="learn.html">Aprender</a></li><li><a href="examples.html">Ejemplos</a></li><li><a href="../docs.html">Documentación</a></li><li><a href="../faq.html">Preguntas frecuentes</a></li><li><a href="../benchmarks.html">Rendimiento</a></li></ul></div>
+      <div><h4>Proyecto</h4><ul><li><a href="download.html">Descargar</a></li><li><a href="releases.html">Versiones</a></li><li><a href="report.html">Informar un problema</a></li><li><a href="support.html">Ayuda</a></li><li><a href="https://github.com/p4inz-code/mink">Código en GitHub</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">Registro de cambios</a></li></ul></div>
+      <div><h4>Más de P4inz</h4><ul><li><a href="https://atharvapatil.tech">Portafolio</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Licencia Apache 2.0</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">Aviso y créditos</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">Seguridad</a></li><li><a href="../brand.html">Marca</a></li></ul></div>
+    </div>
+    <div class="credit">Este sitio lo genera un programa escrito en MINK. Sin cookies, sin rastreadores, sin nada cargado de otros sitios.<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a>, P4inz Interactive Labs. MINK y su logotipo pertenecen a su creador. Atkinson Hyperlegible Next, Familjen Grotesk, IBM Plex Mono: SIL Open Font License 1.1 (<a href="../fonts/OFL-AtkinsonHyperlegibleNext.txt">1</a>, <a href="../fonts/OFL-FamiljenGrotesk.txt">2</a>, <a href="../fonts/OFL-IBMPlexMono.txt">3</a>).</div>
+  </div>
+</footer>
+<script src="../site.js" defer></script>
+
+<script src="../site.js" defer></script>
+</body>
+</html>

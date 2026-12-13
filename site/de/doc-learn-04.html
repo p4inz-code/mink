@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action https://github.com; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>4. Eigene Typen | MINK</title>
+<meta name="description" content="4. Eigene Typen">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/de/doc-learn-04.html">
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg">
+<link rel="preload" href="../fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK"><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">Lernen</a>
+      <a href="examples.html">Beispiele</a>
+      <a href="releases.html">Versionen</a>
+      <a href="../docs.html">Dokumentation</a>
+      <a href="support.html">Hilfe</a>
+      <a class="cta" href="download.html">Herunterladen</a>
+    </nav>
+    <details class="lang"><summary aria-label="Sprache">DE</summary><div><a href="../support.html" lang="en">English</a><a href="../zh/support.html" lang="zh">中文</a><a href="../es/support.html" lang="es">Español</a><a href="../fr/support.html" lang="fr">Français</a><a href="../de/support.html" lang="de" aria-current="true">Deutsch</a><a href="../ja/support.html" lang="ja">日本語</a><a href="../pt/support.html" lang="pt">Português</a></div></details>
+    <details class="menu">
+      <summary aria-label="Menü"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">Lernen</a>
+        <a href="examples.html">Beispiele</a>
+        <a href="releases.html">Versionen</a>
+        <a href="../docs.html">Dokumentation</a>
+        <a href="support.html">Hilfe</a>
+        <a class="cta" href="download.html">Herunterladen</a>
+      </div>
+    </details>
+  </div>
+</header>
+<p class="unreviewed wrap">Diese Übersetzung wurde noch nicht von Muttersprachlern geprüft. Du kannst helfen, sie zu verbessern.</p>
+
+<main id="main">
+  <div class="wrap docs-layout">
+    <aside class="docs-side" aria-label="Der ganze Kurs">
+      <a class="docs-home" href="learn.html">Der ganze Kurs</a>
+      <nav><ul><li><a href="doc-learn-01.html">1. Dein erstes Programm</a></li><li><a href="doc-learn-02.html">2. Werte, Entscheidungen, Schleifen und Funktionen</a></li><li><a href="doc-learn-03.html">3. Text und Speicher</a></li><li><a href="doc-learn-04.html">4. Eigene Typen</a></li><li><a href="doc-learn-05.html">5. Sammlungen und Module</a></li><li><a href="doc-learn-06.html">6. Alltägliche Arbeit</a></li><li><a href="doc-learn-07.html">7. MINK für Fortgeschrittene</a></li><li><a href="doc-learn-08.html">8. Wie ein Profi arbeiten</a></li></ul></nav>
+    </aside>
+    <article class="docs-body prose">
+<h1 id="4-eigene-typen">4. Eigene Typen</h1>
+<h2 id="arrays">Arrays</h2>
+<p>Eine feste Anzahl Werte eines Typs. Wer außerhalb eines Arrays liest, stoppt das Programm, statt Unsinn zu lesen.</p>
+<div class="card has-copy"><pre class="code">fn main() {
+    let mut scores = [90, 72, 85];
+    scores[1] = 75;
+    let mut sum = 0;
+    for i in 0..3 {
+        sum += scores[i];
+    }
+    rt_print_int(sum);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">250
+</pre></div>
+<h2 id="structs-werte-die-zusammengehren">Structs: Werte, die zusammengehören</h2>
+<div class="card has-copy"><pre class="code">struct Point { x: Int, y: Int }
+
+fn moved(p: Point, dx: Int) -&gt; Point {
+    return Point { x: p.x + dx, y: p.y };
+}
+
+fn main() {
+    let start = Point { x: 1, y: 2 };
+    let next = moved(start, 10);
+    rt_print_int(next.x);
+    rt_print_int(next.y);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">11
+2
+</pre></div>
+<h2 id="tupel">Tupel</h2>
+<p>Ein paar Werte, ohne einen Typ zu benennen:</p>
+<div class="card has-copy"><pre class="code">fn divide(a: Int, b: Int) -&gt; (Int, Int) {
+    return (a / b, a % b);
+}
+
+fn main() {
+    let (quotient, remainder) = divide(17, 5);
+    rt_print_int(quotient);
+    rt_print_int(remainder);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">3
+2
+</pre></div>
+<h2 id="enums-eine-von-mehreren-formen">Enums: eine von mehreren Formen</h2>
+<p>Eine Variante kann Daten tragen. <code>match</code> wählt den Fall, und der Compiler prüft, dass du alle abgedeckt hast.</p>
+<div class="card has-copy"><pre class="code">struct Rect { width: Int, height: Int }
+
+enum Shape {
+    Square(Int),
+    Rectangle(Rect),
+    Nothing,
+}
+
+fn area(shape: Shape) -&gt; Int {
+    return match shape {
+        Shape::Square(side) =&gt; side * side,
+        Shape::Rectangle(Rect { width, height }) =&gt; width * height,
+        Shape::Nothing =&gt; 0,
+    };
+}
+
+fn main() {
+    rt_print_int(area(Shape::Square(3)));
+    rt_print_int(area(Shape::Rectangle(Rect { width: 4, height: 5 })));
+    rt_print_int(area(Shape::Nothing));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">9
+20
+0
+</pre></div>
+<h2 id="match-mit-zahlen">match mit Zahlen</h2>
+<p>Muster können Listen oder Bereiche sein und eine Bedingung haben. <code>_</code> steht für alles andere.</p>
+<div class="card has-copy"><pre class="code">fn name(n: Int) -&gt; Int {
+    return match n {
+        0 =&gt; 10,
+        1 | 2 =&gt; 20,
+        3..=9 =&gt; 30,
+        x if x &lt; 0 =&gt; 40,
+        _ =&gt; 50,
+    };
+}
+
+fn main() {
+    rt_print_int(name(0));
+    rt_print_int(name(2));
+    rt_print_int(name(7));
+    rt_print_int(name(-4));
+    rt_print_int(name(100));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">10
+20
+30
+40
+50
+</pre></div>
+<h2 id="generics-eine-funktion-viele-typen">Generics: eine Funktion, viele Typen</h2>
+<div class="card has-copy"><pre class="code">fn first&lt;T&gt;(a: T, b: T) -&gt; T {
+    return a;
+}
+
+fn show(value: Bool) {
+    let text = rt_str_from_bool(value);
+    rt_print_str(text);
+    rt_str_free(text);
+}
+
+fn main() {
+    rt_print_int(first(1, 2));
+    show(first(true, false));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">1
+true
+</pre></div>
+<h2 id="closures-kleine-funktionen-an-ort-und-stelle">Closures: kleine Funktionen an Ort und Stelle</h2>
+<div class="card has-copy"><pre class="code">fn main() {
+    let step = 10;
+    let add_step = |x: Int| x + step;
+    rt_print_int(add_step(5));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">15
+</pre></div>
+<p>Weiter: <a href="doc-learn-05.html">Sammlungen und Module</a>.</p>
+
+    </article>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>Native Windows-Programme aus kurzem, lesbarem Quelltext.</div></div>
+      <div><h4>Lernen</h4><ul><li><a href="learn.html">Lernen</a></li><li><a href="examples.html">Beispiele</a></li><li><a href="../docs.html">Dokumentation</a></li><li><a href="../faq.html">Häufige Fragen</a></li><li><a href="../benchmarks.html">Leistungsmessungen</a></li></ul></div>
+      <div><h4>Projekt</h4><ul><li><a href="download.html">Herunterladen</a></li><li><a href="releases.html">Versionen</a></li><li><a href="report.html">Problem melden</a></li><li><a href="support.html">Hilfe</a></li><li><a href="https://github.com/p4inz-code/mink">Quelltext auf GitHub</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">Änderungsprotokoll</a></li></ul></div>
+      <div><h4>Mehr von P4inz</h4><ul><li><a href="https://atharvapatil.tech">Portfolio</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>Rechtliches</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Apache-Lizenz 2.0</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">Hinweis und Urhebernennung</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">Sicherheit</a></li><li><a href="../brand.html">Marke</a></li></ul></div>
+    </div>
+    <div class="credit">Diese Website wird von einem MINK-Programm erzeugt. Keine Cookies, kein Tracking, nichts wird von anderen Seiten geladen.<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a>, P4inz Interactive Labs. MINK und das MINK-Logo gehören ihrem Urheber. Atkinson Hyperlegible Next, Familjen Grotesk, IBM Plex Mono: SIL Open Font License 1.1 (<a href="../fonts/OFL-AtkinsonHyperlegibleNext.txt">1</a>, <a href="../fonts/OFL-FamiljenGrotesk.txt">2</a>, <a href="../fonts/OFL-IBMPlexMono.txt">3</a>).</div>
+  </div>
+</footer>
+<script src="../site.js" defer></script>
+
+<script src="../site.js" defer></script>
+</body>
+</html>

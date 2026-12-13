@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action https://github.com; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>8. プロのように作業する | MINK</title>
+<meta name="description" content="8. プロのように作業する">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/ja/doc-learn-08.html">
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg">
+<link rel="preload" href="../fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK"><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">学ぶ</a>
+      <a href="examples.html">サンプル</a>
+      <a href="releases.html">リリース</a>
+      <a href="../docs.html">ドキュメント</a>
+      <a href="support.html">サポート</a>
+      <a class="cta" href="download.html">ダウンロード</a>
+    </nav>
+    <details class="lang"><summary aria-label="言語">JA</summary><div><a href="../support.html" lang="en">English</a><a href="../zh/support.html" lang="zh">中文</a><a href="../es/support.html" lang="es">Español</a><a href="../fr/support.html" lang="fr">Français</a><a href="../de/support.html" lang="de">Deutsch</a><a href="../ja/support.html" lang="ja" aria-current="true">日本語</a><a href="../pt/support.html" lang="pt">Português</a></div></details>
+    <details class="menu">
+      <summary aria-label="メニュー"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">学ぶ</a>
+        <a href="examples.html">サンプル</a>
+        <a href="releases.html">リリース</a>
+        <a href="../docs.html">ドキュメント</a>
+        <a href="support.html">サポート</a>
+        <a class="cta" href="download.html">ダウンロード</a>
+      </div>
+    </details>
+  </div>
+</header>
+<p class="unreviewed wrap">この翻訳はまだネイティブスピーカーの確認を受けていません。改善にご協力ください。</p>
+
+<main id="main">
+  <div class="wrap docs-layout">
+    <aside class="docs-side" aria-label="完全コース">
+      <a class="docs-home" href="learn.html">完全コース</a>
+      <nav><ul><li><a href="doc-learn-01.html">1. 最初のプログラム</a></li><li><a href="doc-learn-02.html">2. 値、条件分岐、ループ、関数</a></li><li><a href="doc-learn-03.html">3. 文字列とメモリ</a></li><li><a href="doc-learn-04.html">4. 自分の型</a></li><li><a href="doc-learn-05.html">5. コレクションとモジュール</a></li><li><a href="doc-learn-06.html">6. 日々の作業</a></li><li><a href="doc-learn-07.html">7. MINK の応用</a></li><li><a href="doc-learn-08.html">8. プロのように作業する</a></li></ul></nav>
+    </aside>
+    <article class="docs-body prose">
+<h1 id="8-">8. プロのように作業する</h1>
+<h2 id="">ツール</h2>
+<div class="tablewrap"><table><thead><tr><th>コマンド</th><th>働き</th></tr></thead><tbody>
+<tr><td><code>mink run main.mink</code></td><td>コンパイルして実行</td></tr>
+<tr><td><code>mink build main.mink</code></td><td><code>main.exe</code> を作成</td></tr>
+<tr><td><code>mink check main.mink</code></td><td>ビルドせずに間違いを検査</td></tr>
+<tr><td><code>mink test main.mink</code></td><td><code>test_*</code> という関数をすべて実行</td></tr>
+<tr><td><code>mink fmt .</code></td><td>フォルダー内のファイルを MINK の唯一の書式に整える</td></tr>
+<tr><td><code>mink explain E-S10</code></td><td>エラーコードの意味</td></tr>
+<tr><td><code>mink repl</code></td><td>一行ずつ試す</td></tr>
+<tr><td><code>mink lsp</code></td><td>エディターが使う言語サーバー</td></tr>
+</tbody></table></div>
+<h2 id="">テスト</h2>
+<div class="card has-copy"><pre class="code">mod assert;
+
+fn double(n: Int) -&gt; Int {
+    return n * 2;
+}
+
+fn test_double() {
+    assert_eq_int(double(4), 8);
+}
+
+fn main() {
+    rt_print_int(double(4));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">8
+</pre></div>
+<p><code>mink test main.mink</code> で <code>test_double</code> が実行されます。</p>
+<h2 id="">大きめのプロジェクト</h2>
+<p><code>main.mink</code> は短く保ち、<code>mod</code> で話題ごとにファイルを分けます。<code>mink init</code> はプロジェクト名と依存関係を書いた <code>mink.toml</code> を作ります。<code>mink add</code>、<code>mink install</code>、<code>mink update</code> で依存関係を管理し、<code>mink env</code> はパッケージの 組を分けて保持します。</p>
+<h2 id="">役立つ習慣</h2>
+<ul>
+<li>文字列は作った場所で解放するか、解放を担当する持ち主一つに渡します。</li>
+<li>読むだけの関数には <code>&amp;Str</code> の引数を使います。</li>
+<li>自分で決めた数値には <code>const</code> で名前を付けます。</li>
+<li>コードを共有する前に <code>mink fmt</code> と <code>mink test</code> を実行します。</li>
+<li>実行時コードで停止したら <code>mink explain</code> を使います。メッセージは行を示します。</li>
+</ul>
+<h2 id="">次のリリースで使えるもの</h2>
+<p>以下はリポジトリにありますが、1.0.5 にはありません。</p>
+<ul>
+<li><strong>ボタンのあるウィンドウ</strong>（<code>mod ui</code>）、通知領域アイコン、ポップアップメニュー。MINK 自身が描画します。</li>
+<li><strong><code>mink build --debug</code></strong>：Visual Studio や VS Code でソースを一行ずつ追えます。</li>
+<li><strong><code>mink doc</code></strong>：コメントからドキュメントを生成します。</li>
+<li><strong>パッケージファイル</strong>（<code>mink pack</code>、<code>mink search</code>）と <code>mod cli</code>、<code>mod ini</code>、<code>mod winreg</code>、<code>mod clip</code>、<code>mod html</code>。</li>
+</ul>
+<h2 id="">早見表</h2>
+<div class="tablewrap"><table><thead><tr><th>書き方</th><th>意味</th></tr></thead><tbody>
+<tr><td><code>let x = 1;</code></td><td>変わらない値</td></tr>
+<tr><td><code>let mut y = 1;</code></td><td>変えられる値</td></tr>
+<tr><td><code>fn f(a: Int) -&gt; Int {}</code></td><td>関数</td></tr>
+<tr><td><code>if c {} else {}</code></td><td>条件分岐</td></tr>
+<tr><td><code>for i in 0..n {}</code></td><td>回数を数えるループ</td></tr>
+<tr><td><code>while c {}</code></td><td>条件付きループ</td></tr>
+<tr><td><code>match v { p =&gt; e, }</code></td><td>場合分け</td></tr>
+<tr><td><code>struct S { a: Int }</code></td><td>自分のレコード型</td></tr>
+<tr><td><code>enum E { A, B(Int) }</code></td><td>いくつかの形の一つ</td></tr>
+<tr><td><code>mod name;</code></td><td>ファイルやモジュールを読み込む</td></tr>
+<tr><td><code>defer { }</code></td><td>ブロックを抜けるときに実行</td></tr>
+<tr><td><code>&amp;x  *r</code></td><td>借用と、借用を通した読み取り</td></tr>
+</tbody></table></div>
+<p>次に読むもの：サンプル集、言語ガイド、標準ライブラリのリファレンス。壊れている箇所や分かりにくい点があれば、 報告ページから issue を作成してください。</p>
+
+    </article>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>短く読みやすいコードから、Windows ネイティブのプログラムを。</div></div>
+      <div><h4>学ぶ</h4><ul><li><a href="learn.html">学ぶ</a></li><li><a href="examples.html">サンプル</a></li><li><a href="../docs.html">ドキュメント</a></li><li><a href="../faq.html">よくある質問</a></li><li><a href="../benchmarks.html">ベンチマーク</a></li></ul></div>
+      <div><h4>プロジェクト</h4><ul><li><a href="download.html">ダウンロード</a></li><li><a href="releases.html">リリース</a></li><li><a href="report.html">問題を報告</a></li><li><a href="support.html">サポート</a></li><li><a href="https://github.com/p4inz-code/mink">GitHub のソース</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">変更履歴</a></li></ul></div>
+      <div><h4>P4inz の他の作品</h4><ul><li><a href="https://atharvapatil.tech">ポートフォリオ</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>法的情報</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Apache License 2.0</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">表示とクレジット</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">セキュリティ</a></li><li><a href="../brand.html">ブランド</a></li></ul></div>
+    </div>
+    <div class="credit">このサイトは MINK で書かれたプログラムが生成しています。Cookie も追跡もなく、他のサイトからは何も読み込みません。<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a>, P4inz Interactive Labs. MINK とそのロゴは作者に帰属します。 Atkinson Hyperlegible Next, Familjen Grotesk, IBM Plex Mono: SIL Open Font License 1.1 (<a href="../fonts/OFL-AtkinsonHyperlegibleNext.txt">1</a>, <a href="../fonts/OFL-FamiljenGrotesk.txt">2</a>, <a href="../fonts/OFL-IBMPlexMono.txt">3</a>).</div>
+  </div>
+</footer>
+<script src="../site.js" defer></script>
+
+<script src="../site.js" defer></script>
+</body>
+</html>

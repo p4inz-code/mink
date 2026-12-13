@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action https://github.com; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>1. Tu primer programa | MINK</title>
+<meta name="description" content="1. Tu primer programa">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/es/doc-learn-01.html">
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg">
+<link rel="preload" href="../fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK"><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">Aprender</a>
+      <a href="examples.html">Ejemplos</a>
+      <a href="releases.html">Versiones</a>
+      <a href="../docs.html">Documentación</a>
+      <a href="support.html">Ayuda</a>
+      <a class="cta" href="download.html">Descargar</a>
+    </nav>
+    <details class="lang"><summary aria-label="Idioma">ES</summary><div><a href="../support.html" lang="en">English</a><a href="../zh/support.html" lang="zh">中文</a><a href="../es/support.html" lang="es" aria-current="true">Español</a><a href="../fr/support.html" lang="fr">Français</a><a href="../de/support.html" lang="de">Deutsch</a><a href="../ja/support.html" lang="ja">日本語</a><a href="../pt/support.html" lang="pt">Português</a></div></details>
+    <details class="menu">
+      <summary aria-label="Menú"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">Aprender</a>
+        <a href="examples.html">Ejemplos</a>
+        <a href="releases.html">Versiones</a>
+        <a href="../docs.html">Documentación</a>
+        <a href="support.html">Ayuda</a>
+        <a class="cta" href="download.html">Descargar</a>
+      </div>
+    </details>
+  </div>
+</header>
+<p class="unreviewed wrap">Ningún hablante nativo ha revisado todavía esta traducción. Puedes ayudar a mejorarla.</p>
+
+<main id="main">
+  <div class="wrap docs-layout">
+    <aside class="docs-side" aria-label="El curso completo">
+      <a class="docs-home" href="learn.html">El curso completo</a>
+      <nav><ul><li><a href="doc-learn-01.html">1. Tu primer programa</a></li><li><a href="doc-learn-02.html">2. Valores, decisiones, bucles y funciones</a></li><li><a href="doc-learn-03.html">3. Texto y memoria</a></li><li><a href="doc-learn-04.html">4. Tus propios tipos</a></li><li><a href="doc-learn-05.html">5. Colecciones y módulos</a></li><li><a href="doc-learn-06.html">6. El trabajo diario</a></li><li><a href="doc-learn-07.html">7. MINK avanzado</a></li><li><a href="doc-learn-08.html">8. Trabajar como un profesional</a></li></ul></nav>
+    </aside>
+    <article class="docs-body prose">
+<h1 id="1-tu-primer-programa">1. Tu primer programa</h1>
+<p>Este curso empieza desde cero y termina con hilos, una base de datos, un servidor web y llamadas directas a Windows. La batería de pruebas ejecuta cada programa completo, y la salida que aparece debajo es la que imprimió.</p>
+<p>Necesitas Windows 10 o posterior, de 64 bits, y un editor de texto. Ninguna otra herramienta.</p>
+<h2 id="qu-es-un-programa">Qué es un programa</h2>
+<p>Un programa es un archivo de texto con instrucciones. El <strong>compilador</strong>, <code>mink</code>, lee el archivo y lo convierte en un <code>.exe</code> que Windows puede ejecutar por sí solo.</p>
+<h2 id="instalar">Instalar</h2>
+<p>Descarga el instalador desde la página de descarga y ejecútalo o, si tienes Node.js:</p>
+<div class="card has-copy"><pre class="plain">npm install -g @p4inz-code/mink
+</pre></div>
+<p>Abre una terminal nueva y comprueba:</p>
+<div class="card has-copy"><pre class="plain">mink --version
+</pre></div>
+<h2 id="hola">Hola</h2>
+<p>Guarda esto como <code>hello.mink</code>:</p>
+<div class="card has-copy"><pre class="code">fn main() {
+    rt_print_str("Hello, MINK!");
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">Hello, MINK!
+</pre></div>
+<p>Ejecútalo:</p>
+<div class="card has-copy"><pre class="plain">mink run hello.mink
+</pre></div>
+<p>O compila un programa que puedas dar a otra persona:</p>
+<div class="card has-copy"><pre class="plain">mink build hello.mink
+.\hello.exe
+</pre></div>
+<p>Qué significa cada parte:</p>
+<ul>
+<li><code>fn main()</code> es una <strong>función</strong> llamada <code>main</code>. Todo programa empieza ahí.</li>
+<li><code>{ }</code> contiene las instrucciones de la función.</li>
+<li><code>rt_print_str("...")</code> imprime un texto en su propia línea. Los nombres <code>rt_</code> vienen incluidos en el lenguaje.</li>
+<li>Cada instrucción termina con <code>;</code>.</li>
+<li><code>//</code> empieza un comentario, una nota para las personas que el compilador ignora.</li>
+</ul>
+<h2 id="cuando-algo-est-mal">Cuando algo está mal</h2>
+<p>El compilador explica los errores con un código. Este programa usa un nombre que no existe:</p>
+<div class="card has-copy"><pre class="code">fn main() {
+    rt_print_str(greeting);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">E-S01
+</pre></div>
+<p>Lee qué significa un código con:</p>
+<div class="card has-copy"><pre class="plain">mink explain E-S01
+</pre></div>
+<p>Siguiente: <a href="doc-learn-02.html">valores, decisiones y bucles</a>.</p>
+
+    </article>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>Programas nativos de Windows a partir de código pequeño y legible.</div></div>
+      <div><h4>Aprender</h4><ul><li><a href="learn.html">Aprender</a></li><li><a href="examples.html">Ejemplos</a></li><li><a href="../docs.html">Documentación</a></li><li><a href="../faq.html">Preguntas frecuentes</a></li><li><a href="../benchmarks.html">Rendimiento</a></li></ul></div>
+      <div><h4>Proyecto</h4><ul><li><a href="download.html">Descargar</a></li><li><a href="releases.html">Versiones</a></li><li><a href="report.html">Informar un problema</a></li><li><a href="support.html">Ayuda</a></li><li><a href="https://github.com/p4inz-code/mink">Código en GitHub</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">Registro de cambios</a></li></ul></div>
+      <div><h4>Más de P4inz</h4><ul><li><a href="https://atharvapatil.tech">Portafolio</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Licencia Apache 2.0</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">Aviso y créditos</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">Seguridad</a></li><li><a href="../brand.html">Marca</a></li></ul></div>
+    </div>
+    <div class="credit">Este sitio lo genera un programa escrito en MINK. Sin cookies, sin rastreadores, sin nada cargado de otros sitios.<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a>, P4inz Interactive Labs. MINK y su logotipo pertenecen a su creador. Atkinson Hyperlegible Next, Familjen Grotesk, IBM Plex Mono: SIL Open Font License 1.1 (<a href="../fonts/OFL-AtkinsonHyperlegibleNext.txt">1</a>, <a href="../fonts/OFL-FamiljenGrotesk.txt">2</a>, <a href="../fonts/OFL-IBMPlexMono.txt">3</a>).</div>
+  </div>
+</footer>
+<script src="../site.js" defer></script>
+
+<script src="../site.js" defer></script>
+</body>
+</html>

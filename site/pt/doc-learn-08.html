@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action https://github.com; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>8. Trabalhar como um profissional | MINK</title>
+<meta name="description" content="8. Trabalhar como um profissional">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/pt/doc-learn-08.html">
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg">
+<link rel="preload" href="../fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK"><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">Aprender</a>
+      <a href="examples.html">Exemplos</a>
+      <a href="releases.html">Versões</a>
+      <a href="../docs.html">Documentação</a>
+      <a href="support.html">Ajuda</a>
+      <a class="cta" href="download.html">Baixar</a>
+    </nav>
+    <details class="lang"><summary aria-label="Idioma">PT</summary><div><a href="../support.html" lang="en">English</a><a href="../zh/support.html" lang="zh">中文</a><a href="../es/support.html" lang="es">Español</a><a href="../fr/support.html" lang="fr">Français</a><a href="../de/support.html" lang="de">Deutsch</a><a href="../ja/support.html" lang="ja">日本語</a><a href="../pt/support.html" lang="pt" aria-current="true">Português</a></div></details>
+    <details class="menu">
+      <summary aria-label="Menu"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">Aprender</a>
+        <a href="examples.html">Exemplos</a>
+        <a href="releases.html">Versões</a>
+        <a href="../docs.html">Documentação</a>
+        <a href="support.html">Ajuda</a>
+        <a class="cta" href="download.html">Baixar</a>
+      </div>
+    </details>
+  </div>
+</header>
+<p class="unreviewed wrap">Esta tradução ainda não foi revisada por um falante nativo. Você pode ajudar a melhorá-la.</p>
+
+<main id="main">
+  <div class="wrap docs-layout">
+    <aside class="docs-side" aria-label="O curso completo">
+      <a class="docs-home" href="learn.html">O curso completo</a>
+      <nav><ul><li><a href="doc-learn-01.html">1. Seu primeiro programa</a></li><li><a href="doc-learn-02.html">2. Valores, decisões, laços e funções</a></li><li><a href="doc-learn-03.html">3. Texto e memória</a></li><li><a href="doc-learn-04.html">4. Seus próprios tipos</a></li><li><a href="doc-learn-05.html">5. Coleções e módulos</a></li><li><a href="doc-learn-06.html">6. O trabalho do dia a dia</a></li><li><a href="doc-learn-07.html">7. MINK avançado</a></li><li><a href="doc-learn-08.html">8. Trabalhar como um profissional</a></li></ul></nav>
+    </aside>
+    <article class="docs-body prose">
+<h1 id="8-trabalhar-como-um-profissional">8. Trabalhar como um profissional</h1>
+<h2 id="as-ferramentas">As ferramentas</h2>
+<div class="tablewrap"><table><thead><tr><th>Comando</th><th>O que faz</th></tr></thead><tbody>
+<tr><td><code>mink run main.mink</code></td><td>compilar e executar</td></tr>
+<tr><td><code>mink build main.mink</code></td><td>gerar <code>main.exe</code></td></tr>
+<tr><td><code>mink check main.mink</code></td><td>achar erros sem compilar</td></tr>
+<tr><td><code>mink test main.mink</code></td><td>executar as funções chamadas <code>test_*</code></td></tr>
+<tr><td><code>mink fmt .</code></td><td>pôr os arquivos da pasta no único formato do MINK</td></tr>
+<tr><td><code>mink explain E-S10</code></td><td>o que um código de erro significa</td></tr>
+<tr><td><code>mink repl</code></td><td>testar linha a linha</td></tr>
+<tr><td><code>mink lsp</code></td><td>o servidor de linguagem usado pelos editores</td></tr>
+</tbody></table></div>
+<h2 id="testes">Testes</h2>
+<div class="card has-copy"><pre class="code">mod assert;
+
+fn double(n: Int) -&gt; Int {
+    return n * 2;
+}
+
+fn test_double() {
+    assert_eq_int(double(4), 8);
+}
+
+fn main() {
+    rt_print_int(double(4));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">8
+</pre></div>
+<p>Execute <code>mink test main.mink</code> para rodar <code>test_double</code>.</p>
+<h2 id="um-projeto-maior">Um projeto maior</h2>
+<p>Mantenha <code>main.mink</code> curto e coloque cada assunto em seu arquivo com <code>mod</code>. <code>mink init</code> escreve um <code>mink.toml</code> que dá nome ao projeto e às dependências; <code>mink add</code>, <code>mink install</code> e <code>mink update</code> cuidam delas, e <code>mink env</code> mantém conjuntos de pacotes separados.</p>
+<h2 id="hbitos-que-compensam">Hábitos que compensam</h2>
+<ul>
+<li>Libere o texto onde o criou, ou entregue-o a um único dono que o faça.</li>
+<li>Prefira parâmetros <code>&amp;Str</code> em funções que só leem.</li>
+<li>Dê nome com <code>const</code> a todo número escolhido por você.</li>
+<li>Rode <code>mink fmt</code> e <code>mink test</code> antes de compartilhar código.</li>
+<li>Quando um programa parar com um código de execução, use <code>mink explain</code>: a mensagem indica a linha.</li>
+</ul>
+<h2 id="na-prxima-verso">Na próxima versão</h2>
+<p>Isto está no repositório e não na 1.0.5:</p>
+<ul>
+<li><strong>Janelas com botões</strong> (<code>mod ui</code>), ícone na bandeja e menus, desenhados pelo próprio MINK.</li>
+<li><strong><code>mink build --debug</code></strong>, para o Visual Studio ou o VS Code percorrerem seu código passo a passo.</li>
+<li><strong><code>mink doc</code></strong>, documentação a partir dos seus comentários.</li>
+<li><strong>Arquivos de pacote</strong> (<code>mink pack</code>, <code>mink search</code>) e <code>mod cli</code>, <code>mod ini</code>, <code>mod winreg</code>, <code>mod clip</code>, <code>mod html</code>.</li>
+</ul>
+<h2 id="cola-rpida">Cola rápida</h2>
+<div class="tablewrap"><table><thead><tr><th>Escreva</th><th>Significa</th></tr></thead><tbody>
+<tr><td><code>let x = 1;</code></td><td>um valor que não muda</td></tr>
+<tr><td><code>let mut y = 1;</code></td><td>um valor que pode mudar</td></tr>
+<tr><td><code>fn f(a: Int) -&gt; Int {}</code></td><td>uma função</td></tr>
+<tr><td><code>if c {} else {}</code></td><td>uma decisão</td></tr>
+<tr><td><code>for i in 0..n {}</code></td><td>um laço contado</td></tr>
+<tr><td><code>while c {}</code></td><td>um laço com condição</td></tr>
+<tr><td><code>match v { p =&gt; e, }</code></td><td>escolher um caso</td></tr>
+<tr><td><code>struct S { a: Int }</code></td><td>seu próprio registro</td></tr>
+<tr><td><code>enum E { A, B(Int) }</code></td><td>uma entre várias formas</td></tr>
+<tr><td><code>mod name;</code></td><td>carregar um arquivo ou módulo</td></tr>
+<tr><td><code>defer { }</code></td><td>executar ao sair do bloco</td></tr>
+<tr><td><code>&amp;x  *r</code></td><td>emprestar, e ler pelo empréstimo</td></tr>
+</tbody></table></div>
+<p>Para continuar: a galeria de exemplos, o guia da linguagem e a referência da biblioteca padrão. Se algo quebrar ou não ficar claro, abra uma issue pela página de relato.</p>
+
+    </article>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>Programas nativos para Windows a partir de um código curto e legível.</div></div>
+      <div><h4>Aprender</h4><ul><li><a href="learn.html">Aprender</a></li><li><a href="examples.html">Exemplos</a></li><li><a href="../docs.html">Documentação</a></li><li><a href="../faq.html">Perguntas frequentes</a></li><li><a href="../benchmarks.html">Desempenho</a></li></ul></div>
+      <div><h4>Projeto</h4><ul><li><a href="download.html">Baixar</a></li><li><a href="releases.html">Versões</a></li><li><a href="report.html">Relatar um problema</a></li><li><a href="support.html">Ajuda</a></li><li><a href="https://github.com/p4inz-code/mink">Código no GitHub</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">Registro de mudanças</a></li></ul></div>
+      <div><h4>Mais da P4inz</h4><ul><li><a href="https://atharvapatil.tech">Portfólio</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>Jurídico</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Licença Apache 2.0</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">Aviso e créditos</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">Segurança</a></li><li><a href="../brand.html">Marca</a></li></ul></div>
+    </div>
+    <div class="credit">Este site é gerado por um programa escrito em MINK. Sem cookies, sem rastreadores, nada carregado de outros sites.<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a>, P4inz Interactive Labs. MINK e o logotipo MINK pertencem ao seu criador. Atkinson Hyperlegible Next, Familjen Grotesk, IBM Plex Mono: SIL Open Font License 1.1 (<a href="../fonts/OFL-AtkinsonHyperlegibleNext.txt">1</a>, <a href="../fonts/OFL-FamiljenGrotesk.txt">2</a>, <a href="../fonts/OFL-IBMPlexMono.txt">3</a>).</div>
+  </div>
+</footer>
+<script src="../site.js" defer></script>
+
+<script src="../site.js" defer></script>
+</body>
+</html>

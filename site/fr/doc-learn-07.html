@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action https://github.com; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>7. MINK avancé | MINK</title>
+<meta name="description" content="7. MINK avancé">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/fr/doc-learn-07.html">
+<link rel="icon" type="image/svg+xml" href="../img/favicon.svg">
+<link rel="preload" href="../fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK"><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">Apprendre</a>
+      <a href="examples.html">Exemples</a>
+      <a href="releases.html">Versions</a>
+      <a href="../docs.html">Documentation</a>
+      <a href="support.html">Aide</a>
+      <a class="cta" href="download.html">Télécharger</a>
+    </nav>
+    <details class="lang"><summary aria-label="Langue">FR</summary><div><a href="../support.html" lang="en">English</a><a href="../zh/support.html" lang="zh">中文</a><a href="../es/support.html" lang="es">Español</a><a href="../fr/support.html" lang="fr" aria-current="true">Français</a><a href="../de/support.html" lang="de">Deutsch</a><a href="../ja/support.html" lang="ja">日本語</a><a href="../pt/support.html" lang="pt">Português</a></div></details>
+    <details class="menu">
+      <summary aria-label="Menu"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">Apprendre</a>
+        <a href="examples.html">Exemples</a>
+        <a href="releases.html">Versions</a>
+        <a href="../docs.html">Documentation</a>
+        <a href="support.html">Aide</a>
+        <a class="cta" href="download.html">Télécharger</a>
+      </div>
+    </details>
+  </div>
+</header>
+<p class="unreviewed wrap">Cette traduction n’a pas encore été relue par un locuteur natif. Vous pouvez aider à l’améliorer.</p>
+
+<main id="main">
+  <div class="wrap docs-layout">
+    <aside class="docs-side" aria-label="Le cours complet">
+      <a class="docs-home" href="learn.html">Le cours complet</a>
+      <nav><ul><li><a href="doc-learn-01.html">1. Votre premier programme</a></li><li><a href="doc-learn-02.html">2. Valeurs, décisions, boucles et fonctions</a></li><li><a href="doc-learn-03.html">3. Texte et mémoire</a></li><li><a href="doc-learn-04.html">4. Vos propres types</a></li><li><a href="doc-learn-05.html">5. Collections et modules</a></li><li><a href="doc-learn-06.html">6. Le travail courant</a></li><li><a href="doc-learn-07.html">7. MINK avancé</a></li><li><a href="doc-learn-08.html">8. Travailler comme un professionnel</a></li></ul></nav>
+    </aside>
+    <article class="docs-body prose">
+<h1 id="7-mink-avanc">7. MINK avancé</h1>
+<h2 id="threads">Threads</h2>
+<p>Un thread exécute une fonction en parallèle du reste du programme. Il reçoit l’adresse d’un bloc de mémoire. Un verrou empêche deux threads de modifier le même nombre en même temps.</p>
+<div class="card has-copy"><pre class="code">mod threads;
+
+fn add_up(block: Ptr&lt;Int&gt;) -&gt; Int {
+    let lock = rt_mem_load(block);
+    lock_acquire(lock);
+    rt_mem_store(block + 8, rt_mem_load(block + 8) + 100);
+    lock_release(lock);
+    return 0;
+}
+
+fn main() {
+    let block = rt_alloc(16);
+    rt_mem_store(block, lock_new());
+    rt_mem_store(block + 8, 0);
+    let a = thread_spawn(add_up, block);
+    let b = thread_spawn(add_up, block);
+    thread_join(a);
+    thread_join(b);
+    rt_print_int(rt_mem_load(block + 8));
+    lock_free(rt_mem_load(block));
+    rt_free(block);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">200
+</pre></div>
+<p><code>rt_alloc</code>, <code>rt_mem_load</code>, <code>rt_mem_store</code> et <code>rt_free</code> manipulent la mémoire brute. Chaque mot fait 8 octets.</p>
+<h2 id="tches--async-et-await">Tâches : async et await</h2>
+<div class="card has-copy"><pre class="code">mod tasks;
+
+async fn double(n: Int) -&gt; Int {
+    return n * 2;
+}
+
+fn main() {
+    let task = double(21);
+    rt_print_int(await task);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">42
+</pre></div>
+<h2 id="un-serveur-et-un-client-web-dans-un-programme">Un serveur et un client web dans un programme</h2>
+<div class="card has-copy"><pre class="code">mod network;
+mod http;
+mod httpserver;
+mod threads;
+
+fn serve_one(arg: Ptr&lt;Int&gt;) -&gt; Int {
+    let sock = rt_mem_load(arg);
+    let got = http_server_serve_default(sock);
+    if got.0 == -1 {
+        rt_str_free(got.1);
+        return 1;
+    }
+    rt_str_free(got.1);
+    http_server_respond_ok(got.0, "hello from mink");
+    net_close(got.0);
+    return 0;
+}
+
+fn main() -&gt; Int {
+    net_init();
+    let sock = http_server_listen("127.0.0.1", 18093);
+    if sock &lt; 0 {
+        rt_print_str("port busy");
+        return 1;
+    }
+    let arg = rt_alloc(8);
+    rt_mem_store(arg, sock);
+    let server = thread_spawn(serve_one, arg);
+    let response = http_client_get_with("127.0.0.1", 18093, "/hi");
+    let copy = rt_str_concat(response, "");
+    let body = http_body(copy);
+    rt_print_int(http_status_code(response));
+    rt_print_str(body);
+    rt_str_free(body);
+    thread_join(server);
+    http_server_close(sock);
+    rt_free(arg);
+    net_cleanup();
+    return 0;
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">200
+hello from mink
+</pre></div>
+<h2 id="une-base-de-donnes">Une base de données</h2>
+<p><code>mod sqlite</code> est un petit moteur SQL écrit en MINK. Chaque appel prend la base et la rend.</p>
+<div class="card has-copy"><pre class="code">mod sqlite;
+
+fn run(db: Str, sql: Str) -&gt; Str {
+    let result = sql_exec(db, sql);
+    rt_print_str(result.0);
+    rt_str_free(result.0);
+    return result.1;
+}
+
+fn main() {
+    let mut db = sql_new();
+    db = run(db, "CREATE TABLE pets (name STR, age INT)");
+    db = run(db, "INSERT INTO pets VALUES ('mink', 3)");
+    db = run(db, "SELECT * FROM pets WHERE age &gt; 1");
+    sql_free(db);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">OK
+OK
+mink	3
+</pre></div>
+<h2 id="appeler-windows-directement">Appeler Windows directement</h2>
+<p>Toute fonction d’une bibliothèque Windows peut être appelée. Vous chargez la bibliothèque, trouvez la fonction, placez les arguments dans un bloc d’au moins quatre mots et indiquez leur nombre. Ceci demande la largeur de l’écran.</p>
+<div class="card has-copy"><pre class="code">fn show(value: Bool) {
+    let text = rt_str_from_bool(value);
+    rt_print_str(text);
+    rt_str_free(text);
+}
+
+fn main() -&gt; Int {
+    let user = rt_sys_load_lib("user32.dll");
+    if user == 0 {
+        return 1;
+    }
+    let metrics = rt_sys_get_proc(user, "GetSystemMetrics");
+    let args = rt_alloc(32);
+    rt_mem_store(args, 0);
+    let width = rt_sys_call(metrics, args, 1);
+    show(width &gt; 0);
+    rt_free(args);
+    return 0;
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">true
+</pre></div>
+<h2 id="est-ce-rapide-">Est-ce rapide ?</h2>
+<p>Le compilateur écrit directement du code machine. Le code sur tableaux et calculs est bien plus rapide que Python et encore plus lent que Go et Rust ; la page des performances donne les chiffres.</p>
+<p>Suite : <a href="doc-learn-08.html">travailler comme un professionnel</a>.</p>
+
+    </article>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="../img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>Des programmes Windows natifs à partir d’un code court et lisible.</div></div>
+      <div><h4>Apprendre</h4><ul><li><a href="learn.html">Apprendre</a></li><li><a href="examples.html">Exemples</a></li><li><a href="../docs.html">Documentation</a></li><li><a href="../faq.html">FAQ</a></li><li><a href="../benchmarks.html">Performances</a></li></ul></div>
+      <div><h4>Projet</h4><ul><li><a href="download.html">Télécharger</a></li><li><a href="releases.html">Versions</a></li><li><a href="report.html">Signaler un problème</a></li><li><a href="support.html">Aide</a></li><li><a href="https://github.com/p4inz-code/mink">Code source sur GitHub</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">Journal des changements</a></li></ul></div>
+      <div><h4>Aussi par P4inz</h4><ul><li><a href="https://atharvapatil.tech">Portfolio</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>Mentions légales</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Licence Apache 2.0</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">Avis et crédits</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">Sécurité</a></li><li><a href="../brand.html">Identité</a></li></ul></div>
+    </div>
+    <div class="credit">Ce site est généré par un programme écrit en MINK. Aucun cookie, aucun traceur, rien n’est chargé depuis d’autres sites.<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a>, P4inz Interactive Labs. MINK et son logo appartiennent à leur créateur. Atkinson Hyperlegible Next, Familjen Grotesk, IBM Plex Mono: SIL Open Font License 1.1 (<a href="../fonts/OFL-AtkinsonHyperlegibleNext.txt">1</a>, <a href="../fonts/OFL-FamiljenGrotesk.txt">2</a>, <a href="../fonts/OFL-IBMPlexMono.txt">3</a>).</div>
+  </div>
+</footer>
+<script src="../site.js" defer></script>
+
+<script src="../site.js" defer></script>
+</body>
+</html>
