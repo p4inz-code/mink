@@ -10,8 +10,8 @@
 @font-face { font-family: "Plex Mono"; font-weight: 500; src: url(fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2"); font-display: swap; }
 
 :root {
-  --bg: #000; --surface: #0a0a0b; --raise: #121214; --line: #1e1f22; --line2: #33353a;
-  --text: #f4f4f2; --muted: #a9abb2; --faint: #7b7d85;
+  --bg: #000; --surface: #0a0a09; --raise: #131311; --line: #22221f; --line2: #38382f;
+  --text: #edebe2; --muted: #b4b2a6; --faint: #85837a; --accent: #edebe2;
   --body: "Atkinson", system-ui, sans-serif; --head: "Familjen", "Atkinson", sans-serif; --mono: "Plex Mono", ui-monospace, monospace;
   --r: 8px; --wrap: 1120px; --gutter: 24px;
 }
@@ -54,7 +54,7 @@ p { margin: 0; }
 .nav a { display: inline-flex; align-items: center; height: 36px; padding: 0 12px; border-radius: var(--r); font-size: 15px; color: var(--muted); text-decoration: none; }
 .nav a:hover { color: var(--text); background: var(--raise); }
 .nav a.cta { margin-left: auto; background: var(--text); color: #000; font-weight: 600; }
-.nav a.cta:hover { background: #fff; }
+.nav a.cta:hover { background: #fbfaf5; color: #000; }
 .lang { position: relative; margin-left: auto; }
 .nav ~ .lang { margin-left: 0; }
 .lang summary, .menu summary { list-style: none; cursor: pointer; display: grid; place-items: center; min-width: 40px; height: 36px; border: 1px solid var(--line2); border-radius: var(--r); font: 500 12px var(--mono); color: var(--muted); }
@@ -78,7 +78,7 @@ p { margin: 0; }
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border-radius: var(--r); border: 1px solid var(--line2); background: var(--bg); color: var(--text); font: 600 15px var(--body); text-decoration: none; cursor: pointer; transition: background-color .15s ease, border-color .15s ease; }
 .btn:hover { background: var(--raise); border-color: var(--faint); }
 .btn.metal { background: var(--text); border-color: var(--text); color: #000; }
-.btn.metal:hover { background: #fff; border-color: #fff; }
+.btn.metal:hover { background: #fbfaf5; border-color: #fbfaf5; }
 
 /* page rhythm */
 section { padding: 72px 0; }
@@ -94,7 +94,7 @@ section + section { border-top: 1px solid var(--line); }
 .install .cmd { padding-right: 76px; }
 .install .copy { top: 50%; right: 6px; transform: translateY(-50%); opacity: 1; }
 .meta { margin-top: 16px; font-size: 14px; color: var(--faint); }
-.home .tabs { position: relative; min-width: 0; --rx: 1.5deg; --ry: -5deg; transform: rotateX(var(--rx)) rotateY(var(--ry)); transition: transform .5s cubic-bezier(.16,1,.3,1); border: 1px solid var(--line2); border-radius: var(--r); background: var(--surface); box-shadow: 0 40px 80px -32px rgba(0,0,0,.9); }
+.home .tabs { position: relative; min-width: 0; --rx: 0deg; --ry: 0deg; transform: rotateX(var(--rx)) rotateY(var(--ry)); transition: transform .5s cubic-bezier(.16,1,.3,1); border: 1px solid var(--line2); border-radius: var(--r); background: var(--surface); box-shadow: 0 40px 80px -32px rgba(0,0,0,.9); }
 .tabs > input { position: absolute; opacity: 0; pointer-events: none; }
 .tablist { display: flex; gap: 20px; padding: 0 16px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
 .tablist label { flex: none; display: inline-flex; align-items: center; height: 44px; border-bottom: 2px solid transparent; margin-bottom: -1px; font-size: 14px; font-weight: 600; color: var(--faint); cursor: pointer; white-space: nowrap; }
@@ -114,12 +114,12 @@ section + section { border-top: 1px solid var(--line); }
 .pill b { font: 500 12px var(--mono); padding: 1px 8px; border: 1px solid var(--line2); border-radius: 999px; color: var(--text); }
 
 /* code */
-pre { margin: 0; font-size: 14px; line-height: 1.65; overflow: auto; color: #dcdde1; scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
+pre { margin: 0; font-size: 14px; line-height: 1.65; overflow: auto; color: #d9d7cf; scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
 .card pre, pre.plain { padding: 16px; }
 .output pre, .example pre { padding-inline: 0; }
 pre.code { counter-reset: ln; }
-.ln::before { counter-increment: ln; content: counter(ln); display: inline-block; width: 2em; margin-right: 1.2em; text-align: right; color: #4d4f56; user-select: none; }
-.kw { color: #fff; font-weight: 500; } .st { color: #b9c4b4; } .cm { color: #6d7078; } .nu { color: #d9c9a8; }
+.ln::before { counter-increment: ln; content: counter(ln); display: inline-block; width: 2em; margin-right: 1.2em; text-align: right; color: #55534b; user-select: none; }
+.kw { color: #fbfaf5; font-weight: 500; } .st { color: #bcc0a9; } .cm { color: #77756b; } .nu { color: #d9c9a8; }
 .cmd { font: 400 14px var(--mono); padding: 11px 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
 .hash { font: 400 12px/1.6 var(--mono); color: var(--faint); word-break: break-all; }
 .has-copy { position: relative; }
@@ -199,7 +199,7 @@ summary { cursor: pointer; }
 .bench .row h3 { margin-bottom: 10px; font: 600 15px var(--body); }
 .bench .line { display: grid; grid-template-columns: 72px minmax(0, 1fr) 80px; align-items: center; gap: 12px; margin: 6px 0; font: 400 13px var(--mono); color: var(--muted); }
 .bench .track { height: 8px; background: var(--raise); border-radius: 2px; overflow: hidden; }
-.bench .fill { display: block; height: 100%; background: #55575f; }
+.bench .fill { display: block; height: 100%; background: #5c5a50; }
 .bench .mink { color: var(--text); }
 .bench .mink .fill { background: var(--text); }
 .bench .ms { text-align: right; font-variant-numeric: tabular-nums; }
@@ -277,3 +277,7 @@ footer a:hover { color: var(--text); }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } .home .tabs { transform: none; } }
 @media (prefers-contrast: more) { :root { --muted: #e0e1e5; --faint: #c0c2c9; --line: #55575e; --line2: #888a92; } }
+.asset .dim::after { content: ""; display: table; }
+.asset .hash { display: block; margin: 2px 0 0; }
+.asset .copy, .asset .has-copy .copy { display: inline-block; margin-top: 0; padding: 1px 8px; }
+.asset b + .dim { display: inline-block; margin-bottom: 4px; }

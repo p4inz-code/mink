@@ -114,8 +114,9 @@ try {
             $badge = if ($i -eq 0) { $strings['T_REL_LATEST'] } else { $strings['T_REL_OLDER'] }
             [void]$list.AppendLine("<article class=""card release"" id=""v$($r.version)""><header><h2>MINK $($r.version)</h2><span class=""badge"">$badge</span><time datetime=""$($r.date)"">$($r.date)</time></header>")
             foreach ($a in $r.assets) {
+                $name = Protect-Html $a.name; $url = Protect-Html $a.url; $sha = Protect-Html $a.sha256
                 $size = [string]::Format([cultureinfo]::InvariantCulture, '{0:N1} MB', $a.size / 1e6)
-                [void]$list.AppendLine("<div class=""asset""><div><b>$($a.name)</b> <span class=""dim"">$size</span><div class=""hash"">SHA-256 $($a.sha256)</div></div><a class=""btn glass"" href=""$($a.url)"">$($strings['T_REL_DOWNLOAD'])</a></div>")
+                [void]$list.AppendLine("<div class=""asset""><div><b>$name</b> <span class=""dim"">$size</span><div class=""hash"">SHA-256 $sha</div></div><a class=""btn glass"" href=""$url"">$($strings['T_REL_DOWNLOAD'])</a></div>")
             }
             if ($r.notes) { [void]$list.AppendLine("<details><summary>$($strings['T_REL_NOTES'])</summary><div class=""notes"" lang=""en"">$(ConvertFrom-Notes $r.notes)</div></details>") }
             [void]$list.AppendLine('</article>')

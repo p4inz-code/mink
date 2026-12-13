@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action https://github.com; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Documentation | MINK</title>
 <meta name="description" content="The MINK language guide, standard library reference, error codes, tools and project papers, searchable.">
@@ -18,8 +20,7 @@
   <section class="hero">
     <div class="wrap">
       <div>
-        <span class="eyebrow">Documentation</span>
-        <h1>Everything is written down.</h1>
+        <h1>Documentation</h1>
         <p class="lead">The language guide, the standard library, every error code, the tools and the project papers. Generated from the files in the repository, so it matches the version you have.</p>
         <div class="search docs-hero-search"><label class="sr" for="docsearch">Search the docs</label><input id="docsearch" type="search" placeholder="Search the docs, for example json_parse or E-R06" autocomplete="off" spellcheck="false"><ul id="docresults" aria-live="polite"></ul></div>
       </div>

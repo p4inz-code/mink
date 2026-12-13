@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action https://github.com; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Benchmarks | MINK</title>
 <meta name="description" content="MINK against Python, Go and Rust on four small programs. Real numbers from one PC, with the method.">
@@ -18,8 +20,7 @@
   <section class="hero">
     <div class="wrap">
       <div>
-        <span class="eyebrow">Benchmarks</span>
-        <h1>How fast is MINK? Measured, not claimed.</h1>
+        <h1>Benchmarks</h1>
         <p class="lead">Four small programs, written the plain way in MINK, Python, Go and Rust, timed on one PC. Python is the slowest, Go and Rust are faster than MINK, and the gap is stated below.</p>
       </div>
     </div>
