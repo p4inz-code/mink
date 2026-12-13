@@ -210,3 +210,18 @@ To be planned in its own session once Stage 2 is done and audited, before Stage 
 | 2.5, 2.10 | Not started (2.5 needs the registry repository; 2.10 needs outside contributors) | |
 
 **Stage 2 gate check (full suite):** 141 suites; the only failure was a timing flake in `tests/ui_tray.rs` (a desktop notice can take focus and close the popup menu, which is correct behaviour). The test now reopens the menu; it passed five runs in a row. Open stage 2 items: 2.5 ten packages, 2.10 showcase, parts of 2.7/2.8/2.9/2.11.
+
+## Stage 3 state (2026-12-13)
+
+Full suite: 144 suites, 3977 tests, none failing.
+
+| Stage 3 gate item | State |
+| --- | --- |
+| Compatibility promise for source code | Done (`docs/language/COMPATIBILITY_PROMISE.md`) |
+| `mink lsp` with code actions and workspace search | Done |
+| A debugger session that steps through MINK source | Done for lines and call stacks (`mink build --debug`, `tests/debug_info.rs`). Variable values are not recorded |
+| Installer C: accessibility, languages, winget live | Languages done. High contrast added; a screen reader run is the owner's. winget manifest validated; submitting it is the owner's |
+| 50 programs from outside contributors | **Not met.** It needs other people |
+| Real modules (carried over from 1.9) | Partly: `pub` hides items from `module::name` and `use`. Modules still share one namespace |
+
+So Stage 3 is as far as it can go without the owner and outside contributors; its gate is **not** fully met.
