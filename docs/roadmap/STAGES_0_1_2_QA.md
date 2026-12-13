@@ -20,7 +20,7 @@ round ends.
 | 5 | Release 1.0.6 first, or fold it in? | Not now. Build the installer properly first, then release small patches after. | No separate 1.0.6 release. The fixes ship with the installer work. Stage 0 ends in one release after the installer is solid. |
 | 6 | Show the support email in the window? | Yes, as plain text | Email shown as text on the Failed and Support pages, next to the issue button. |
 | 7 | Another MINK earlier on PATH? | Offer every possible action, and every action must really work, tested with real data, no placeholders | Doctor offers: show, reorder PATH, remove the old copy. Each has a test on a real temp install. |
-| 8 | What does Fix all do? | Fixes are sorted into risk categories, with one Fix all | Reading to confirm in round 3: one Fix all per risk category. |
+| 8 | What does Fix all do? | Fixes are sorted into risk categories, with one Fix all (confirmed in round 3: one per risk group) | Doctor groups fixes as Safe, Careful, Risky; each group has its own Fix all and says what it changes. |
 
 ## Direction given during round 2 (owner)
 
@@ -31,3 +31,55 @@ round ends.
 
 Effect: the plan gets a stage after 1.2 for Linux and other platforms (see the maturity roadmap), and the order
 of the first stages is installer and site first.
+
+## Round 3
+
+| # | Question | Answer | Effect on the plan |
+| --- | --- | --- | --- |
+| 9 | One Fix all per risk group, or one for Safe only? | One per risk group | As in row 8. |
+| 10 | Clean Windows machines to test on? | This PC and the owner's college PC (Windows). A Linux system also exists on this PC and must not be used until the owner permits. | Clean-machine runs on the college PC and in Windows Sandbox. Linux is off limits until the owner says so. |
+| 11 | Website redesign timing? | In stage 0, with the installer | The site work ships at the stage 0 gate. |
+| 12 | What comes after stage 2? | A stage 3 for Linux x86-64 first | Stage 3 added (see the plan). macOS and a browser target are later stages. |
+
+## Round 4
+
+| # | Question | Answer | Effect on the plan |
+| --- | --- | --- | --- |
+| 13 | How should `ui` draw widgets? | Draw everything ourselves, and use MINK in the owner's own projects to prove it is usable | Custom-drawn widgets (no Windows controls). A dogfood milestone is added. |
+| 14 | Drawing method for the first `ui`? | GDI first | `ui` v1 draws with GDI through `rt_sys_call`. |
+| 15 | Where does the registry live? | A GitHub repository index | `mink install` reads a public index repo. |
+| 16 | Who creates the accounts (Marketplace, winget)? | The owner, when told | I prepare the files and give exact steps. |
+
+## Round 5
+
+| # | Question | Answer | Effect on the plan |
+| --- | --- | --- | --- |
+| 17 | Which projects to build with MINK first? | A small tool from the owner's list, dev tools for MINK itself, a Windows tray utility ("Not yet" was also ticked and is treated as not applying) | Three dogfood targets. The exact small tool is open. |
+| 18 | If callbacks take longer than a week? | Wait for callbacks | No time cap. 1.1.0 does not ship without `ui`. This replaces the decision point in the plan. |
+| 19 | How long does old behaviour keep working after a breaking change? | Two minor releases with a warning | Warn in 1.1 and 1.2, remove in 1.3. |
+| 20 | Speed goal? | Sieve within 2 times of Go | As planned. |
+
+## Round 6
+
+| # | Question | Answer | Effect on the plan |
+| --- | --- | --- | --- |
+| 21 | What goes in the offline bundle? | Everything MINK needs | Compiler, library, icons, VS Code extension and setup in one file. |
+| 22 | Starter project? | Hello project plus one broken line | Done page creates, runs, then explains a deliberate error. |
+| 23 | Installer languages? | At least 7. The assistant chooses the major ones. | Chosen: English, Hindi, Spanish, Simplified Chinese, Brazilian Portuguese, French, German, Japanese (8). A person who reads each language reviews it before it ships. Text is kept apart from code. |
+| 24 | Site trace marks? | Full trace look | Line gutters, byte-offset rulers, hex edge from real `hello.exe` bytes, and compile-stage labels. The glass look stays (round 1). |
+
+## Round 7
+
+| # | Question | Answer | Effect on the plan |
+| --- | --- | --- | --- |
+| 25 | Who writes the first ten packages? | We write them in MINK | As in stage 2. |
+| 26 | How are contributors welcomed? | Good first issues and a clean-clone guide, GitHub Discussions, a contributors page. Discord once there are over 20 contributors. | Stage 2 community milestones updated. Discord later. |
+| 27 | Which audits at each stage gate? | All four: tests, benchmarks and docs truth; code and security review; accessibility and visual; clean-machine run | As in the plan's audit list. |
+| 28 | The Linux PC? | Do not touch it | No use until the owner permits. |
+
+## Still open (rule 4 asks for 40 or more questions for a big plan)
+
+Twenty-eight are answered. These areas have no questions yet and stay open, to be asked at the start of the stage
+that needs them: the exact small tool for the first dogfood project; the names and order of the ten packages;
+the debugger target (Visual Studio or VS Code first); the release naming and the changelog format; promotion and
+launch timing for 1.1.0; benchmark publication rules; stage 3 Linux scope; how to credit contributors.

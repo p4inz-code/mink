@@ -4,6 +4,32 @@ Written 2026-12-13. Detail for the first three stages of the [maturity roadmap](
 [RULES.md](../../RULES.md): every milestone is pushed the day it is finished, each stage ends on `main`, and
 activity is real work. A release, an npm publish or an announcement still waits for the owner's say-so.
 
+## Decisions from the Q&A (2026-12-13)
+
+Full log: [STAGES_0_1_2_QA.md](STAGES_0_1_2_QA.md). It changes the plan below like this:
+
+- **Order:** the installer and the website come first and must both be solid. Language work (stage 1) starts
+  after that. After stage 2 comes stage 3, Linux x86-64.
+- **No separate 1.0.6.** Stage 0 ends in one release that holds the bug fixes, the new installer and the site.
+  Small patches follow it.
+- **Site:** the glass look stays as an owner-approved exception for the website. The site gains the full
+  compiler-trace look (line gutters, byte-offset rulers, a hex edge from real `hello.exe` bytes, compile-stage
+  labels). The installer stays black and custom.
+- **Doctor:** grouped by area; fixes in three risk groups (Safe, Careful, Risky) with one Fix all per group;
+  offers every action on an old MINK earlier on PATH (show, reorder, remove), each tested with real data.
+- **Support:** one GitHub-issue button plus the email as plain text.
+- **Installer languages:** English, Hindi, Spanish, Simplified Chinese, Brazilian Portuguese, French, German and
+  Japanese. Nothing ships in a language a person has not reviewed.
+- **`ui`:** every widget drawn by MINK through GDI, no Windows controls. Callbacks have no time cap: 1.1.0 waits for `ui`.
+- **Dogfood:** MINK is used in the owner's own projects: a small tool, MINK's dev tools and a tray utility.
+- **Registry:** a public GitHub index. First ten packages written in MINK.
+- **Compatibility:** old behaviour keeps working with a warning for two minor releases, then is removed in 1.3.
+- **Accounts:** the owner creates the Marketplace and winget accounts when told. I prepare the files.
+- **Testing:** the owner's college PC, Windows Sandbox, and this PC. The Linux system on this PC is not used
+  until the owner permits it.
+- **Audits at every gate:** tests, benchmarks and docs truth; code and security review; accessibility and visual
+  audit; a clean-machine run.
+
 ## How every stage runs
 
 1. Cut the stage branch from `main`.
@@ -20,7 +46,7 @@ activity is real work. A release, an npm publish or an announcement still waits 
 4. Fix what the audit finds, push, then fast-forward `main` and push. The Pages deploy runs from `main`.
 5. Release only on the owner's word.
 
-## Stage 0: 1.0.6 and installer A (branch `next-1.0.7`)
+## Stage 0: the foundation, installer A and the site (branch `next-1.0.7`)
 
 Goal: the bug fixes the test apps found are released, and the setup file can diagnose and repair an install.
 
@@ -36,6 +62,9 @@ Goal: the bug fixes the test apps found are released, and the setup file can dia
 | 0.8 | Silent switches for every option, documented with exit codes in `docs/implementation/INSTALLER.md` | every GUI choice has a switch | silent install, repair, remove tests; exit codes asserted |
 | 0.9 | Bug fixes from the friction log that are not yet in a release (SQL, base64, share mode, `mink explain` gap are already fixed; re-check the log for open items) | friction log has no open bug | one regression test each |
 | 0.10 | Docs and site: installer page, Windows installation guide, FAQ about repair; rebuild the site | pages match the behaviour | link and sample check |
+| 0.11 | Site redesign to the Q&A: compiler-trace look (gutters, rulers, a hex edge from real `hello.exe` bytes, stage labels) on top of the approved glass look; plain-language pass | no placeholder data anywhere; every figure from a file | visual, mobile and accessibility audit |
+| 0.12 | Installer languages: text moved out of the code; eight languages, each reviewed by a person who reads it | language switch works and every string exists in all eight | a test that every key exists in every language |
+| 0.13 | The 1.0.7 release candidate: one release with the fixes, the new installer and the site | owner runs it on the college PC and a sandbox | clean-machine run |
 
 **Stage 0 audit extras:** the Doctor and fixes touch the registry (HKCU only) and files, so the security review
 covers path handling (`..`, junctions, long paths, paths with spaces and non-ASCII), and the rule that no fix
@@ -51,9 +80,9 @@ Follows the order in [V1_1_0_PLAN](V1_1_0_PLAN.md). Milestones are cut into push
 | --- | --- | --- |
 | 1.1 | **Callbacks C1:** a pool of 16 thunks and the shared trampoline in the code section (`rt_callback`, `rt_callback_free`) | `EnumWindows` callback test passes |
 | 1.2 | **C2:** the other five tests in [CALLBACKS_AND_UI_PLAN](CALLBACKS_AND_UI_PLAN.md) (timer, window procedure, pool exhaustion, error inside, alignment) | all six pass; the leak report counts unreleased slots |
-| | **Decision point:** if 1.1 and 1.2 took longer than about a week, `ui` moves to 1.2 and the rest of the stage goes on | owner told in the changelog |
+| | No time cap on callbacks (owner decision): if they run long, the rest of the stage waits, and the owner is told in the changelog | |
 | 1.3 | `ui` core: window, event loop, label, button | a program under 150 KB shows a window and answers clicks |
-| 1.4 | `ui` widgets: text box, checkbox, list, progress bar, timer, paint hook, tray icon | tray demo runs |
+| 1.4 | `ui` widgets, all drawn by MINK with GDI (no Windows controls): text box, checkbox, list, progress bar, timer, paint hook, tray icon | tray demo runs |
 | 1.5 | **Memory ergonomics:** intrinsics and user functions accept `&Str` | the test apps need fewer `rt_str_free` calls |
 | 1.6 | Path-sensitive ownership check | the free-then-assign-in-both-branches case compiles |
 | 1.7 | Scoped helper so a temporary is freed at the end of its block | measured: the twelve apps use at least half as many `rt_str_free` calls, still no leak report |
@@ -64,6 +93,7 @@ Follows the order in [V1_1_0_PLAN](V1_1_0_PLAN.md). Milestones are cut into push
 | 1.12 | **Debug information:** PDB with lines and function names | a debugger steps through MINK source |
 | 1.13 | **Registry v1:** `mink pack`, `mink install <name>`, index on GitHub | a package installs by name and is checked by hash |
 | 1.14 | Library additions driven by the demo: command-line parsing, INI and TOML, dates and time zones, registry, clipboard, notifications, services | the script-to-program demo works |
+| 1.15a | **Dogfood:** a small tool from the owner's projects, MINK's own dev tools and a tray utility rebuilt or written in MINK | each runs for real use, not as a demo |
 | 1.15 | **Flagship demos:** script to program, tray utility, how a compiler works; each with README, test, size and build time | demos pass in the test suite |
 | 1.16 | **MINK-written setup window** (option C of the installer plan) replaces the Edge window, Edge kept as fallback | setup runs with no browser; installer tests pass against it |
 | 1.17 | Distribution: winget manifest, VS Code Marketplace listing (needs the owner's publisher account), `mink upgrade` side by side | `winget install` works on a clean machine |
@@ -88,14 +118,20 @@ archives and what a package may write.
 | 2.6 | Timing and profiling output: `mink run --time`, and a call-count profile for a program | documented, with a test |
 | 2.7 | Language server: code actions, workspace symbol search, semantic highlighting | LSP tests |
 | 2.8 | Learning: a guided tour and an example for every standard module | every example is run by the test suite |
-| 2.9 | Contributor guide that works: a clean-clone walkthrough, labelled "good first" issues, GitHub Discussions on | an outside person completes the walkthrough |
+| 2.9 | Contributor guide that works: a clean-clone walkthrough, labelled "good first" issues, GitHub Discussions on, a contributors page on the site (Discord only after more than 20 contributors) | an outside person completes the walkthrough |
 | 2.10 | Showcase page for tools other people built; the first outside contributions merged | five outside people have shipped something |
-| 2.11 | Accessibility pass on the setup window and the site; second language for the installer if the owner picks one | keyboard-only run; labels on every control |
+| 2.11 | Accessibility pass on the setup window and the site | keyboard-only run; labels on every control |
 
 **Stage 2 audit extras:** the update check and the registry are the two places MINK fetches code from the
 network, so both get a threat model written down: what is downloaded, who signs off the hash, what happens on
 a mismatch, what a malicious package can and cannot do.
 **Gate:** the roadmap gate for 1.2 is met; `main` updated.
+
+## Stage 3: Linux x86-64 (branch `next-1.3`, after stage 2)
+
+Starts only when stage 2 has passed its gate and the owner says so. The plan to revive is
+[LINUX_X86_64_IMPLEMENTATION_PLAN](LINUX_X86_64_IMPLEMENTATION_PLAN.md). It gets its own Q&A round first. The
+Linux system on the owner's PC is not used until the owner permits it. macOS and a browser target are later stages.
 
 ## The push schedule
 
