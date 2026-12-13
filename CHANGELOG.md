@@ -13,7 +13,7 @@ All notable changes to MINK. The newest release is first.
   labels and the buttons itself with GDI (black, hairlines, one accent colour), handles hover, press and click,
   and lets the window be dragged by its title bar. `ui_window`, `ui_label`, `ui_button`, `ui_set_text`, `ui_run`
   and `ui_free`, plus check boxes, a progress bar, a one-line text box, a timer and a list. The examples are
-  `examples/ui_counter` and `examples/ui_form`. A tray icon, a popup menu and text selection are next. See the
+  `examples/ui_counter` and `examples/ui_form`. Text selection is next. See the
   standard library reference, section 27.
 
 - **`mod cli`: command-line arguments.** `cli_has("--verbose")`, `cli_option("--out", "default.txt")` for
@@ -29,6 +29,27 @@ All notable changes to MINK. The newest release is first.
   `--check` fails when a public function has no comment. See `docs/toolchain/DOC_COMMAND.md`.
 - **Local time.** `time_zone_offset()` (seconds ahead of UTC, daylight saving included) and `time_local(ts)` in
   `mod time`. Example: `examples/time_zone`.
+
+- **Tray icons, popup menus and notices in `ui`.** `ui_tray`, `ui_tray_tip`, `ui_tray_remove`, `ui_notify`, `ui_hide`,
+  `ui_show`, `ui_close`, `ui_start_hidden`, and `ui_popup` / `ui_popup_at_cursor` for a menu that MINK draws itself.
+  Examples: `examples/ui_tray` and `examples/clip_history` (a clipboard-history tool that lives in the tray).
+- **`mod clip`: the clipboard.** Unicode text in and out: `clip_get`, `clip_set`, `clip_clear`, `clip_has_text`,
+  `clip_formats`.
+- **Packages by name.** `mink pack` makes a `.minkpkg` file and prints its SHA-256, `mink search` reads a registry index,
+  and `mink add <name>` downloads a package, checks its hash before unpacking, and declares it. See
+  `docs/toolchain/REGISTRY.md` and `docs/security/NETWORK_FETCH_THREAT_MODEL.md`.
+- **`mink new <name>`** makes a project that runs; **`mink run --time`** prints compile and run times on stderr.
+- **Language server:** workspace symbol search and a "Format this file" code action.
+- **Setup window:** eight languages (English, Hindi, Spanish, Simplified Chinese, Brazilian Portuguese, French,
+  German, Japanese; the seven translations are marked "not yet read by a person"), a Versions page (list, make
+  default, remove), and an update check that runs only when you click it and keeps a download only if its SHA-256
+  matches. See `docs/implementation/INSTALLER.md`.
+- A guided tour (`docs/language/TOUR.md`) whose examples the test suite runs, and the compatibility promise
+  (`docs/language/COMPATIBILITY_PROMISE.md`).
+
+### Fixed
+- The byte helper in `mod winreg` returned wrong values for bytes of 128 and up, so registry text that is not plain
+  ASCII could be misread.
 
 ### Changed
 - **Faster memory access in single-threaded programs.** The runtime skips its spin lock until the program first starts a

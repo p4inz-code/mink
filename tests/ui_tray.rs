@@ -60,8 +60,10 @@ $null = Pick 1                  # Say hi
 "MENU_CLOSED_AFTER_PICK=$((Find 'MINK menu') -eq [IntPtr]::Zero)"
 Tray 0x205
 $null = Pick 2                  # Show a notice
-Tray 0x205
-$null = Pick 3                  # Quit
+for ($try = 0; $try -lt 4; $try++) {   # a desktop notice can steal focus and close the menu; open it again
+    Tray 0x205
+    if (Pick 3) { break }       # Quit
+}
 if (-not $p.WaitForExit(5000)) { Stop-Process -Id $p.Id -Force; 'EXIT=timeout' } else { "EXIT=$($p.ExitCode)" }
 "#;
 

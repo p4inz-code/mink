@@ -152,7 +152,7 @@ on the owner's PC is not used until the owner permits it.
 
 ## Progress (updated 2026-12-13, during the unattended run)
 
-Stage 0 is on `main` (branch `next-1.0.7`). Stage 1 work is on `next-1.1.0`. Stage 2 has not started.
+Stage 0 is on `main` (branch `next-1.0.7`). Stage 1 and the first half of stage 2 are on `next-1.1.0`, and `main` is fast-forwarded to it after each milestone.
 
 | Milestone | State | Where to look |
 | --- | --- | --- |
@@ -175,7 +175,7 @@ Stage 0 is on `main` (branch `next-1.0.7`). Stage 1 work is on `next-1.1.0`. Sta
 | 1.13 Registry v1 | **Done, offline-tested.** `mink pack`, `mink search`, `mink add <name>` from an index (folder, file or web address via `curl.exe`), SHA-256 checked before unpacking, path rules, name/version cross-check. The public index repository `p4inz-code/mink-registry` does not exist yet (owner decision). `mink install` does not yet fetch missing registry packages; `add` is the install-by-name command | `src/package/registry.rs`, `tests/registry.rs`, `docs/toolchain/REGISTRY.md` |
 | 1.14 Library additions | Done: `mod cli`, `mod ini`, `mod winreg`, `mod html`, time zones in `mod time`, `mod clip` (Unicode clipboard, tested against PowerShell), tray notices in `ui_notify`. Found and fixed on the way: the unsigned-byte helper in `winreg` and `clip` was wrong for bytes of 128 and up. TOML reading and services: not done | `stdlib/`, `tests/clip_lib.rs` |
 | 1.15 to 1.18 Demos, MINK-written setup window, distribution, real screenshots | **Not started** | |
-| Stage 2 | **Not started** | |
+| Stage 2 | **In progress.** Done: 2.1, 2.2, 2.3, 2.4, 2.6, 2.7 (partly), 2.8 (partly), 2.9 (partly), 2.11 (partly), the audit extra. Not done: 2.5 ten packages (needs the registry repository), 2.10 showcase (needs outside contributors) | see the Stage 2 progress table below |
 
 The full test suite (121 suites) passes on `next-1.1.0` with `NoDefaultCurrentDirectoryInExePath` unset.
 
@@ -208,3 +208,5 @@ To be planned in its own session once Stage 2 is done and audited, before Stage 
 | 2.4 Offline bundle | Already true by design and now guarded: the setup file carries everything (the 1.0.5 setup file measures 4.1 MB, the portable zip 2.0 MB); `tests/offline_install.rs` fails if the install, repair, remove or Doctor code or any kit script gains a network call, or the window reaches the network outside the update screen | `tests/offline_install.rs` |
 | Stage 3 (start) | Compatibility promise written | `docs/language/COMPATIBILITY_PROMISE.md` |
 | 2.5, 2.10 | Not started (2.5 needs the registry repository; 2.10 needs outside contributors) | |
+
+**Stage 2 gate check (full suite):** 141 suites; the only failure was a timing flake in `tests/ui_tray.rs` (a desktop notice can take focus and close the popup menu, which is correct behaviour). The test now reopens the menu; it passed five runs in a row. Open stage 2 items: 2.5 ten packages, 2.10 showcase, parts of 2.7/2.8/2.9/2.11.
