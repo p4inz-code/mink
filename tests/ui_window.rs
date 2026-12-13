@@ -118,3 +118,92 @@ fn the_counter_window_paints_reacts_to_a_click_and_closes_cleanly() {
     assert!(number("LABELCHANGED") > 5, "the label changed after the click (Clicked 0 became Clicked 1): {text}");
     assert_eq!(value("EXIT"), "0", "clicking the close box ended the program with no leak report: {text}");
 }
+
+const FORM_SCRIPT: &str = r#"
+param([string]$Exe, [string]$OutFile)
+Add-Type -AssemblyName System.Drawing
+Add-Type @'
+using System;
+using System.Runtime.InteropServices;
+public class W {
+  [DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+}
+'@
+$p = Start-Process -FilePath $Exe -PassThru -RedirectStandardOutput $OutFile
+$null = $p.Handle
+$h = [IntPtr]::Zero
+for ($i = 0; $i -lt 50; $i++) {
+    Start-Sleep -Milliseconds 100
+    $p.Refresh()
+    if ($p.HasExited) { break }
+    $mw = [IntPtr]$p.MainWindowHandle
+    if ($mw -ne [IntPtr]::Zero) { $h = $mw; break }
+}
+if ($h -eq [IntPtr]::Zero) {
+    if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+    'NOWINDOW'
+    return
+}
+function Mouse($x, $y) {
+    $l = [IntPtr](($y -shl 16) -bor $x)
+    [W]::PostMessage($h, 0x200, [IntPtr]::Zero, $l) | Out-Null
+    Start-Sleep -Milliseconds 100
+    [W]::PostMessage($h, 0x201, [IntPtr]1, $l) | Out-Null
+    Start-Sleep -Milliseconds 60
+    [W]::PostMessage($h, 0x202, [IntPtr]::Zero, $l) | Out-Null
+    Start-Sleep -Milliseconds 200
+}
+function Send-Text($text) {
+    foreach ($c in $text.ToCharArray()) { [W]::PostMessage($h, 0x102, [IntPtr][int]$c, [IntPtr]::Zero) | Out-Null; Start-Sleep -Milliseconds 30 }
+    Start-Sleep -Milliseconds 150
+}
+Start-Sleep -Milliseconds 300
+Mouse 150 72        # focus the text box
+Send-Text 'hello'
+Mouse 345 72        # Add: the box is cleared because the check box is ticked
+Mouse 150 72        # focus the text box again
+Send-Text 'world'
+Mouse 30 112        # untick the check box
+Mouse 345 72        # Add: the box keeps its text now
+Mouse 100 173       # select the second row
+Start-Sleep -Milliseconds 1200   # let the timer fill the bar
+Mouse 402 18        # the close box
+if (-not $p.WaitForExit(4000)) { Stop-Process -Id $p.Id -Force; 'EXIT=timeout' } else { "EXIT=$($p.ExitCode)" }
+"#;
+
+#[test]
+fn the_form_takes_typing_clicks_a_check_box_a_list_a_progress_bar_and_a_timer() {
+    let dir = std::env::temp_dir().join(format!("mink_ui_form_{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let source = std::fs::read_to_string(project_root().join("examples/ui_form/main.mink")).unwrap();
+    let program = dir.join("main.mink");
+    std::fs::write(&program, source).unwrap();
+    let built = Command::new(env!("CARGO_BIN_EXE_mink")).arg("build").arg(&program).output().unwrap();
+    assert!(built.status.success(), "{}{}", String::from_utf8_lossy(&built.stdout), String::from_utf8_lossy(&built.stderr));
+    let script = dir.join("form.ps1");
+    std::fs::write(&script, FORM_SCRIPT).unwrap();
+    let outfile = dir.join("out.txt");
+    let root = std::env::var("SystemRoot").unwrap_or_else(|_| "C:\\Windows".to_string());
+    let powershell = PathBuf::from(root).join("System32").join("WindowsPowerShell").join("v1.0").join("powershell.exe");
+    let out = Command::new(powershell)
+        .args(["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File"])
+        .arg(&script)
+        .arg(dir.join("main.exe"))
+        .arg(&outfile)
+        .output()
+        .unwrap();
+    let driver = String::from_utf8_lossy(&out.stdout).into_owned();
+    let printed = std::fs::read_to_string(&outfile).unwrap_or_default();
+    let _ = std::fs::remove_dir_all(&dir);
+    if driver.contains("NOWINDOW") {
+        eprintln!("no desktop session: the window never appeared, skipping");
+        return;
+    }
+    assert!(driver.contains("EXIT=0"), "the program ended cleanly (no leaked memory or callback slot): {driver} / {printed}");
+    let flat: String = printed.lines().map(str::trim).collect::<Vec<_>>().join("");
+    assert!(flat.contains("items=2"), "two lines were added: {printed}");
+    assert!(flat.contains("selected=1"), "the second row was selected: {printed}");
+    assert!(flat.contains("checked=0"), "the check box was unticked: {printed}");
+    assert!(flat.contains("progress=100"), "the timer filled the bar: {printed}");
+    assert!(flat.contains("typed=world"), "the box kept its text when the check box was off: {printed}");
+}

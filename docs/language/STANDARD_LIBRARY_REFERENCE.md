@@ -1189,6 +1189,15 @@ one namespace. Windows only.
 | `ui_label(win, id, x, y, width, height, text) -> Int` | Adds a text label. Returns 0, or -1 when the window is full (64 widgets). |
 | `ui_button(win, id, x, y, width, height, text, on_click) -> Int` | Adds a button. `on_click` is `fn(id: Int) -> Int`; it is called when the button is clicked. |
 | `ui_set_text(win, id, text) -> Int` | Changes the text of the label or button with this id. Returns 0, or -1 when there is no such widget. |
+| `ui_checkbox(win, id, x, y, width, height, text, on_change) -> Int` | A check box with a label. `on_change` is `fn(id: Int) -> Int`, called after it is toggled. |
+| `ui_checked(win, id) -> Int` | 1 when ticked, 0 when not, -1 when there is no such widget. `ui_set_checked(win, id, on)` sets it. |
+| `ui_progress(win, id, x, y, width, height) -> Int` | A progress bar from 0 to 100 percent. `ui_set_progress(win, id, percent)` moves it (values are held between 0 and 100). |
+| `ui_textbox(win, id, x, y, width, height, on_enter) -> Int` | A one-line text box. `on_enter` is called when Enter is pressed in it. Typing takes plain ASCII characters, up to 255. |
+| `ui_input(win, id) -> Str` | The text in a text box, as a new string (free it with `rt_str_free`). `ui_set_input(win, id, text)` replaces it. |
+| `ui_timer(win, id, milliseconds, on_tick) -> Int` | Calls `on_tick` (`fn(id: Int) -> Int`) every `milliseconds` while the window runs. |
+| `ui_list(win, id, x, y, width, height, on_select) -> Int` | A list of lines with one selected row. `on_select` is called when a row is chosen. |
+| `ui_list_add(win, id, text) -> Int` | Adds a line at the end (up to 64 lines). `ui_list_clear(win, id)` empties the list. |
+| `ui_list_selected(win, id) -> Int` | The selected row (0 is the first), or -1 when none. `ui_list_len(win, id)` is how many lines it holds. |
 | `ui_run(win) -> Int` | Shows the window and runs until it is closed. Returns 0, or -1 when the window could not be created. |
 | `ui_free(win)` | Releases everything the window holds. Call it once, after `ui_run` returns. |
 
@@ -1200,4 +1209,5 @@ The click function and the window share data through a block the program keeps; 
 `rt_thread_local_get` give one word per thread for the pointer to it (the counter example in `examples/ui_counter`
 does this). The toolkit itself does not use that word.
 
-Not there yet: text boxes, check boxes, lists, a progress bar, a timer, a tray icon and keyboard focus.
+Not there yet: a tray icon, a popup menu, scrolling in lists, selecting or pasting text in a text box, Tab to move
+between text boxes, and text outside plain ASCII.

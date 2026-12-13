@@ -12,8 +12,9 @@ All notable changes to MINK. The newest release is first.
 - **A window toolkit, `mod ui`.** A window with no Windows title bar or controls: MINK draws the title bar, the
   labels and the buttons itself with GDI (black, hairlines, one accent colour), handles hover, press and click,
   and lets the window be dragged by its title bar. `ui_window`, `ui_label`, `ui_button`, `ui_set_text`, `ui_run`
-  and `ui_free`. The example is `examples/ui_counter`. Text boxes, check boxes, lists, a progress bar, a timer and
-  a tray icon are next. See the standard library reference, section 27.
+  and `ui_free`, plus check boxes, a progress bar, a one-line text box, a timer and a list. The examples are
+  `examples/ui_counter` and `examples/ui_form`. A tray icon, a popup menu and text selection are next. See the
+  standard library reference, section 27.
 
 ### Changed
 - `rt_callback` now takes functions of different shapes in one program (each call is typed on its own).

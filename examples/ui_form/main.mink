@@ -1,0 +1,75 @@
+// A small form built with MINK's ui module: a text box, a button, a check box, a list, a progress bar and a timer.
+// Type something, press Add, and it goes into the list. The bar fills by itself. When you close the window the
+// program prints what it holds, which is what the test reads.
+mod ui;
+
+// The window handle and a tick counter, kept in a block reached through the thread-local word.
+fn on_add(id: Int) -> Int {
+    let cell = rt_int_to_ptr(rt_thread_local_get());
+    let win = rt_mem_load(cell);
+    let text = ui_input(win, 10);
+    if rt_str_len(text) > 0 {
+        ui_list_add(win, 13, text);
+        if ui_checked(win, 12) == 1 {
+            ui_set_input(win, 10, "");
+        }
+    } else {
+        rt_str_free(text);
+    }
+    return 0;
+}
+
+fn on_pick(id: Int) -> Int {
+    return 0;
+}
+
+fn on_toggle(id: Int) -> Int {
+    return 0;
+}
+
+fn on_tick(id: Int) -> Int {
+    let cell = rt_int_to_ptr(rt_thread_local_get());
+    let win = rt_mem_load(cell);
+    let value = rt_mem_load(cell + 8) + 10;
+    if value <= 100 {
+        rt_mem_store(cell + 8, value);
+        ui_set_progress(win, 14, value);
+    }
+    return 0;
+}
+
+fn main() -> Int {
+    let win = ui_window("MINK form", 420, 360);
+    let cell = rt_alloc(16);
+    rt_mem_store(cell, win);
+    rt_mem_store(cell + 8, 0);
+    rt_thread_local_set(rt_ptr_to_int(cell));
+
+    ui_textbox(win, 10, 20, 56, 260, 32, on_add);
+    ui_button(win, 11, 290, 56, 110, 32, "Add", on_add);
+    ui_checkbox(win, 12, 20, 100, 360, 24, "Clear the box after adding", on_toggle);
+    ui_set_checked(win, 12, 1);
+    ui_list(win, 13, 20, 134, 380, 130, on_pick);
+    ui_progress(win, 14, 20, 280, 380, 14);
+    ui_label(win, 15, 20, 306, 380, 26, "The bar fills by itself.");
+    ui_timer(win, 16, 100, on_tick);
+
+    ui_run(win);
+
+    rt_print_str("items=");
+    rt_print_int(ui_list_len(win, 13));
+    rt_print_str("selected=");
+    rt_print_int(ui_list_selected(win, 13));
+    rt_print_str("checked=");
+    rt_print_int(ui_checked(win, 12));
+    rt_print_str("progress=");
+    rt_print_int(rt_mem_load(cell + 8));
+    let typed = ui_input(win, 10);
+    rt_print_str("typed=");
+    rt_print_str(typed);
+    rt_str_free(typed);
+
+    ui_free(win);
+    rt_free(cell);
+    return 0;
+}

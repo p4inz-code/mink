@@ -38,6 +38,7 @@ const UI_S_WIDTH = 88;
 const UI_S_HEIGHT = 96;
 const UI_S_CLASS = 104;
 const UI_S_QUIT = 112;
+const UI_S_FOCUS = 120;
 const UI_S_BYTES = 128;
 
 // ---- one widget record: 8 words ---------------------------------------------------------------------------
@@ -49,11 +50,21 @@ const UI_W_W = 32;
 const UI_W_H = 40;
 const UI_W_TEXT = 48;
 const UI_W_CLICK = 56;
-const UI_W_BYTES = 64;
+const UI_W_VALUE = 64;
+const UI_W_AUX = 72;
+const UI_W_BYTES = 80;
 const UI_MAX_WIDGETS = 64;
 
 const UI_KIND_LABEL = 1;
 const UI_KIND_BUTTON = 2;
+const UI_KIND_CHECK = 3;
+const UI_KIND_TEXTBOX = 4;
+const UI_KIND_PROGRESS = 5;
+const UI_KIND_TIMER = 6;
+const UI_KIND_LIST = 7;
+const UI_TEXT_MAX = 255;
+const UI_LIST_MAX = 64;
+const UI_ROW_H = 26;
 
 // ---- the cached Windows functions (slot numbers in the table) ---------------------------------------------
 const UI_F_DEFWINDOWPROC = 0;
@@ -93,7 +104,9 @@ const UI_F_GETSYSTEMMETRICS = 33;
 const UI_F_CREATEFONT = 34;
 const UI_F_SETWINDOWTEXT = 35;
 const UI_F_TRACKMOUSE = 36;
-const UI_F_COUNT = 37;
+const UI_F_SETTIMER = 37;
+const UI_F_KILLTIMER = 38;
+const UI_F_COUNT = 39;
 
 // The palette, as Windows colours (0x00BBGGRR).
 const UI_C_BG = 0;
@@ -203,6 +216,41 @@ fn _ui_text(st: Ptr<Int>, hdc: Int, text: Int, left: Int, top: Int, right: Int, 
     rt_free(rect);
 }
 
+// The width in pixels of the C string `text` in `font`.
+fn _ui_text_width(st: Ptr<Int>, hdc: Int, text: Int, font: Int) -> Int {
+    let rect = rt_alloc(16);
+    _ui_rect(rect, 0, 0, 0, 0);
+    _ui_arg(st, 0, hdc);
+    _ui_arg(st, 1, font);
+    let old = _ui_sys(st, UI_F_SELECTOBJECT, 2);
+    _ui_arg(st, 0, hdc);
+    _ui_arg(st, 1, text);
+    _ui_arg(st, 2, 0 - 1);
+    _ui_arg(st, 3, rt_ptr_to_int(rect));
+    _ui_arg(st, 4, 1060);
+    _ui_sys(st, UI_F_DRAWTEXT, 5);
+    _ui_arg(st, 0, hdc);
+    _ui_arg(st, 1, old);
+    _ui_sys(st, UI_F_SELECTOBJECT, 2);
+    let right = rt_mem_load(rect + 8) % 4294967296;
+    rt_free(rect);
+    return right;
+}
+
+// The text of a text box (word 0 is the length, then one character per word) as a new C string.
+fn _ui_textbox_cstr(buffer: Ptr<Int>) -> Ptr<Int> {
+    let length = rt_mem_load(buffer);
+    let text = rt_str_alloc(length);
+    let mut i = 0;
+    while i < length {
+        rt_str_set_byte(text, i, rt_mem_load(buffer + 8 + i * 8));
+        i = i + 1;
+    }
+    let c = rt_to_cstr(text);
+    rt_str_free(text);
+    return c;
+}
+
 fn _ui_paint_widget(st: Ptr<Int>, hdc: Int, index: Int) {
     let w = _ui_widget(st, index);
     let kind = rt_mem_load(w + UI_W_KIND);
@@ -229,6 +277,60 @@ fn _ui_paint_widget(st: Ptr<Int>, hdc: Int, index: Int) {
         _ui_fill(st, hdc, x, y, x + wd, y + ht, fill);
         _ui_frame(st, hdc, x, y, x + wd, y + ht, edge);
         _ui_text(st, hdc, text, x, y, x + wd, y + ht, 37, UI_C_TEXT, font);
+    }
+    if kind == UI_KIND_CHECK {
+        let hover = rt_mem_load(st + UI_S_HOVER);
+        let mut edge = UI_C_LINE;
+        if hover == index {
+            edge = UI_C_ACCENT;
+        }
+        let box_top = y + (ht - 18) / 2;
+        _ui_fill(st, hdc, x, box_top, x + 18, box_top + 18, UI_C_PANEL);
+        _ui_frame(st, hdc, x, box_top, x + 18, box_top + 18, edge);
+        if rt_mem_load(w + UI_W_VALUE) != 0 {
+            _ui_fill(st, hdc, x + 4, box_top + 4, x + 14, box_top + 14, UI_C_ACCENT);
+        }
+        _ui_text(st, hdc, text, x + 28, y, x + wd, y + ht, 36, UI_C_TEXT, font);
+    }
+    if kind == UI_KIND_PROGRESS {
+        let percent = rt_mem_load(w + UI_W_VALUE);
+        _ui_fill(st, hdc, x, y, x + wd, y + ht, UI_C_PANEL);
+        _ui_frame(st, hdc, x, y, x + wd, y + ht, UI_C_LINE);
+        let inner = wd - 4;
+        _ui_fill(st, hdc, x + 2, y + 2, x + 2 + inner * percent / 100, y + ht - 2, UI_C_ACCENT);
+    }
+    if kind == UI_KIND_TEXTBOX {
+        let focus = rt_mem_load(st + UI_S_FOCUS);
+        let mut edge = UI_C_LINE;
+        if focus == index {
+            edge = UI_C_ACCENT;
+        }
+        _ui_fill(st, hdc, x, y, x + wd, y + ht, UI_C_PANEL);
+        _ui_frame(st, hdc, x, y, x + wd, y + ht, edge);
+        let line = _ui_textbox_cstr(rt_int_to_ptr(rt_mem_load(w + UI_W_AUX)));
+        _ui_text(st, hdc, rt_ptr_to_int(line), x + 8, y, x + wd - 8, y + ht, 36, UI_C_TEXT, font);
+        if focus == index {
+            let across = _ui_text_width(st, hdc, rt_ptr_to_int(line), font);
+            _ui_fill(st, hdc, x + 9 + across, y + 6, x + 10 + across, y + ht - 6, UI_C_ACCENT);
+        }
+        rt_free_cstr(line);
+    }
+    if kind == UI_KIND_LIST {
+        let items = rt_int_to_ptr(rt_mem_load(w + UI_W_AUX));
+        let count = rt_mem_load(items);
+        let chosen = rt_mem_load(w + UI_W_VALUE);
+        _ui_fill(st, hdc, x, y, x + wd, y + ht, UI_C_PANEL);
+        let mut r = 0;
+        while r < count && (r + 1) * UI_ROW_H <= ht {
+            let top = y + r * UI_ROW_H;
+            if r == chosen {
+                _ui_fill(st, hdc, x + 1, top, x + wd - 1, top + UI_ROW_H, UI_C_LINE);
+                _ui_fill(st, hdc, x + 1, top, x + 4, top + UI_ROW_H, UI_C_ACCENT);
+            }
+            _ui_text(st, hdc, rt_mem_load(items + 8 + r * 8), x + 12, top, x + wd - 8, top + UI_ROW_H, 36, UI_C_TEXT, font);
+            r = r + 1;
+        }
+        _ui_frame(st, hdc, x, y, x + wd, y + ht, UI_C_LINE);
     }
 }
 
@@ -306,7 +408,8 @@ fn _ui_hit(st: Ptr<Int>, x: Int, y: Int) -> Int {
     let mut found = 0 - 1;
     while i < count {
         let w = _ui_widget(st, i);
-        if rt_mem_load(w + UI_W_KIND) == UI_KIND_BUTTON {
+        let kind = rt_mem_load(w + UI_W_KIND);
+        if kind == UI_KIND_BUTTON || kind == UI_KIND_CHECK || kind == UI_KIND_TEXTBOX || kind == UI_KIND_LIST {
             let left = rt_mem_load(w + UI_W_X);
             let top = rt_mem_load(w + UI_W_Y);
             if x >= left && x < left + rt_mem_load(w + UI_W_W) && y >= top && y < top + rt_mem_load(w + UI_W_H) {
@@ -394,10 +497,26 @@ fn _ui_wnd_proc(hwnd: Int, msg: Int, wparam: Int, lparam: Int) -> Int {
         }
         let hit = _ui_hit(st, x, y);
         rt_mem_store(st + UI_S_PRESSED, hit);
+        let mut focus = 0 - 1;
         if hit >= 0 {
             _ui_arg(st, 0, hwnd);
             _ui_sys(st, UI_F_SETCAPTURE, 1);
+            let w = _ui_widget(st, hit);
+            let kind = rt_mem_load(w + UI_W_KIND);
+            if kind == UI_KIND_TEXTBOX {
+                focus = hit;
+            }
+            if kind == UI_KIND_LIST {
+                let items = rt_int_to_ptr(rt_mem_load(w + UI_W_AUX));
+                let row = (y - rt_mem_load(w + UI_W_Y)) / UI_ROW_H;
+                if row >= 0 && row < rt_mem_load(items) && (row + 1) * UI_ROW_H <= rt_mem_load(w + UI_W_H) {
+                    rt_mem_store(w + UI_W_VALUE, row);
+                    _ui_redraw(st);
+                    _ui_click(st, hit);
+                }
+            }
         }
+        rt_mem_store(st + UI_S_FOCUS, focus);
         _ui_redraw(st);
         return 0;
     }
@@ -409,7 +528,47 @@ fn _ui_wnd_proc(hwnd: Int, msg: Int, wparam: Int, lparam: Int) -> Int {
         _ui_sys(st, UI_F_RELEASECAPTURE, 0);
         _ui_redraw(st);
         if pressed >= 0 && _ui_hit(st, x, y) == pressed {
-            _ui_click(st, pressed);
+            let w = _ui_widget(st, pressed);
+            let kind = rt_mem_load(w + UI_W_KIND);
+            if kind == UI_KIND_BUTTON {
+                _ui_click(st, pressed);
+            }
+            if kind == UI_KIND_CHECK {
+                rt_mem_store(w + UI_W_VALUE, 1 - rt_mem_load(w + UI_W_VALUE));
+                _ui_redraw(st);
+                _ui_click(st, pressed);
+            }
+        }
+        return 0;
+    }
+    if msg == 258 {
+        // WM_CHAR: typing into the focused text box.
+        let focus = rt_mem_load(st + UI_S_FOCUS);
+        if focus >= 0 {
+            let w = _ui_widget(st, focus);
+            let buffer = rt_int_to_ptr(rt_mem_load(w + UI_W_AUX));
+            let length = rt_mem_load(buffer);
+            if wparam == 8 {
+                if length > 0 {
+                    rt_mem_store(buffer, length - 1);
+                }
+            }
+            if wparam == 13 {
+                _ui_click(st, focus);
+            }
+            if wparam >= 32 && wparam < 127 && length < UI_TEXT_MAX {
+                rt_mem_store(buffer + 8 + length * 8, wparam);
+                rt_mem_store(buffer, length + 1);
+            }
+            _ui_redraw(st);
+        }
+        return 0;
+    }
+    if msg == 275 {
+        // WM_TIMER: wparam is the timer's id.
+        let index = _ui_find(st, wparam);
+        if index >= 0 {
+            _ui_click(st, index);
         }
         return 0;
     }
@@ -467,6 +626,8 @@ fn _ui_load_functions(table: Ptr<Int>) {
     rt_mem_store(table + UI_F_CREATEFONT * 8, _ui_proc(gdi, "CreateFontA"));
     rt_mem_store(table + UI_F_SETWINDOWTEXT * 8, _ui_proc(user, "SetWindowTextA"));
     rt_mem_store(table + UI_F_TRACKMOUSE * 8, _ui_proc(user, "TrackMouseEvent"));
+    rt_mem_store(table + UI_F_SETTIMER * 8, _ui_proc(user, "SetTimer"));
+    rt_mem_store(table + UI_F_KILLTIMER * 8, _ui_proc(user, "KillTimer"));
 }
 
 // Creates a window (not shown until `ui_run`) and returns its handle. The size is the whole window.
@@ -601,6 +762,242 @@ fn ui_set_text(win: Int, id: Int, text: Str) -> Int {
     return 0;
 }
 
+// Adds a record for a widget of `kind` and returns its address as an Int, or 0 when the window is full.
+fn _ui_new(win: Int, kind: Int, id: Int, x: Int, y: Int, width: Int, height: Int, on_event) -> Int {
+    let st = rt_int_to_ptr(win);
+    let index = _ui_grow(win);
+    if index < 0 {
+        return 0;
+    }
+    let w = _ui_widget(st, index);
+    rt_mem_store(w + UI_W_KIND, kind);
+    rt_mem_store(w + UI_W_ID, id);
+    rt_mem_store(w + UI_W_X, x);
+    rt_mem_store(w + UI_W_Y, y);
+    rt_mem_store(w + UI_W_W, width);
+    rt_mem_store(w + UI_W_H, height);
+    rt_mem_store(w + UI_W_TEXT, 0);
+    rt_mem_store(w + UI_W_CLICK, rt_callback(on_event, 1));
+    rt_mem_store(w + UI_W_VALUE, 0);
+    rt_mem_store(w + UI_W_AUX, 0);
+    return rt_ptr_to_int(w);
+}
+
+// Adds a check box with a label. `on_change` is `fn(id: Int) -> Int`, called after the box is toggled; read the
+// state with `ui_checked`. Returns 0, or -1 when the window is full.
+fn ui_checkbox(win: Int, id: Int, x: Int, y: Int, width: Int, height: Int, text: Str, on_change) -> Int {
+    let at = _ui_new(win, UI_KIND_CHECK, id, x, y, width, height, on_change);
+    if at == 0 {
+        rt_str_free(text);
+        return 0 - 1;
+    }
+    rt_mem_store(rt_int_to_ptr(at) + UI_W_TEXT, rt_ptr_to_int(rt_to_cstr(text)));
+    rt_str_free(text);
+    return 0;
+}
+
+// 1 when the check box is ticked, 0 when not, -1 when there is no such widget.
+fn ui_checked(win: Int, id: Int) -> Int {
+    let st = rt_int_to_ptr(win);
+    let index = _ui_find(st, id);
+    if index < 0 {
+        return 0 - 1;
+    }
+    return rt_mem_load(_ui_widget(st, index) + UI_W_VALUE);
+}
+
+fn ui_set_checked(win: Int, id: Int, on: Int) -> Int {
+    let st = rt_int_to_ptr(win);
+    let index = _ui_find(st, id);
+    if index < 0 {
+        return 0 - 1;
+    }
+    rt_mem_store(_ui_widget(st, index) + UI_W_VALUE, on);
+    if rt_mem_load(st + UI_S_HWND) != 0 {
+        _ui_redraw(st);
+    }
+    return 0;
+}
+
+// A progress bar from 0 to 100 percent.
+fn ui_progress(win: Int, id: Int, x: Int, y: Int, width: Int, height: Int) -> Int {
+    let at = _ui_new(win, UI_KIND_PROGRESS, id, x, y, width, height, _ui_no_event);
+    if at == 0 {
+        return 0 - 1;
+    }
+    return 0;
+}
+
+fn ui_set_progress(win: Int, id: Int, percent: Int) -> Int {
+    let st = rt_int_to_ptr(win);
+    let index = _ui_find(st, id);
+    if index < 0 {
+        return 0 - 1;
+    }
+    let mut value = percent;
+    if value < 0 {
+        value = 0;
+    }
+    if value > 100 {
+        value = 100;
+    }
+    rt_mem_store(_ui_widget(st, index) + UI_W_VALUE, value);
+    if rt_mem_load(st + UI_S_HWND) != 0 {
+        _ui_redraw(st);
+    }
+    return 0;
+}
+
+fn _ui_no_event(id: Int) -> Int {
+    return 0;
+}
+
+// A one-line text box. `on_enter` is `fn(id: Int) -> Int`, called when Enter is pressed in it. Typing is limited to
+// plain ASCII characters for now. Read the text with `ui_input`.
+fn ui_textbox(win: Int, id: Int, x: Int, y: Int, width: Int, height: Int, on_enter) -> Int {
+    let at = _ui_new(win, UI_KIND_TEXTBOX, id, x, y, width, height, on_enter);
+    if at == 0 {
+        return 0 - 1;
+    }
+    let buffer = rt_alloc(8 + UI_TEXT_MAX * 8 + 8);
+    rt_mem_store(buffer, 0);
+    rt_mem_store(rt_int_to_ptr(at) + UI_W_AUX, rt_ptr_to_int(buffer));
+    return 0;
+}
+
+// The text typed into a text box, as a new string (free it with `rt_str_free`). Empty when there is no such box.
+fn ui_input(win: Int, id: Int) -> Str {
+    let st = rt_int_to_ptr(win);
+    let index = _ui_find(st, id);
+    if index < 0 {
+        return rt_str_alloc(0);
+    }
+    let buffer = rt_int_to_ptr(rt_mem_load(_ui_widget(st, index) + UI_W_AUX));
+    let length = rt_mem_load(buffer);
+    let text = rt_str_alloc(length);
+    let mut i = 0;
+    while i < length {
+        rt_str_set_byte(text, i, rt_mem_load(buffer + 8 + i * 8));
+        i = i + 1;
+    }
+    return text;
+}
+
+// Replaces the text in a text box (anything past 255 characters or outside plain ASCII is dropped).
+fn ui_set_input(win: Int, id: Int, text: Str) -> Int {
+    let st = rt_int_to_ptr(win);
+    let index = _ui_find(st, id);
+    if index < 0 {
+        rt_str_free(text);
+        return 0 - 1;
+    }
+    let buffer = rt_int_to_ptr(rt_mem_load(_ui_widget(st, index) + UI_W_AUX));
+    let mut length = rt_str_len(text);
+    if length > UI_TEXT_MAX {
+        length = UI_TEXT_MAX;
+    }
+    let mut i = 0;
+    while i < length {
+        rt_mem_store(buffer + 8 + i * 8, rt_str_byte(text, i));
+        i = i + 1;
+    }
+    rt_mem_store(buffer, length);
+    rt_str_free(text);
+    if rt_mem_load(st + UI_S_HWND) != 0 {
+        _ui_redraw(st);
+    }
+    return 0;
+}
+
+// Calls `on_tick` (`fn(id: Int) -> Int`) every `milliseconds` while the window runs.
+fn ui_timer(win: Int, id: Int, milliseconds: Int, on_tick) -> Int {
+    let at = _ui_new(win, UI_KIND_TIMER, id, 0, 0, 0, 0, on_tick);
+    if at == 0 {
+        return 0 - 1;
+    }
+    rt_mem_store(rt_int_to_ptr(at) + UI_W_VALUE, milliseconds);
+    return 0;
+}
+
+// A list of lines with one selected row. `on_select` is `fn(id: Int) -> Int`; read the row with `ui_list_selected`.
+fn ui_list(win: Int, id: Int, x: Int, y: Int, width: Int, height: Int, on_select) -> Int {
+    let at = _ui_new(win, UI_KIND_LIST, id, x, y, width, height, on_select);
+    if at == 0 {
+        return 0 - 1;
+    }
+    let items = rt_alloc(8 + UI_LIST_MAX * 8);
+    rt_mem_store(items, 0);
+    rt_mem_store(rt_int_to_ptr(at) + UI_W_AUX, rt_ptr_to_int(items));
+    rt_mem_store(rt_int_to_ptr(at) + UI_W_VALUE, 0 - 1);
+    return 0;
+}
+
+// Adds a line at the end. Returns 0, or -1 when the list is full (64 lines) or there is no such list.
+fn ui_list_add(win: Int, id: Int, text: Str) -> Int {
+    let st = rt_int_to_ptr(win);
+    let index = _ui_find(st, id);
+    if index < 0 {
+        rt_str_free(text);
+        return 0 - 1;
+    }
+    let items = rt_int_to_ptr(rt_mem_load(_ui_widget(st, index) + UI_W_AUX));
+    let count = rt_mem_load(items);
+    if count >= UI_LIST_MAX {
+        rt_str_free(text);
+        return 0 - 1;
+    }
+    rt_mem_store(items + 8 + count * 8, rt_ptr_to_int(rt_to_cstr(text)));
+    rt_mem_store(items, count + 1);
+    rt_str_free(text);
+    if rt_mem_load(st + UI_S_HWND) != 0 {
+        _ui_redraw(st);
+    }
+    return 0;
+}
+
+// Empties the list.
+fn ui_list_clear(win: Int, id: Int) -> Int {
+    let st = rt_int_to_ptr(win);
+    let index = _ui_find(st, id);
+    if index < 0 {
+        return 0 - 1;
+    }
+    let w = _ui_widget(st, index);
+    let items = rt_int_to_ptr(rt_mem_load(w + UI_W_AUX));
+    let count = rt_mem_load(items);
+    let mut i = 0;
+    while i < count {
+        rt_free_cstr(rt_int_to_ptr(rt_mem_load(items + 8 + i * 8)));
+        i = i + 1;
+    }
+    rt_mem_store(items, 0);
+    rt_mem_store(w + UI_W_VALUE, 0 - 1);
+    if rt_mem_load(st + UI_S_HWND) != 0 {
+        _ui_redraw(st);
+    }
+    return 0;
+}
+
+// The selected row (0 is the first), or -1 when none is selected.
+fn ui_list_selected(win: Int, id: Int) -> Int {
+    let st = rt_int_to_ptr(win);
+    let index = _ui_find(st, id);
+    if index < 0 {
+        return 0 - 1;
+    }
+    return rt_mem_load(_ui_widget(st, index) + UI_W_VALUE);
+}
+
+// How many lines the list holds.
+fn ui_list_len(win: Int, id: Int) -> Int {
+    let st = rt_int_to_ptr(win);
+    let index = _ui_find(st, id);
+    if index < 0 {
+        return 0 - 1;
+    }
+    return rt_mem_load(rt_int_to_ptr(rt_mem_load(_ui_widget(st, index) + UI_W_AUX)));
+}
+
 // Shows the window and runs until it is closed.
 fn ui_run(win: Int) -> Int {
     let st = rt_int_to_ptr(win);
@@ -660,6 +1057,19 @@ fn ui_run(win: Int) -> Int {
     _ui_arg(st, 1, 5);
     _ui_sys(st, UI_F_SHOWWINDOW, 2);
 
+    let timers = rt_mem_load(st + UI_S_COUNT);
+    let mut t = 0;
+    while t < timers {
+        let w = _ui_widget(st, t);
+        if rt_mem_load(w + UI_W_KIND) == UI_KIND_TIMER {
+            _ui_arg(st, 0, hwnd);
+            _ui_arg(st, 1, rt_mem_load(w + UI_W_ID));
+            _ui_arg(st, 2, rt_mem_load(w + UI_W_VALUE));
+            _ui_arg(st, 3, 0);
+            _ui_sys(st, UI_F_SETTIMER, 4);
+        }
+        t = t + 1;
+    }
     let msg = rt_alloc(64);
     let mut running = 1;
     while running == 1 {
@@ -696,7 +1106,17 @@ fn ui_free(win: Int) {
     let mut i = 0;
     while i < count {
         let w = _ui_widget(st, i);
-        rt_free_cstr(rt_int_to_ptr(rt_mem_load(w + UI_W_TEXT)));
+        if rt_mem_load(w + UI_W_TEXT) != 0 {
+            rt_free_cstr(rt_int_to_ptr(rt_mem_load(w + UI_W_TEXT)));
+        }
+        let kind = rt_mem_load(w + UI_W_KIND);
+        if kind == UI_KIND_TEXTBOX {
+            rt_free(rt_int_to_ptr(rt_mem_load(w + UI_W_AUX)));
+        }
+        if kind == UI_KIND_LIST {
+            ui_list_clear(win, rt_mem_load(w + UI_W_ID));
+            rt_free(rt_int_to_ptr(rt_mem_load(w + UI_W_AUX)));
+        }
         let callback = rt_mem_load(w + UI_W_CLICK);
         if callback != 0 {
             rt_callback_free(callback);
