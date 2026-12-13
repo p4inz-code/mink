@@ -167,7 +167,7 @@ Stage 0 is on `main` (branch `next-1.0.7`). Stage 1 work is on `next-1.1.0`. Sta
 | 1.5 Memory: intrinsics accept `&Str` | Done | `tests/borrowed_strings.rs` |
 | 1.6 Path-sensitive ownership join | Done | `tests/ownership_paths.rs` |
 | 1.7 Scoped temporaries | **Not done** (compiler change, needs design) | |
-| 1.8 Faster arrays | **Not started** | |
+| 1.8 Faster arrays | Partly done: no runtime lock while single-threaded, and inline checked loads and stores inside the last validated block. Sieve 56 to 27 ms (Go 14.5; goal was within 2 times). Loop counters in registers (the `loop` and `collatz` benchmarks) not done. The published benchmark page has not been re-measured | `tests/memcache.rs`, `CHANGELOG.md` |
 | 1.9 Real modules and `pub` | **Not started** | |
 | 1.10 HTML builder | Library done (`mod html`). `sitegen` and `mdgen` have not been rewritten on top of it | `stdlib/html.mink` |
 | 1.11 `mink doc` | Done | `src/doc.rs`, `docs/toolchain/DOC_COMMAND.md` |
@@ -177,4 +177,4 @@ Stage 0 is on `main` (branch `next-1.0.7`). Stage 1 work is on `next-1.1.0`. Sta
 | 1.15 to 1.18 Demos, MINK-written setup window, distribution, real screenshots | **Not started** | |
 | Stage 2 | **Not started** | |
 
-The full test suite (120 suites) passes on `next-1.1.0` with `NoDefaultCurrentDirectoryInExePath` unset.
+The full test suite (121 suites) passes on `next-1.1.0` with `NoDefaultCurrentDirectoryInExePath` unset.
