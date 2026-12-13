@@ -178,3 +178,16 @@ Stage 0 is on `main` (branch `next-1.0.7`). Stage 1 work is on `next-1.1.0`. Sta
 | Stage 2 | **Not started** | |
 
 The full test suite (121 suites) passes on `next-1.1.0` with `NoDefaultCurrentDirectoryInExePath` unset.
+
+## Website direction (owner, added during the unattended run)
+
+To be planned in its own session once Stage 2 is done and audited, before Stage 3 work on the site begins:
+
+- The website becomes **independent and full-stack**: everything a user needs is managed on the site itself (docs, downloads,
+  packages and the registry index, versions, news, account-free tools). The GitHub repository is only where the user is
+  sent for **issues and major things**.
+- **Support and contact:** "open an issue" is the main route and is promoted more than email everywhere (installer Help,
+  site footer, docs, error messages). Email is shown only for **major problems** (security, legal, anything not suited to a
+  public issue). The installer already follows this order (issue button first, email as plain text).
+- Planning questions to ask then: hosting and backend choice (the owner decides), what needs a server (registry upload,
+  search, accounts or none), how the issue form is pre-filled from the site, and how the site stays free to run.

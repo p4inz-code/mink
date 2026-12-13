@@ -1,0 +1,242 @@
+// Clipboard history: a small tool that lives in the notification area. It watches the clipboard twice a second and
+// keeps the last ten texts. Click the tray icon and a menu lists them, newest first; choose one and it goes back on
+// the clipboard. "Quit" ends the program. Written entirely in MINK: `clip` for the clipboard, `ui` for the tray icon,
+// the timer and the popup menu (drawn by MINK, not by Windows).
+//
+// Each entry is a block of words: word 0 is the length, word 1 + k is byte k (at most 200 bytes are kept).
+mod ui;
+mod clip;
+
+const HISTORY = 10;
+const ENTRY_MAX = 200;
+const ENTRY_BYTES = 1608;
+
+// The program's data, reached through the thread-local word:
+//   +0 the main window   +8 how many entries are used   +16 the open menu (0 when none)   +24 the entry table
+fn cell() -> Ptr<Int> {
+    return rt_int_to_ptr(rt_thread_local_get());
+}
+
+fn entry_at(table: Ptr<Int>, index: Int) -> Ptr<Int> {
+    return rt_int_to_ptr(rt_mem_load(table + index * 8));
+}
+
+// Copies the text into an entry block (keeping at most 200 bytes).
+fn entry_store(block: Ptr<Int>, text: &Str) {
+    let mut n = rt_str_len(text);
+    if n > ENTRY_MAX {
+        n = ENTRY_MAX;
+    }
+    rt_mem_store(block, n);
+    let mut i = 0;
+    while i < n {
+        rt_mem_store(block + 8 + i * 8, rt_str_byte(text, i));
+        i = i + 1;
+    }
+}
+
+// A new string with the entry's text (the caller frees it).
+fn entry_text(block: Ptr<Int>) -> Str {
+    let n = rt_mem_load(block);
+    let out = rt_str_alloc(n);
+    let mut i = 0;
+    while i < n {
+        rt_str_set_byte(out, i, rt_mem_load(block + 8 + i * 8));
+        i = i + 1;
+    }
+    return out;
+}
+
+// 1 when the text starts with the same bytes the entry holds (and has the entry's length, up to 200).
+fn entry_same(block: Ptr<Int>, text: &Str) -> Int {
+    let mut n = rt_str_len(text);
+    if n > ENTRY_MAX {
+        n = ENTRY_MAX;
+    }
+    if rt_mem_load(block) != n {
+        return 0;
+    }
+    let mut i = 0;
+    while i < n {
+        if rt_mem_load(block + 8 + i * 8) != rt_str_byte(text, i) {
+            return 0;
+        }
+        i = i + 1;
+    }
+    return 1;
+}
+
+// One line for the menu: the first line of the entry, at most 36 characters, plain ASCII (anything else shows as ?).
+fn entry_preview(block: Ptr<Int>) -> Str {
+    let total = rt_mem_load(block);
+    let mut n = 0;
+    let mut stop = 0;
+    while n < total && n < 36 && stop == 0 {
+        let b = rt_mem_load(block + 8 + n * 8);
+        if b == 10 || b == 13 {
+            stop = 1;
+        } else {
+            n = n + 1;
+        }
+    }
+    let mut more = 0;
+    if n < total {
+        more = 3;
+    }
+    let out = rt_str_alloc(n + more);
+    let mut i = 0;
+    while i < n {
+        let mut b = rt_mem_load(block + 8 + i * 8);
+        if b < 32 {
+            b = 32;
+        }
+        if b > 126 {
+            b = 63;
+        }
+        rt_str_set_byte(out, i, b);
+        i = i + 1;
+    }
+    if more == 3 {
+        rt_str_set_byte(out, n, 46);
+        rt_str_set_byte(out, n + 1, 46);
+        rt_str_set_byte(out, n + 2, 46);
+    }
+    return out;
+}
+
+// The index of the entry equal to the text, or -1.
+fn find(text: &Str) -> Int {
+    let c = cell();
+    let count = rt_mem_load(c + 8);
+    let table = rt_int_to_ptr(rt_mem_load(c + 24));
+    let mut i = 0;
+    let mut found = 0 - 1;
+    while i < count {
+        if entry_same(entry_at(table, i), text) == 1 {
+            found = i;
+        }
+        i = i + 1;
+    }
+    return found;
+}
+
+// Moves the entry at `index` to the front of the table.
+fn to_front(index: Int) {
+    let c = cell();
+    let table = rt_int_to_ptr(rt_mem_load(c + 24));
+    let keep = rt_mem_load(table + index * 8);
+    let mut j = index;
+    while j > 0 {
+        rt_mem_store(table + j * 8, rt_mem_load(table + (j - 1) * 8));
+        j = j - 1;
+    }
+    rt_mem_store(table, keep);
+}
+
+// Called by the timer: when the clipboard holds new text, it goes to the front of the history.
+fn on_tick(id: Int) -> Int {
+    let c = cell();
+    let text = clip_get();
+    if rt_str_len(text) > 0 {
+        let at = find(&text);
+        if at >= 0 {
+            if at > 0 {
+                to_front(at);
+            }
+        } else {
+            let count = rt_mem_load(c + 8);
+            let table = rt_int_to_ptr(rt_mem_load(c + 24));
+            // With a full table the oldest block is reused; otherwise the next unused one.
+            let mut slot = count;
+            if count == HISTORY {
+                slot = HISTORY - 1;
+            } else {
+                rt_mem_store(c + 8, count + 1);
+            }
+            to_front(slot);
+            entry_store(entry_at(table, 0), &text);
+        }
+    }
+    rt_str_free(text);
+    return 0;
+}
+
+fn menu_pick(id: Int) -> Int {
+    let c = cell();
+    let menu = rt_mem_load(c + 16);
+    let row = ui_list_selected(menu, 1);
+    let count = rt_mem_load(c + 8);
+    if row >= 0 && row < count {
+        let table = rt_int_to_ptr(rt_mem_load(c + 24));
+        clip_set(entry_text(entry_at(table, row)));
+        rt_print_str("picked=");
+        rt_print_int(row);
+        rt_print_str(";");
+    }
+    if row == count {
+        rt_print_str("quit;");
+        ui_close(rt_mem_load(c));
+    }
+    return 0;
+}
+
+fn open_menu() {
+    let c = cell();
+    let count = rt_mem_load(c + 8);
+    let table = rt_int_to_ptr(rt_mem_load(c + 24));
+    let height = (count + 1) * 26;
+    let menu = ui_window("MINK clipboard menu", 300, height);
+    rt_mem_store(c + 16, menu);
+    ui_list(menu, 1, 0, 0, 300, height, menu_pick);
+    let mut i = 0;
+    while i < count {
+        ui_list_add(menu, 1, entry_preview(entry_at(table, i)));
+        i = i + 1;
+    }
+    ui_list_add(menu, 1, "Quit");
+    ui_popup_at_cursor(menu);
+    ui_free(menu);
+    rt_mem_store(c + 16, 0);
+}
+
+fn tray_event(code: Int) -> Int {
+    if code == 1 || code == 2 {
+        open_menu();
+    }
+    return 0;
+}
+
+fn main() -> Int {
+    let win = ui_window("MINK clipboard history", 300, 120);
+    let c = rt_alloc(32);
+    rt_mem_store(c, win);
+    rt_mem_store(c + 8, 0);
+    rt_mem_store(c + 16, 0);
+    let table = rt_alloc(HISTORY * 8);
+    let mut i = 0;
+    while i < HISTORY {
+        let block = rt_alloc(ENTRY_BYTES);
+        rt_mem_store(block, 0);
+        rt_mem_store(table + i * 8, rt_ptr_to_int(block));
+        i = i + 1;
+    }
+    rt_mem_store(c + 24, rt_ptr_to_int(table));
+    rt_thread_local_set(rt_ptr_to_int(c));
+
+    ui_start_hidden(win);
+    ui_timer(win, 1, 400, on_tick);
+    ui_tray(win, "MINK clipboard history", tray_event);
+    ui_run(win);
+
+    rt_print_str("history=");
+    rt_print_int(rt_mem_load(c + 8));
+    ui_free(win);
+    let mut k = 0;
+    while k < HISTORY {
+        rt_free(entry_at(table, k));
+        k = k + 1;
+    }
+    rt_free(table);
+    rt_free(c);
+    return 0;
+}
