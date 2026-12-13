@@ -29,6 +29,16 @@ pub const INDEX_HTML: &str = include_str!("../../assets/installer/index.html");
 pub const APP_CSS: &str = include_str!("../../assets/installer/installer.css");
 /// Its script.
 pub const APP_JS: &str = include_str!("../../assets/installer/installer.js");
+/// The window languages, as (code, file). The English text is in the script itself, so English has no file.
+pub const LANGS: &[(&str, &str)] = &[
+    ("hi", include_str!("../../assets/installer/lang/hi.json")),
+    ("es", include_str!("../../assets/installer/lang/es.json")),
+    ("zh", include_str!("../../assets/installer/lang/zh.json")),
+    ("pt", include_str!("../../assets/installer/lang/pt.json")),
+    ("fr", include_str!("../../assets/installer/lang/fr.json")),
+    ("de", include_str!("../../assets/installer/lang/de.json")),
+    ("ja", include_str!("../../assets/installer/lang/ja.json")),
+];
 /// The white MINK symbol, shown faintly behind the setup window.
 pub const MARK_SVG: &str = include_str!("../../assets/brand/logo/symbol/mink-symbol-white.svg");
 /// The fonts, bundled so setup looks the same on every PC and never uses a system font.
@@ -479,6 +489,13 @@ impl Server {
             ("GET", "/installer.css") => respond(stream, "200 OK", "text/css; charset=utf-8", APP_CSS.as_bytes(), false),
             ("GET", "/installer.js") => {
                 respond(stream, "200 OK", "text/javascript; charset=utf-8", APP_JS.as_bytes(), false)
+            }
+            ("GET", path) if path.starts_with("/lang/") => {
+                let wanted = path["/lang/".len()..].trim_end_matches(".json");
+                match LANGS.iter().find(|(code, _)| *code == wanted) {
+                    Some((_, text)) => respond(stream, "200 OK", "application/json; charset=utf-8", text.as_bytes(), false),
+                    None => respond(stream, "404 Not Found", "text/plain", b"not found", false),
+                }
             }
             ("GET", path) if path.starts_with("/fonts/") => {
                 match FONTS.iter().find(|(name, _)| path["/fonts/".len()..] == **name) {

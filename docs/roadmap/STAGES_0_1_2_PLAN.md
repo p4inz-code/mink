@@ -160,7 +160,7 @@ Stage 0 is on `main` (branch `next-1.0.7`). Stage 1 work is on `next-1.1.0`. Sta
 | 0.9 Friction log has no open bug | Done | `docs/testing/FRICTION_LOG.md` |
 | 0.10 Docs and site | Done | `docs/language/WINDOWS_INSTALLATION.md`, `site/` |
 | 0.11 Site compiler-trace look | Done (home page checked; other pages and phone widths not) | `site/style.css`, `tools/build_site.ps1` |
-| 0.12 Installer languages | **Not started.** Needs the strings moved out of the code, then eight reviewed languages | |
+| 0.12 Installer languages | **Mostly done.** Every sentence goes through one function, eight languages (English plus seven catalogs in `assets/installer/lang/`), a picker in the window, a test that every sentence exists in every catalog with the same placeholders. All seven translations are marked "not yet read by a person" in the window until the owner has them reviewed. Doctor results and progress lines still come from the program in English | Server-side texts need keys; owner review of translations |
 | 0.13 Release candidate | **Not started.** Version is still 1.0.5 in `Cargo.toml`; needs the owner's clean-machine run | `docs/roadmap/OWNER_TODO.md` |
 | 1.1, 1.2 Callbacks | Done and tested against real Windows | `tests/callbacks.rs`, `docs/language/CALLBACKS.md` |
 | 1.3, 1.4 `ui`: window, label, button, check box, progress bar, text box, timer, list | Done; driven through real windows in `tests/ui_window.rs`. Tray icon, popup menu, Tab, scrolling lists, text selection: not done | `stdlib/ui.mink`, `examples/ui_counter`, `examples/ui_form` |

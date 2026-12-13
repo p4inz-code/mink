@@ -184,3 +184,15 @@ The window's API, the report and the command line are tested through the real lo
 host that remembers what the fixes do to it. The real `mink-path.ps1` is run by `tests/installer_path_script.rs` against a throwaway registry key (never
 the real PATH). The file-type script is not run by the tests; it is covered by a clean-machine run (see
 `docs/roadmap/OWNER_TODO.md`).
+
+## Languages (1.1.0)
+
+The window can show English, Hindi, Spanish, Simplified Chinese, Brazilian Portuguese, French, German and Japanese.
+
+- Every sentence is written once, in English, inside `assets/installer/installer.js`, through the function `t('...')`. A sentence with a gap uses `{0}`, `{1}`, `{2}`.
+- Each other language is one file, `assets/installer/lang/<code>.json`, that maps the English sentence to its translation. A missing entry shows the English sentence.
+- The window picks the language from the PC (the browser language list) and remembers a choice made in the **Language** button.
+- A test reads every sentence out of the script and checks that all seven files have it, that none is empty, and that each keeps the same `{0}` slots.
+- Every translation is shown as "Not yet read by a person" until the owner has a person who reads that language review it. After that, change its flag in `LANGUAGES` in the script.
+- Doctor check titles, fix labels and progress lines are produced by the program in English and are not translated yet.
+- The bundled Latin fonts have no Devanagari, Chinese or Japanese letters, so those languages use the fonts Windows already has.

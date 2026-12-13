@@ -1694,3 +1694,74 @@ fn silent_change_uses_the_no_options_and_reports_failure_with_one() {
     assert_eq!(run(&args, host), 1);
     let _ = fs::remove_dir_all(work);
 }
+
+/// Every sentence the window shows goes through `t('...')` or `tk('...')` in the script.
+fn window_sentences() -> Vec<String> {
+    let js = server::APP_JS;
+    let mut found: Vec<String> = Vec::new();
+    let bytes: Vec<char> = js.chars().collect();
+    let mut i = 0;
+    while i < bytes.len() {
+        let call = if bytes[i..].starts_with(&['t', 'k', '(', '\'']) {
+            4
+        } else if bytes[i..].starts_with(&['t', '(', '\'']) {
+            3
+        } else {
+            0
+        };
+        let before_ok = i == 0 || !(bytes[i - 1].is_alphanumeric() || bytes[i - 1] == '_');
+        if call > 0 && before_ok {
+            let mut j = i + call;
+            let mut text = String::new();
+            while j < bytes.len() && bytes[j] != '\'' {
+                if bytes[j] == '\\' {
+                    j += 1;
+                }
+                text.push(bytes[j]);
+                j += 1;
+            }
+            if !found.contains(&text) {
+                found.push(text);
+            }
+            i = j;
+        }
+        i += 1;
+    }
+    found
+}
+
+#[test]
+fn every_language_file_has_every_sentence_and_the_same_placeholders() {
+    let sentences = window_sentences();
+    assert!(sentences.len() > 150, "the script should list its sentences, found {}", sentences.len());
+    assert_eq!(server::LANGS.len(), 7, "seven languages besides English");
+    for (code, file) in server::LANGS {
+        let catalog = json::parse_object(file).unwrap_or_else(|| panic!("{code}.json is not valid"));
+        for sentence in &sentences {
+            let Some(translated) = catalog.get(sentence.as_str()).and_then(Value::as_str) else {
+                panic!("{code}.json has no entry for: {sentence}");
+            };
+            assert!(!translated.trim().is_empty(), "{code}: empty entry for {sentence}");
+            for slot in ["{0}", "{1}", "{2}"] {
+                assert_eq!(sentence.contains(slot), translated.contains(slot), "{code}: {slot} differs for: {sentence}");
+            }
+        }
+    }
+}
+
+#[test]
+fn the_window_serves_each_language_file_and_refuses_others() {
+    let work = scratch("lang");
+    let running = start_server(server::Task::Install, None, work.join("MINK"), 20_000);
+    let p = running.port;
+    for (code, _) in server::LANGS {
+        let response = http(p, "GET", &format!("/lang/{code}.json"), &[], "");
+        assert_eq!(response.status, 200, "{code}");
+        assert!(response.body.contains("Welcome") || response.body.len() > 1000, "{code}");
+    }
+    assert_eq!(http(p, "GET", "/lang/xx.json", &[], "").status, 404);
+    assert_eq!(http(p, "GET", "/lang/..%2f..%2fCargo.toml", &[], "").status, 404);
+    http(p, "POST", "/api/finish", &api(&running), "{}");
+    let _ = running.handle.join();
+    let _ = fs::remove_dir_all(work);
+}
