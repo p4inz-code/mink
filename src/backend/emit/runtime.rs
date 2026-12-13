@@ -1054,6 +1054,9 @@ fn emit_free(code: &mut Code, offsets: &RuntimeOffsets) {
     prologue(code);
     code.sub_rsp(32);
     rt_lock_acquire(code);
+    // Forget the remembered block: generated code must never read through the cache into a freed block.
+    code.xor_rr32(Reg::R8, Reg::R8);
+    code.mov_rip_r(Reg::R8, PatchKind::Bss(MEMCACHE_END));
     code.mov_r_mem(Reg::Rax, Reg::Rbp, 16);
 
     code.mov_r_mem(Reg::Rax, Reg::Rbp, 16);
@@ -1275,6 +1278,8 @@ fn emit_mem_load(code: &mut Code) {
     code.add_r_imm8(Reg::R10, 8);
     code.cmp_rr(Reg::R10, Reg::R9);
     code.jcc_label(0x87, oob); // ja
+    code.mov_rip_r(Reg::R8, PatchKind::Bss(MEMCACHE_START));
+    code.mov_rip_r(Reg::R9, PatchKind::Bss(MEMCACHE_END));
     code.mov_r_mem(Reg::Rax, Reg::Rax, 0);
     rt_lock_release(code);
     code.leave_ret();
@@ -1322,6 +1327,8 @@ fn emit_mem_store(code: &mut Code) {
     code.add_r_imm8(Reg::R11, 8);
     code.cmp_rr(Reg::R11, Reg::R10);
     code.jcc_label(0x87, oob); // ja
+    code.mov_rip_r(Reg::R9, PatchKind::Bss(MEMCACHE_START));
+    code.mov_rip_r(Reg::R10, PatchKind::Bss(MEMCACHE_END));
     code.mov_mem_r(Reg::Rax, 0, Reg::Rcx);
     code.xor_rr32(Reg::Rax, Reg::Rax);
     rt_lock_release(code);
@@ -11088,6 +11095,9 @@ fn emit_thread_trampoline(code: &mut Code) {
 const CALLBACK_TABLE: u32 = BSS.callback_table as u32;
 /// Set to 1 before the program can have a second thread running its code (see [`RuntimeLayout::threaded`]).
 const THREADED: u32 = BSS.threaded as u32;
+/// The block the last memory access found live (see [`RuntimeLayout::memcache_start`]).
+const MEMCACHE_START: u32 = BSS.memcache_start as u32;
+const MEMCACHE_END: u32 = BSS.memcache_end as u32;
 
 /// `rt_callback(fn_ptr: Int, nargs: Int) -> Int`.
 fn emit_callback_new(code: &mut Code, offsets: &RuntimeOffsets) {

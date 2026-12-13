@@ -1824,6 +1824,45 @@ fn emit_runtime_call(
         words += operand_words(f, *arg);
     }
     let total = words + usize::from(aggregate);
+    // A load or store inside the block the runtime last validated is done inline, with no call. The check is only
+    // taken while the program has a single thread; anything else (a different block, a misaligned address, a
+    // second thread) goes through the runtime service exactly as before.
+    let inline_done = if !aggregate && matches!(service, RuntimeService::MemLoad | RuntimeService::MemStore) {
+        use crate::runtime::abi::BSS;
+        let slow = code.label();
+        let done = code.label();
+        let load_operand = |code: &mut Code, reg: Reg, operand: BOperand| match operand {
+            BOperand::Const(value) => code.movabs(reg, value as u64),
+            BOperand::Local(id) => code.mov_r_mem(reg, Reg::Rbp, slots[id.raw() as usize].0),
+        };
+        load_operand(code, Reg::Rax, args[0]);
+        if service == RuntimeService::MemStore {
+            load_operand(code, Reg::Rdx, args[1]);
+        }
+        code.mov_r_rip(Reg::Rcx, PatchKind::Bss(BSS.threaded as u32));
+        code.test_rr(Reg::Rcx, Reg::Rcx);
+        code.jcc_label(0x85, slow); // jnz: threads exist
+        code.test_r_imm32(Reg::Rax, 7);
+        code.jcc_label(0x85, slow); // jnz: misaligned
+        code.mov_r_rip(Reg::Rcx, PatchKind::Bss(BSS.memcache_start as u32));
+        code.cmp_rr(Reg::Rax, Reg::Rcx);
+        code.jcc_label(0x82, slow); // jb: below the remembered block
+        code.lea_r_mem(Reg::Rcx, Reg::Rax, 8);
+        code.mov_r_rip(Reg::R8, PatchKind::Bss(BSS.memcache_end as u32));
+        code.cmp_rr(Reg::Rcx, Reg::R8);
+        code.jcc_label(0x87, slow); // ja: past the end
+        if service == RuntimeService::MemLoad {
+            code.mov_r_mem(Reg::Rax, Reg::Rax, 0);
+        } else {
+            code.mov_mem_r(Reg::Rax, 0, Reg::Rdx);
+            code.xor_rr32(Reg::Rax, Reg::Rax);
+        }
+        code.jmp_label(done);
+        code.bind_label(slow);
+        Some(done)
+    } else {
+        None
+    };
     let pad = total % 2;
     if pad == 1 {
         code.sub_rsp(8);
@@ -1848,6 +1887,9 @@ fn emit_runtime_call(
     code.call_patch(PatchKind::RuntimeService(service));
     if total + pad > 0 {
         code.add_rsp((8 * (total + pad)) as i32);
+    }
+    if let Some(done) = inline_done {
+        code.bind_label(done);
     }
     // Float-returning intrinsics store the result in xmm0;
     // Int/Bool-returning intrinsics store the result in rax.

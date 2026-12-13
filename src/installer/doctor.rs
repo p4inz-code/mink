@@ -448,7 +448,8 @@ fn check_apps_entry(layout: &Layout, host: &dyn Host) -> Check {
 fn check_writable(layout: &Layout) -> Check {
     let title = "Write access";
     let probe = layout.root.join(".doctor-probe");
-    let temp_probe = std::env::temp_dir().join(format!("mink-doctor-{}", std::process::id()));
+    let unique = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
+    let temp_probe = std::env::temp_dir().join(format!("mink-doctor-{}-{unique}-{:?}", std::process::id(), std::thread::current().id()));
     let here = fs::write(&probe, b"x").is_ok();
     let _ = fs::remove_file(&probe);
     let temp = fs::write(&temp_probe, b"x").is_ok();

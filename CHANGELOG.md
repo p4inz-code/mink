@@ -32,7 +32,10 @@ All notable changes to MINK. The newest release is first.
 
 ### Changed
 - **Faster memory access in single-threaded programs.** The runtime skips its spin lock until the program first starts a
-  thread, a task or a callback. The benchmark sieve went from about 56 ms to about 36 ms on this PC (Go: 14.5 ms).
+  thread, a task or a callback, and `rt_mem_load` and `rt_mem_store` inside the block the runtime last checked are done
+  inline, with no call. Anything else, and every access once a second thread exists, still goes through the runtime's checks.
+  The benchmark sieve went from about 56 ms to about 27 ms on this PC (Go: 14.5 ms). The other three benchmarks do not
+  use arrays and are unchanged; run `testapps/bench/run.py` for the full table.
 - **Less manual memory for strings.** A function that only reads a string can take `&Str`, and the runtime intrinsics
   (`rt_str_len`, `rt_str_byte`, `rt_str_eq`, `rt_to_cstr` and the rest that read a string) accept the borrow
   directly. No copy, no `rt_str_free` in the helper. `rt_str_len(*s)` still works.
