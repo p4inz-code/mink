@@ -2,7 +2,34 @@
 
 All notable changes to MINK. The newest release is first.
 
-## 1.0.6 (next)
+## 1.0.7 (next)
+
+There is no separate 1.0.6 release. Its fixes ship here, with the new installer tools and the new website.
+
+### Added
+- **Setup: the Doctor.** Run the setup file again on a PC that has MINK and choose "Change, repair or remove",
+  then "Check this install". It checks 14 things in four groups (Files, Windows, Editor, Other), says what is
+  fine and what is not in words, and offers a fix for each problem. Fixes are marked Safe, Careful or Risky,
+  each group has its own Fix all, and nothing changes until you press a button. After each fix the check runs
+  again so you can see it worked.
+- **Setup: change options without reinstalling** (icon, right-click entries, New menu, preview, Default apps,
+  PATH), and **reinstall from the setup files** to restore damaged program files.
+- **Setup: remove report.** Removal ends with a list of what was deleted and what was left alone.
+- **Setup: support report.** Help and support builds a report with your user name, computer name and profile
+  folder left out. Copy it, open a prefilled GitHub issue, or write to the support email shown as text. Nothing
+  is sent by Setup.
+- **Command line:** `mink installer --doctor`, `--fix safe|careful|risky` and `--change` with the `--no-...`
+  options. `--doctor` and `--fix` exit with 0 (fine), 9 (warnings remain) or 10 (problems remain).
+- **Website:** hosted documentation with search (13 documents), a downloads page with checksums and every
+  release, a compiler-trace look (line numbers on code, a strip of the first 192 bytes of a hello.exe built
+  when the page was built), and the Windows installation guide now covers check, repair and remove.
+- `mink-path.ps1 -Add -Front` puts a folder first on your PATH, once, keeping every other entry in order.
+- Four examples: `json_config`, `web_loopback`, `winapi_info`, `hash_and_compress`, and a field check of what MINK can build in `docs/language/WHAT_YOU_CAN_BUILD.md`.
+
+### Changed
+- The known-limitations list no longer says code signing is planned. The files are not code-signed and that is
+  not planned; compare the published SHA-256 to check a download.
+
 
 ### Fixed
 - Calls into Windows with no arguments (`GetTickCount64`, `GetCurrentProcessId`, `GetLastError` and others) through `rt_sys_call` always returned 0. They now make the call. A function that could not be found returns 0 instead of crashing.
@@ -14,9 +41,6 @@ All notable changes to MINK. The newest release is first.
 - A MINK program can now read a file that another program has open for writing, such as a live log. Before, the read failed with a sharing violation and returned nothing.
 
 - `mink explain` now explains every runtime error, E-R01 to E-R15. The memory-leak error E-R06, the one people meet first, used to answer "unknown error code".
-
-### Added
-- Four examples: `json_config`, `web_loopback`, `winapi_info`, `hash_and_compress`, and a field check of what MINK can build in `docs/language/WHAT_YOU_CAN_BUILD.md`.
 
 ## 1.0.5
 
