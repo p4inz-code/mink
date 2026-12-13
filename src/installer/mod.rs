@@ -19,7 +19,7 @@
 //! Silent installs take every option as a switch, so a script can decide what is
 //! set up. Exit codes: 0 done, 1 failed, 2 bad arguments, 3 running as
 //! administrator, 4 MINK is in use, 6 folder not allowed, 7 damaged installer
-//! files, 8 cancelled.
+//! files, 8 cancelled. `--doctor` and `--fix` end with 9 when warnings remain and 10 when problems remain.
 
 pub mod doctor;
 pub mod engine;
@@ -62,6 +62,11 @@ usage: mink installer [options]
   --no-preview         no preview pane or search support
   --no-default-apps    do not list MINK under Default apps
   --no-path            do not add MINK to your PATH
+  --doctor             check an install and print what is fine and what is not (changes nothing)
+  --fix <group>        after the check, run every fix of one risk group: safe, careful or risky
+                       (repeat the option for more than one group)
+  --change             change what is set up without reinstalling: use the --no-... options above
+                       to say what you do not want, e.g. --change --no-path
   --log <file>         append what happens to this file
   --no-window          do not open a window; print the address of the setup page
   --make-manifest <folder> --version <x.y.z>
@@ -106,6 +111,12 @@ pub struct InstallerArgs {
     pub root: Option<PathBuf>,
     /// Set when this process is the temporary copy that does the removal.
     pub from_temp: bool,
+    /// Print the Doctor's report.
+    pub doctor: bool,
+    /// Risk groups whose fixes to run after the report.
+    pub fix: Vec<String>,
+    /// Change the options of an existing install.
+    pub change: bool,
     /// Write a manifest for this folder and stop.
     pub make_manifest: Option<PathBuf>,
     /// The version for `--make-manifest`.
@@ -130,6 +141,15 @@ pub fn parse_args(args: &[String]) -> Result<InstallerArgs, String> {
             "--dir" => parsed.dir = Some(PathBuf::from(value("--dir")?)),
             "--payload" => parsed.payload = Some(PathBuf::from(value("--payload")?)),
             "--editor" => parsed.editor = Some(value("--editor")?),
+            "--doctor" => parsed.doctor = true,
+            "--change" => parsed.change = true,
+            "--fix" => {
+                let group = value("--fix")?.to_ascii_lowercase();
+                if !matches!(group.as_str(), "safe" | "careful" | "risky") {
+                    return Err("'--fix' needs safe, careful or risky".to_string());
+                }
+                parsed.fix.push(group);
+            }
             "--no-association" => parsed.no_association = true,
             "--no-context-menu" => parsed.no_context_menu = true,
             "--no-new-menu" => parsed.no_new_menu = true,
@@ -284,10 +304,71 @@ pub fn run(args: &InstallerArgs, host: Arc<dyn Host + Send + Sync>) -> u8 {
             return 1;
         }
     };
-    if args.uninstall {
+    if args.doctor || !args.fix.is_empty() || args.change {
+        run_maintenance(args, &exe, host)
+    } else if args.uninstall {
         run_uninstall(args, &exe, host)
     } else {
         run_install(args, &exe, host)
+    }
+}
+
+/// `--doctor`, `--fix` and `--change`: look after an install without opening a window.
+///
+/// Exit codes: 0 everything fine (and the change worked), 9 warnings remain, 10 problems remain, 1 a change
+/// failed, 2 bad arguments.
+fn run_maintenance(args: &InstallerArgs, exe: &Path, host: Arc<dyn Host + Send + Sync>) -> u8 {
+    let root = args
+        .root
+        .clone()
+        .or_else(|| args.dir.clone())
+        .or_else(|| install_root_of(exe))
+        .unwrap_or_else(flow::default_root);
+    let layout = Layout::new(&root);
+    let payload = find_payload(args, exe).ok();
+    if args.change {
+        return match fixes::change_choices(&layout, host.as_ref(), &choices_from(args)) {
+            Ok(done) => {
+                for line in done {
+                    println!("{line}");
+                }
+                0
+            }
+            Err(why) => {
+                eprintln!("mink: error: {why}");
+                1
+            }
+        };
+    }
+    let print = |checks: &[doctor::Check]| {
+        for c in checks {
+            println!("[{}] {}: {}", c.state.word(), c.title, c.detail);
+        }
+    };
+    let checks = doctor::run(&layout, host.as_ref());
+    println!("Checking {}", root.display());
+    print(&checks);
+    let mut worst = doctor::worst(&checks);
+    if !args.fix.is_empty() {
+        for group in &args.fix {
+            let risk = match group.as_str() {
+                "careful" => doctor::Risk::Careful,
+                "risky" => doctor::Risk::Risky,
+                _ => doctor::Risk::Safe,
+            };
+            for line in fixes::fix_group(&layout, host.as_ref(), risk, payload.as_deref()) {
+                println!("fix ({group}): {}: {} [{}]", line.check, line.message, line.after);
+            }
+        }
+        let after = doctor::run(&layout, host.as_ref());
+        println!("After the fixes:");
+        print(&after);
+        worst = doctor::worst(&after);
+    }
+    match worst {
+        doctor::State::Ok => 0,
+        doctor::State::Warning => 9,
+        doctor::State::Problem => 10,
     }
 }
 

@@ -112,3 +112,74 @@ own failure code applies, because Inno cannot return the inner program's code.
   Windows, refuses a folder with other files and a damaged payload, and the machine is restored afterwards.
 - **By hand, in a browser:** the install and removal pages were walked through in the built-in browser against the real
   server, and a silent run of the real `mink-Setup-<version>.exe` installed and removed MINK in a scratch folder.
+
+## Doctor, repair, change and support (1.0.7)
+
+The setup window and the command line can look after an install that is already there.
+
+### The Doctor
+
+`src/installer/doctor.rs` reads the install folder and asks the machine (through the `Host` trait) and reports
+fourteen checks in four groups. It changes nothing. Every state is written as a word: OK, Warning or Problem.
+
+| Group | Checks |
+| --- | --- |
+| Files | the install record; every version's files against the manifest that was installed with it; the default version; the launcher is a copy of the default version |
+| Windows | MINK's folder on your PATH (missing or listed twice); another MINK on the PATH (earlier or later than this one); the .mink file type and its icon; the Apps & features entry |
+| Other | another MINK copy that runs first; the launcher runs and prints its version; the install and temporary folders can be written; free disk space |
+
+### Fixes
+
+`src/installer/fixes.rs` holds one fix per kind of problem. Each fix sits in one of three risk groups and is shown
+with that word on its button.
+
+| Risk | What it may touch | Fixes |
+| --- | --- | --- |
+| Safe | MINK's own files and entries | write the install record again, copy the launcher again, reset the default version, register the .mink file type, list MINK in Apps & features, restore files from the setup files |
+| Careful | something shared | add MINK to the user PATH, move MINK first on the user PATH (`mink-path.ps1 -Add -Front`) |
+| Risky | deletes something | delete another copy's `mink.exe` that comes first on the PATH |
+
+After every fix the same check is run again and the page shows the new state, so a fix that did not work is not
+reported as done. A fix that fails says why and changes nothing it had not already finished. Deleting another
+copy is refused unless the file is named `mink.exe`, sits in a folder that is on the PATH today, and is not inside
+this install. Restoring files needs the setup files; without them the button says so.
+
+### Change and repair
+
+`change_choices` changes the file type extras, the editor and the PATH without reinstalling. When a file-type
+option changes, the registration is removed and written again with the new choices, so nothing stale is left.
+Reinstalling the same version from the setup files is the repair for damaged program files.
+
+### Remove report
+
+A removal ends with a list of what was deleted (versions with file counts and sizes, the launcher, the kit, the
+file type, the PATH entry if Setup added it, the Apps & features entry) and what was left alone (a PATH entry
+Setup did not add, any file in the folder that Setup did not make, your own programs).
+
+### Support report
+
+The Help window builds a report: setup version, Windows version, install folder, the Doctor's results and the
+last lines of the setup log. The user name, computer name and profile folder are replaced before it is shown
+(`<user>`, `<computer>`, `%USERPROFILE%`). The person can copy it, open a prefilled GitHub issue, or write to
+the support email, which is shown as plain text. Nothing is sent by Setup.
+
+### Command line
+
+```text
+mink installer --doctor [--root <folder>]
+mink installer --doctor --fix safe [--fix careful] [--payload <folder>]
+mink installer --change --no-path --no-context-menu [--root <folder>]
+```
+
+`--doctor` and `--fix` end with exit code 0 when everything is fine, 9 when warnings remain and 10 when problems
+remain. `--change` ends with 0 when it worked and 1 when it failed. The other exit codes are listed at the top of
+`src/installer/mod.rs`: 0 done, 1 failed, 2 bad arguments, 3 running as administrator, 4 MINK is in use, 6 folder
+not allowed, 7 damaged installer files, 8 cancelled.
+
+### What is tested
+
+Every check has a test that breaks an install in exactly that way. Every fix has a test that breaks, fixes and
+looks again, a test that a failing fix leaves things as they were, and the deletion fix has tests for each refusal.
+The window's API, the report and the command line are tested through the real local server and `run()` with a
+host that remembers what the fixes do to it. The registry and PowerShell scripts themselves are not run by these
+tests; they are covered by a clean-machine run (see `docs/roadmap/OWNER_TODO.md`).

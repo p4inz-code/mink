@@ -449,27 +449,13 @@ impl Server {
         ]))
     }
 
-    /// Runs every fix of one risk group, looking again after each, and says what happened to each.
+    /// Runs every fix of one risk group and says what happened to each.
     fn fix_group(&self, risk: Risk) -> Value {
-        let layout = self.doctor_layout();
-        let mut done: Vec<Value> = Vec::new();
-        let mut tried: Vec<String> = Vec::new();
-        for _ in 0..16 {
-            let checks = doctor::run(&layout, self.host.as_ref());
-            let next = checks.iter().find(|c| {
-                c.state != State::Ok
-                    && c.fix.as_ref().is_some_and(|f| f.risk == risk)
-                    && !tried.contains(&format!("{}|{}", c.id, c.detail))
-            });
-            let Some(check) = next else { break };
-            tried.push(format!("{}|{}", check.id, check.detail));
-            let fix = check.fix.clone().expect("a fix was just matched");
-            let outcome = fixes::apply(&layout, self.host.as_ref(), check.id, &fix, self.config.payload.as_deref());
-            done.push(match outcome {
-                Ok(r) => Value::object(vec![("check", Value::text(&check.title)), ("message", Value::text(r.message)), ("after", Value::text(r.after.word()))]),
-                Err(why) => Value::object(vec![("check", Value::text(&check.title)), ("message", Value::text(why)), ("after", Value::text("Failed"))]),
-            });
-        }
+        let lines = fixes::fix_group(&self.doctor_layout(), self.host.as_ref(), risk, self.config.payload.as_deref());
+        let done = lines
+            .into_iter()
+            .map(|l| Value::object(vec![("check", Value::text(l.check)), ("message", Value::text(l.message)), ("after", Value::text(l.after))]))
+            .collect();
         Value::object(vec![("results", Value::List(done))])
     }
 

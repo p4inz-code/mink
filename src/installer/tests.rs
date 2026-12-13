@@ -1626,3 +1626,71 @@ fn the_support_api_gives_a_readable_redacted_report_and_the_email() {
     running.handle.join().unwrap();
     let _ = fs::remove_dir_all(work);
 }
+
+// ---------------------------------------------------------- silent maintenance
+
+fn maint_args(root: &Path) -> InstallerArgs {
+    InstallerArgs { root: Some(root.to_path_buf()), ..InstallerArgs::default() }
+}
+
+#[test]
+fn the_command_line_takes_doctor_fix_and_change() {
+    let parsed = parse_args(&["--doctor".to_string(), "--fix".to_string(), "Safe".to_string(), "--fix".to_string(), "careful".to_string()]).unwrap();
+    assert!(parsed.doctor);
+    assert_eq!(parsed.fix, vec!["safe".to_string(), "careful".to_string()]);
+    assert!(parse_args(&["--change".to_string(), "--no-path".to_string()]).unwrap().change);
+    assert!(parse_args(&["--fix".to_string(), "everything".to_string()]).unwrap_err().contains("safe, careful or risky"));
+    assert!(parse_args(&["--fix".to_string()]).is_err());
+    assert!(USAGE.contains("--doctor") && USAGE.contains("--fix <group>") && USAGE.contains("--change"));
+}
+
+#[test]
+fn silent_doctor_exit_codes_say_what_is_left() {
+    let (work, root, payload, host) = installed_sim("cli_doctor");
+    let layout = Layout::new(&root);
+    let host: Arc<SimHost> = Arc::new(host);
+    let mut args = maint_args(&root);
+    args.doctor = true;
+    assert_eq!(run(&args, host.clone()), 0, "a healthy install exits 0");
+
+    fs::write(layout.shim(), "garbage").unwrap();
+    assert_eq!(run(&args, host.clone()), 9, "a warning exits 9");
+    fs::remove_dir_all(layout.version_dir("1.0.5")).unwrap();
+    assert_eq!(run(&args, host.clone()), 10, "a problem exits 10");
+
+    // --fix safe with the payload repairs it all and exits 0.
+    args.fix = vec!["safe".to_string()];
+    args.payload = Some(payload);
+    assert_eq!(run(&args, host.clone()), 0);
+    assert_eq!(fs::read(layout.shim()).unwrap(), b"MZ fake mink.exe 1.0.5");
+    assert!(layout.version_dir("1.0.5").join("stdlib").join("json.mink").is_file());
+    let _ = fs::remove_dir_all(work);
+}
+
+#[test]
+fn silent_fix_without_the_setup_files_cannot_restore_and_says_so() {
+    let (work, root, _payload, host) = installed_sim("cli_nopayload");
+    let layout = Layout::new(&root);
+    fs::remove_dir_all(layout.version_dir("1.0.5")).unwrap();
+    let mut args = maint_args(&root);
+    args.fix = vec!["safe".to_string()];
+    // current_exe is the test program, which has no payload manifest beside it.
+    assert_eq!(run(&args, Arc::new(host)), 10);
+    let _ = fs::remove_dir_all(work);
+}
+
+#[test]
+fn silent_change_uses_the_no_options_and_reports_failure_with_one() {
+    let (work, root, _payload, host) = installed_sim("cli_change");
+    let layout = Layout::new(&root);
+    let host = Arc::new(host);
+    let mut args = maint_args(&root);
+    args.change = true;
+    args.no_path = true;
+    assert_eq!(run(&args, host.clone()), 0);
+    assert!(!Record::read(&layout.record_path()).unwrap().choices.add_to_path);
+    assert!(!host.user_path.lock().unwrap().clone().unwrap().contains(&layout.bin_dir().display().to_string()));
+    fs::remove_file(layout.record_path()).unwrap();
+    assert_eq!(run(&args, host), 1);
+    let _ = fs::remove_dir_all(work);
+}

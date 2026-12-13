@@ -264,3 +264,34 @@ pub fn change_choices(layout: &Layout, host: &dyn Host, new: &Choices) -> Result
     }
     Ok(done)
 }
+
+/// One line of the result of a group run.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GroupLine {
+    /// The title of the check.
+    pub check: String,
+    /// What the fix did, or why it failed.
+    pub message: String,
+    /// `OK`, `Warning`, `Problem` after the fix, or `Failed` when the fix itself failed.
+    pub after: String,
+}
+
+/// Runs every fix of one risk group, looking again after each, so a fix that made another unnecessary is not run.
+pub fn fix_group(layout: &Layout, host: &dyn Host, risk: doctor::Risk, payload: Option<&Path>) -> Vec<GroupLine> {
+    let mut done = Vec::new();
+    let mut tried: Vec<String> = Vec::new();
+    for _ in 0..16 {
+        let checks = doctor::run(layout, host);
+        let next = checks.iter().find(|c| {
+            c.state != State::Ok && c.fix.as_ref().is_some_and(|f| f.risk == risk) && !tried.contains(&format!("{}|{}", c.id, c.detail))
+        });
+        let Some(check) = next else { break };
+        tried.push(format!("{}|{}", check.id, check.detail));
+        let fix = check.fix.clone().expect("a fix was just matched");
+        done.push(match apply(layout, host, check.id, &fix, payload) {
+            Ok(r) => GroupLine { check: check.title.clone(), message: r.message, after: r.after.word().to_string() },
+            Err(why) => GroupLine { check: check.title.clone(), message: why, after: "Failed".to_string() },
+        });
+    }
+    done
+}
