@@ -1,0 +1,50 @@
+// A guided tour of the small standard modules: math, assert, encoding, random and strings.
+// Run it with:  mink run main.mink     (it prints one line per step and ends with "tour done")
+mod math;
+mod assert;
+mod encoding;
+mod random;
+mod strings;
+
+fn main() -> Int {
+    // math: whole-number helpers
+    rt_print_str("2 to the power 10 = ");
+    rt_print_int(math_pow(2, 10));
+    rt_print_str("5 factorial = ");
+    rt_print_int(math_factorial(5));
+    rt_print_str("clamp(15, 0, 10) = ");
+    rt_print_int(math_clamp(15, 0, 10));
+
+    // assert: stop the program with a clear message when something is not true
+    assert_eq_int(math_pow(2, 10), 1024);
+    assert_true(math_max(3, 9) == 9);
+
+    // encoding: text to hex and base64
+    let hex = hex_encode("MINK");
+    rt_print_str("hex of MINK = ");
+    rt_print_str(hex);
+    assert_eq_str(hex, "4d494e4b");
+    let b64 = base64_encode("MINK");
+    rt_print_str("base64 of MINK = ");
+    rt_print_str(b64);
+    assert_eq_str(b64, "TUlOSw==");
+
+    // random: a seed makes the numbers repeatable, so programs and tests can rely on them
+    random_seed(42);
+    let first = random_int(1, 100);
+    random_seed(42);
+    let again = random_int(1, 100);
+    assert_eq_int(first, again);
+    rt_print_str("same seed, same number: ");
+    rt_print_int(first);
+
+    // strings: searching returns a pair, the answer and the string back (so the string can be used again)
+    let found = str_contains("a small, readable language", "readable");
+    if found.0 {
+        rt_print_str("found 'readable'");
+    }
+    rt_str_free(found.1);
+
+    rt_print_str("tour done");
+    return 0;
+}

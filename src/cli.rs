@@ -63,6 +63,7 @@ Commands:
   help            Print this help
 
 Package commands (run in a project that has a mink.toml):
+  new <name>              Make a folder with a working hello program to build on
   init [path]             Write a starter mink.toml
   add <name> [--version <req> | --path <dir>]
                           Declare a dependency and install it (a name with no
@@ -88,6 +89,7 @@ Options:
   --target <name> Target to compile for (default: the host's native target)
   --version <req> Version requirement (for add), e.g. '^1.0.0'
   --path <dir>    Local package directory (for add)
+  --time          Print compile and run times to stderr (for run)
   --check         Verify the installed packages without changing anything
 
 Examples:
@@ -116,6 +118,7 @@ enum Command {
         icon: driver::IconChoice,
     },
     Run {
+        time: bool,
         path: PathBuf,
         target: Target,
     },
@@ -148,6 +151,10 @@ enum Command {
     /// `mink doc <path> [--out <folder>] [--check]`: documentation pages from doc comments.
     Doc {
         /// The arguments after `doc`.
+        args: Vec<String>,
+    },
+    /// `mink new <name>`.
+    New {
         args: Vec<String>,
     },
     /// `mink pack [path]`.
@@ -336,6 +343,7 @@ pub fn main(args: &[String]) -> ExitCode {
         Ok(Command::Upgrade { args }) => crate::upgrade::main(&args),
         Ok(Command::Doc { args }) => crate::doc::main(&args),
         Ok(Command::Installer { args }) => crate::installer::main(&args),
+        Ok(Command::New { args }) => run_new_command(&args),
         Ok(Command::Pack { args }) => crate::package::registry::pack_main(&args),
         Ok(Command::Search { args }) => crate::package::registry::search_main(&args),
         Ok(Command::Fmt { args }) => crate::formatter::main(&args),
@@ -377,7 +385,8 @@ pub fn main(args: &[String]) -> ExitCode {
                 ExitCode::from(1)
             }
         },
-        Ok(Command::Run { path, target }) => {
+        Ok(Command::Run { path, target, time }) => {
+            let started = std::time::Instant::now();
             let mut sources = SourceMap::new();
             let options = driver::BuildOptions {
                 target,
@@ -386,7 +395,17 @@ pub fn main(args: &[String]) -> ExitCode {
             match driver::build(&mut sources, &path, options) {
                 Ok(outcome) => {
                     // Execute the generated binary and forward its exit code.
+                    let compiled = started.elapsed();
                     let result = std::process::Command::new(&outcome.output).status();
+                    if time {
+                        let total = started.elapsed();
+                        eprintln!(
+                            "mink: time: compile {:.1} ms, run {:.1} ms, total {:.1} ms",
+                            compiled.as_secs_f64() * 1000.0,
+                            (total - compiled).as_secs_f64() * 1000.0,
+                            total.as_secs_f64() * 1000.0
+                        );
+                    }
                     match result {
                         Ok(status) => {
                             // Clean up the generated executable.
@@ -553,6 +572,54 @@ fn run_init_command(path: &PathBuf, name: &str, version: &str) -> ExitCode {
         }
         Err(error) => package_failure(&error),
     }
+}
+
+/// `mink new <name>`: a folder with `mink.toml`, `main.mink` (a program that runs) and a short README.
+fn run_new_command(args: &[String]) -> ExitCode {
+    let [name] = args else {
+        eprintln!("mink: error: usage: mink new <name>");
+        return ExitCode::from(1);
+    };
+    if !crate::package::manifest::is_valid_package_name(name) {
+        eprintln!("mink: error: '{name}' is not a valid project name (use lowercase letters, digits, '-' and '_', starting with a letter)");
+        return ExitCode::from(1);
+    }
+    let dir = PathBuf::from(name);
+    if dir.exists() && std::fs::read_dir(&dir).map(|mut d| d.next().is_some()).unwrap_or(true) {
+        eprintln!("mink: error: '{name}' already exists and is not empty; nothing was written");
+        return ExitCode::from(1);
+    }
+    if let Err(error) = crate::package::initialise_project(&dir, name, "0.1.0") {
+        return package_failure(&error);
+    }
+    let main = "// Your first MINK program. Run it with:  mink run main.mink
+fn main() -> Int {
+    rt_print_str(\"Hello from MINK!\");
+    return 0;
+}
+";
+    let readme = format!(
+        "# {name}
+
+A MINK project.
+
+- Run it: `mink run main.mink`
+- Build a program file: `mink build main.mink`
+- Check without building: `mink check main.mink`
+- If you see an error code such as E-T01, `mink explain E-T01` says what it means and how to fix it.
+- Add a package: `mink search <text>` then `mink add <name>`
+- Edit in VS Code: `code .` (the MINK extension adds colours and live errors)
+"
+    );
+    for (file, text) in [("main.mink", main.to_string()), ("README.md", readme)] {
+        if let Err(error) = std::fs::write(dir.join(file), text) {
+            eprintln!("mink: error: cannot write {file}: {error}");
+            return ExitCode::from(1);
+        }
+    }
+    println!("mink: new: made '{name}' with mink.toml, main.mink and README.md");
+    println!("Next:  cd {name}  then  mink run main.mink");
+    ExitCode::SUCCESS
 }
 
 /// `mink install [path] [--check]` and `mink update [path]`.
@@ -940,10 +1007,13 @@ fn run_shell_command(verb: &str, path: &Path) -> ExitCode {
 fn parse_run(args: &[String]) -> Result<Command, String> {
     let mut path: Option<PathBuf> = None;
     let mut target = Target::native();
+    let mut time = false;
     let mut index = 0;
     while index < args.len() {
         let arg = &args[index];
-        if arg == "--target" {
+        if arg == "--time" {
+            time = true;
+        } else if arg == "--target" {
             index += 1;
             let name = args.get(index).ok_or(
                 "missing target name after '--target' (usage: mink run <path> [--target <target>])",
@@ -963,7 +1033,7 @@ fn parse_run(args: &[String]) -> Result<Command, String> {
     }
     let path =
         path.ok_or("missing path argument for 'run' (usage: mink run <path> [--target <target>])")?;
-    Ok(Command::Run { path, target })
+    Ok(Command::Run { path, target, time })
 }
 
 /// Parses a `--target` name, listing the recognized targets on failure.
@@ -1035,6 +1105,9 @@ fn parse(args: &[String]) -> Result<Command, String> {
             args: args[1..].to_vec(),
         }),
         "doc" => Ok(Command::Doc {
+            args: args[1..].to_vec(),
+        }),
+        "new" => Ok(Command::New {
             args: args[1..].to_vec(),
         }),
         "pack" => Ok(Command::Pack {

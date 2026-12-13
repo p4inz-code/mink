@@ -191,3 +191,12 @@ To be planned in its own session once Stage 2 is done and audited, before Stage 
   public issue). The installer already follows this order (issue button first, email as plain text).
 - Planning questions to ask then: hosting and backend choice (the owner decides), what needs a server (registry upload,
   search, accounts or none), how the issue form is pre-filled from the site, and how the site stays free to run.
+
+## Stage 2 progress (unattended run)
+
+| Item | State | Where |
+| --- | --- | --- |
+| 2.3 Starter project | Done: `mink new <name>` makes a folder that runs; the VS Code and `explain` steps are in its README | `tests/new_project.rs` |
+| 2.6 Timing | `mink run --time` done. The call-count profile is not built | `tests/run_time.rs` |
+| 2.8 Learning | Tour document and an example set run by the suite; a dedicated example for every module is not yet complete (`tls`, `network`, `httpserver`, `zip`, `zlib`, `sqlite` and `csv` are covered by the existing network, compression and database examples and their own suites, not by a tour step) | `docs/language/TOUR.md`, `tests/learning_examples.rs` |
+| 2.1, 2.2, 2.4, 2.5, 2.7, 2.9, 2.10, 2.11 | Not started | |
