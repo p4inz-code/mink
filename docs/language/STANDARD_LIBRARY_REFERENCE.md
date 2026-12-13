@@ -1218,3 +1218,20 @@ does this). The toolkit itself does not use that word.
 
 Not there yet: a tray icon, a popup menu, scrolling in lists, selecting or pasting text in a text box, Tab to move
 between text boxes, and text outside plain ASCII.
+
+## 28. Command-line arguments (`mod cli`)
+
+Added in MINK 1.1. Helpers over `rt_argc` and `rt_argv`. Every `Str` you pass is consumed, and every `Str` result is a
+new string you free with `rt_str_free`. The example is `examples/cli_args`.
+
+| Function | What it does |
+| --- | --- |
+| `cli_count() -> Int` | How many arguments there are (not counting the program). |
+| `cli_arg(index) -> Str` | Argument number `index` (0 is the first). |
+| `cli_has(flag) -> Bool` | Whether the exact argument `flag`, such as `"--verbose"`, is present. |
+| `cli_option(name, fallback) -> Str` | The value of `--name value` or `--name=value`; `fallback` when the option is not there, or has no value after it. |
+| `cli_positional(n) -> Str` | The n-th argument (0 is the first) that does not start with `-`; empty when there are fewer. |
+| `cli_positional_count() -> Int` | How many arguments do not start with `-`. |
+
+A value that follows an option as a separate argument (`--level 3`) is also counted as a positional argument. Use the
+`--level=3` form when positional arguments are mixed with options.

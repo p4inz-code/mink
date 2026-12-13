@@ -1,0 +1,140 @@
+// MINK command-line arguments (MINK 1.1)
+//
+// Small helpers for reading what was typed after the program's name, built on `rt_argc` and `rt_argv`.
+//
+// API:
+//   cli_count() -> Int                       how many arguments there are (not counting the program)
+//   cli_arg(index: Int) -> Str               argument number `index` (0 is the first), owned by the caller
+//   cli_has(flag: Str) -> Bool               whether the exact argument `flag` (such as "--verbose") is present
+//   cli_option(name: Str, fallback: Str) -> Str
+//                                            the value of an option: `--name value` or `--name=value`;
+//                                            `fallback` when the option is not there. Owned by the caller.
+//   cli_positional(n: Int) -> Str            the n-th argument (0 is the first) that does not start with "-",
+//                                            owned by the caller; empty when there are fewer
+//   cli_positional_count() -> Int            how many arguments do not start with "-"
+//
+// Ownership: every `Str` argument is consumed by the call (the wrappers free it), and every `Str` result is a new
+// string the caller frees with `rt_str_free`.
+//
+// A value that follows an option as a separate argument (`--out file.txt`) is also counted as a positional
+// argument by `cli_positional`. Use `--out=file.txt` when positional arguments are mixed with options.
+
+fn cli_count() -> Int {
+    return rt_argc();
+}
+
+fn cli_arg(index: Int) -> Str {
+    return rt_argv(index);
+}
+
+fn _cli_starts_with(s: &Str, prefix: &Str) -> Bool {
+    let n = rt_str_len(prefix);
+    if rt_str_len(s) < n {
+        return false;
+    }
+    let mut i = 0;
+    while i < n {
+        if rt_str_byte(s, i) != rt_str_byte(prefix, i) {
+            return false;
+        }
+        i = i + 1;
+    }
+    return true;
+}
+
+// The part of `s` from byte `from` to the end, as a new string.
+fn _cli_tail(s: &Str, from: Int) -> Str {
+    let total = rt_str_len(s);
+    let mut count = total - from;
+    if count < 0 {
+        count = 0;
+    }
+    let out = rt_str_alloc(count);
+    let mut i = 0;
+    while i < count {
+        rt_str_set_byte(out, i, rt_str_byte(s, from + i));
+        i = i + 1;
+    }
+    return out;
+}
+
+fn cli_has(flag: Str) -> Bool {
+    let n = rt_argc();
+    let mut found = false;
+    let mut i = 0;
+    while i < n {
+        let a = rt_argv(i);
+        if rt_str_eq(a, flag) {
+            found = true;
+        }
+        rt_str_free(a);
+        i = i + 1;
+    }
+    rt_str_free(flag);
+    return found;
+}
+
+fn cli_option(name: Str, fallback: Str) -> Str {
+    let with_equals = rt_str_concat(name, "=");
+    let n = rt_argc();
+    let mut result = rt_str_alloc(0);
+    let mut got = false;
+    let mut i = 0;
+    while i < n && !got {
+        let a = rt_argv(i);
+        if rt_str_eq(a, name) && i + 1 < n {
+            rt_str_free(result);
+            result = rt_argv(i + 1);
+            got = true;
+        } else if _cli_starts_with(&a, &with_equals) {
+            rt_str_free(result);
+            result = _cli_tail(&a, rt_str_len(with_equals));
+            got = true;
+        }
+        rt_str_free(a);
+        i = i + 1;
+    }
+    rt_str_free(with_equals);
+    rt_str_free(name);
+    if got {
+        rt_str_free(fallback);
+        return result;
+    }
+    rt_str_free(result);
+    return fallback;
+}
+
+fn cli_positional_count() -> Int {
+    let n = rt_argc();
+    let mut count = 0;
+    let mut i = 0;
+    while i < n {
+        let a = rt_argv(i);
+        if rt_str_len(a) == 0 || rt_str_byte(a, 0) != 45 {
+            count = count + 1;
+        }
+        rt_str_free(a);
+        i = i + 1;
+    }
+    return count;
+}
+
+fn cli_positional(wanted: Int) -> Str {
+    let n = rt_argc();
+    let mut seen = 0;
+    let mut result = rt_str_alloc(0);
+    let mut i = 0;
+    while i < n {
+        let a = rt_argv(i);
+        if rt_str_len(a) == 0 || rt_str_byte(a, 0) != 45 {
+            if seen == wanted {
+                rt_str_free(result);
+                result = rt_str_concat(a, "");
+            }
+            seen = seen + 1;
+        }
+        rt_str_free(a);
+        i = i + 1;
+    }
+    return result;
+}

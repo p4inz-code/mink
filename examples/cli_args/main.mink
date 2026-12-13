@@ -1,0 +1,22 @@
+mod cli;
+
+fn main() -> Int {
+    rt_print_int(cli_count());
+    if cli_has("--verbose") {
+        rt_print_str("verbose");
+    }
+    let out = cli_option("--out", "default.txt");
+    rt_print_str(out);
+    rt_str_free(out);
+    let level = cli_option("--level", "1");
+    rt_print_str(level);
+    rt_str_free(level);
+    rt_print_int(cli_positional_count());
+    let first = cli_positional(0);
+    rt_print_str(first);
+    rt_str_free(first);
+    let missing = cli_positional(9);
+    rt_print_int(rt_str_len(missing));
+    rt_str_free(missing);
+    return 0;
+}

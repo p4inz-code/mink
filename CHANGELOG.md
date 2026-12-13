@@ -16,6 +16,9 @@ All notable changes to MINK. The newest release is first.
   `examples/ui_counter` and `examples/ui_form`. A tray icon, a popup menu and text selection are next. See the
   standard library reference, section 27.
 
+- **`mod cli`: command-line arguments.** `cli_has("--verbose")`, `cli_option("--out", "default.txt")` for
+  `--out value` and `--out=value`, `cli_positional(n)` and the counts. Example: `examples/cli_args`.
+
 ### Changed
 - **Less manual memory for strings.** A function that only reads a string can take `&Str`, and the runtime intrinsics
   (`rt_str_len`, `rt_str_byte`, `rt_str_eq`, `rt_to_cstr` and the rest that read a string) accept the borrow
