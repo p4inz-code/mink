@@ -1803,12 +1803,18 @@ impl<'a> Analyzer<'a> {
     fn join_flow(&mut self, entry: &Flow, arms: &[Flow]) {
         let mut bindings = entry.0.clone();
         self.borrows = entry.1.clone();
+        // A binding's state after the join is the join of its states at the end of the arms that can fall through,
+        // not of those and its state at the `if`: an arm that gives a moved binding a new value makes it usable
+        // again, and when every arm does, it is usable after the `if`. The arms start from the entry state, so
+        // a path that leaves the binding alone (an implicit `else`) still carries the entry state into the join.
+        let mut seeded = std::collections::HashSet::new();
         for arm in arms {
             for (symbol, state) in &arm.0 {
                 let Some(current) = bindings.get(symbol) else {
                     continue;
                 };
-                let merged = match (current.clone(), state) {
+                let current = if seeded.insert(*symbol) { state.clone() } else { current.clone() };
+                let merged = match (current, state) {
                     (State::Str(before), State::Str(after)) => {
                         State::Str(Self::join_binding_state(before, *after))
                     }
