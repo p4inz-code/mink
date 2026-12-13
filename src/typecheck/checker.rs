@@ -4351,7 +4351,20 @@ impl<'a> Checker<'a> {
             return self.types.push(TypeKind::Error);
         }
         let mut poisoned = false;
+        let callee_is_intrinsic = match &callee.kind {
+            ExprKind::Ident(ident) => self
+                .semantic
+                .resolve(ident.span)
+                .and_then(|symbol| self.semantic.symbols().get(symbol))
+                .is_some_and(|symbol| matches!(symbol.kind, SymbolKind::Intrinsic)),
+            _ => false,
+        };
         for ((param, arg), (arg_span, arg_ty)) in params.iter().zip(args).zip(&arg_types) {
+            // Runtime intrinsics borrow their string arguments, so a borrowed string (`&Str`) is accepted where
+            // an intrinsic takes a `Str`; the call reads the string through the reference.
+            if callee_is_intrinsic && self.is_borrowed_str_for_str_param(*param, *arg_ty) {
+                continue;
+            }
             if let Err((expected, actual)) = self.unify_argument(*param, arg, *arg_ty) {
                 self.push_error(TypeError::mismatch(
                     *arg_span,
@@ -4366,6 +4379,19 @@ impl<'a> Checker<'a> {
             self.types.push(TypeKind::Error)
         } else {
             result
+        }
+    }
+
+    /// Whether `param` is a `Str` and `arg` is a reference to a `Str`.
+    fn is_borrowed_str_for_str_param(&self, param: TypeId, arg: TypeId) -> bool {
+        if !matches!(self.types.kind(self.types.canonical(param)), Some(TypeKind::Str)) {
+            return false;
+        }
+        match self.types.kind(self.types.canonical(arg)) {
+            Some(TypeKind::Ref { elem, .. }) => {
+                matches!(self.types.kind(self.types.canonical(*elem)), Some(TypeKind::Str))
+            }
+            _ => false,
         }
     }
 

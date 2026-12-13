@@ -17,6 +17,9 @@ All notable changes to MINK. The newest release is first.
   standard library reference, section 27.
 
 ### Changed
+- **Less manual memory for strings.** A function that only reads a string can take `&Str`, and the runtime intrinsics
+  (`rt_str_len`, `rt_str_byte`, `rt_str_eq`, `rt_to_cstr` and the rest that read a string) accept the borrow
+  directly. No copy, no `rt_str_free` in the helper. `rt_str_len(*s)` still works.
 - `rt_callback` now takes functions of different shapes in one program (each call is typed on its own).
 
 ## 1.0.7 (next)

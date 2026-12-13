@@ -1031,6 +1031,13 @@ There is no path-sensitive ownership: a value freed inside a conditional is
 treated as moved for the rest of the function. Structure helpers with one
 return and unconditional releases rather than freeing in branches.
 
+
+**Borrowing a string (1.1).** A function that only reads a string can take `&Str`, and the runtime intrinsics that read
+a string accept the borrow directly: `fn length(s: &Str) -> Int { return rt_str_len(s); }`, called as `length(&text)`.
+No copy and no `rt_str_free` in the helper, and `text` stays usable afterwards. This works for the runtime
+intrinsics only. A user function declared with `s: Str` still takes ownership, and a borrow is not accepted there.
+`rt_str_len(*s)` still works too.
+
 ## 24. What is not verified
 
 - `crypto`, `hashing`, `random`, `tls`, `network`, `http`, `httpserver`,

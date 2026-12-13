@@ -557,10 +557,31 @@ impl<'a> Lowerer<'a> {
                 callee,
                 args,
                 type_args: _,
-            } => HirExprKind::Call {
-                callee: Box::new(self.lower_expr(callee)),
-                args: args.iter().map(|arg| self.lower_expr(arg)).collect(),
-            },
+            } => {
+                let callee = self.lower_expr(callee);
+                let mut lowered: Vec<HirExpr> = args.iter().map(|arg| self.lower_expr(arg)).collect();
+                // A borrowed string (`&Str`) given where a call takes a `Str` by value is the intrinsics' borrow:
+                // the type checker only accepts it for runtime intrinsics, so read the string through the reference.
+                let params = match self.table.kind(self.table.canonical(callee.ty)) {
+                    Some(crate::typecheck::TypeKind::Fn { params, .. }) => params.clone(),
+                    _ => Vec::new(),
+                };
+                for (index, arg) in lowered.iter_mut().enumerate() {
+                    let Some(param) = params.get(index) else { continue };
+                    let param_is_str = matches!(self.table.kind(self.table.canonical(*param)), Some(crate::typecheck::TypeKind::Str));
+                    let referent = match self.table.kind(self.table.canonical(arg.ty)) {
+                        Some(crate::typecheck::TypeKind::Ref { elem, .. }) => Some(*elem),
+                        _ => None,
+                    };
+                    if let (true, Some(elem)) = (param_is_str, referent) {
+                        if matches!(self.table.kind(self.table.canonical(elem)), Some(crate::typecheck::TypeKind::Str)) {
+                            let inner = arg.clone();
+                            *arg = HirExpr { span: inner.span, ty: self.table.canonical(elem), kind: HirExprKind::Deref { operand: Box::new(inner) } };
+                        }
+                    }
+                }
+                HirExprKind::Call { callee: Box::new(callee), args: lowered }
+            }
             ExprKind::Member { base, member } => HirExprKind::Member {
                 base: Box::new(self.lower_expr(base)),
                 member: HirName {
