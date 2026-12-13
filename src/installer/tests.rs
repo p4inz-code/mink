@@ -1025,3 +1025,249 @@ fn a_folder_with_no_install_reports_problems_and_changes_nothing() {
     assert_eq!(before, after, "the doctor only looks");
     let _ = fs::remove_dir_all(work);
 }
+
+// --------------------------------------------------------------------- fixes
+
+use super::fixes;
+
+/// A machine that remembers what the fixes do to it, so a fix can be proven by looking again.
+struct SimHost {
+    user_path: Mutex<Option<String>>,
+    machine_path: Option<String>,
+    owner: Mutex<Option<String>>,
+    icon: Mutex<Option<String>>,
+    location: Mutex<Option<String>>,
+    fail_scripts: bool,
+}
+
+impl SimHost {
+    fn healthy(root: &Path) -> Self {
+        let layout = Layout::new(root);
+        Self {
+            user_path: Mutex::new(Some(format!("C:\\Tools;{}", layout.bin_dir().display()))),
+            machine_path: Some("C:\\Windows\\System32".to_string()),
+            owner: Mutex::new(Some("MINK.SourceFile".to_string())),
+            icon: Mutex::new(Some(layout.kit_dir().join("mink-app.ico").display().to_string())),
+            location: Mutex::new(Some(root.display().to_string())),
+            fail_scripts: false,
+        }
+    }
+}
+
+impl Host for SimHost {
+    fn run_script(&self, script: &Path, args: &[String]) -> Result<(i32, String), String> {
+        if self.fail_scripts {
+            return Ok((1, "boom".to_string()));
+        }
+        let name = script.file_name().unwrap().to_string_lossy().into_owned();
+        if name == "mink-path.ps1" {
+            let dir = args[args.iter().position(|a| a == "-Directory").unwrap() + 1].clone();
+            let mut path = self.user_path.lock().unwrap();
+            let mut entries: Vec<String> = path.clone().unwrap_or_default().split(';').filter(|e| !e.is_empty()).map(str::to_string).collect();
+            let same = |e: &String| e.trim_end_matches('\\').eq_ignore_ascii_case(dir.trim_end_matches('\\'));
+            if args.contains(&"-Front".to_string()) {
+                entries.retain(|e| !same(e));
+                entries.insert(0, dir);
+            } else if args.contains(&"-Add".to_string()) && !entries.iter().any(same) {
+                entries.push(dir);
+            }
+            *path = Some(entries.join(";"));
+        } else if name == "register-mink-filetype.ps1" {
+            let exe = Path::new(&args[1]);
+            let kit = exe.parent().unwrap().parent().unwrap().join("windows");
+            *self.owner.lock().unwrap() = Some("MINK.SourceFile".to_string());
+            *self.icon.lock().unwrap() = Some(kit.join("mink-app.ico").display().to_string());
+        }
+        Ok((0, String::new()))
+    }
+    fn write_uninstall_entry(&self, entry: &UninstallEntry) -> Result<(), String> {
+        *self.location.lock().unwrap() = Some(entry.root.display().to_string());
+        Ok(())
+    }
+    fn remove_uninstall_entry(&self) -> Result<(), String> {
+        *self.location.lock().unwrap() = None;
+        Ok(())
+    }
+    fn is_elevated(&self) -> bool {
+        false
+    }
+    fn user_path(&self) -> Result<Option<String>, String> {
+        Ok(self.user_path.lock().unwrap().clone())
+    }
+    fn machine_path(&self) -> Result<Option<String>, String> {
+        Ok(self.machine_path.clone())
+    }
+    fn file_type_owner(&self) -> Result<Option<String>, String> {
+        Ok(self.owner.lock().unwrap().clone())
+    }
+    fn file_type_icon(&self) -> Result<Option<String>, String> {
+        Ok(self.icon.lock().unwrap().clone())
+    }
+    fn uninstall_location(&self) -> Result<Option<String>, String> {
+        Ok(self.location.lock().unwrap().clone())
+    }
+    fn free_bytes(&self, _dir: &Path) -> Result<u64, String> {
+        Ok(5_000_000_000)
+    }
+    fn run_version(&self, exe: &Path) -> Result<String, String> {
+        if exe.is_file() { Ok("mink 1.0.5".to_string()) } else { Err("missing".to_string()) }
+    }
+}
+
+fn installed_sim(label: &str) -> (PathBuf, PathBuf, PathBuf, SimHost) {
+    let work = scratch(label);
+    let payload = make_payload(&work, "1.0.5");
+    let root = work.join("MINK");
+    flow::perform_install(&payload, &request(&root, Choices::defaults()), &FakeHost::default(), &mut Quiet).unwrap();
+    let host = SimHost::healthy(&root);
+    (work, root, payload, host)
+}
+
+fn fix_of(layout: &Layout, host: &dyn Host, id: &str) -> (Check, doctor::Fix) {
+    let c = doctor::run(layout, host).into_iter().find(|c| c.id == id).unwrap();
+    let f = c.fix.clone().unwrap_or_else(|| panic!("check {id} offers no fix: {}", c.detail));
+    (c, f)
+}
+
+#[test]
+fn every_safe_fix_repairs_its_own_check() {
+    let (work, root, payload, host) = installed_sim("fix_all");
+    let layout = Layout::new(&root);
+    assert_eq!(doctor::worst(&doctor::run(&layout, &host)), State::Ok);
+
+    // Record.
+    fs::remove_file(layout.record_path()).unwrap();
+    let (c, f) = fix_of(&layout, &host, "files.record");
+    let r = fixes::apply(&layout, &host, c.id, &f, Some(&payload)).unwrap();
+    assert_eq!(r.after, State::Ok, "{}", r.message);
+    assert_eq!(Record::read(&layout.record_path()).unwrap().default, "1.0.5");
+
+    // Default version.
+    fs::write(layout.default_path(), "9.9.9\n").unwrap();
+    let (c, f) = fix_of(&layout, &host, "files.default");
+    assert_eq!(fixes::apply(&layout, &host, c.id, &f, None).unwrap().after, State::Ok);
+    assert_eq!(fs::read_to_string(layout.default_path()).unwrap().trim(), "1.0.5");
+
+    // Launcher.
+    fs::write(layout.shim(), "garbage").unwrap();
+    let (c, f) = fix_of(&layout, &host, "files.launcher");
+    assert_eq!(fixes::apply(&layout, &host, c.id, &f, None).unwrap().after, State::Ok);
+    assert_eq!(fs::read(layout.shim()).unwrap(), b"MZ fake mink.exe 1.0.5");
+    assert!(!layout.bin_dir().join("mink.exe.new").exists() && !layout.bin_dir().join("mink.exe.old").exists());
+
+    // PATH.
+    *host.user_path.lock().unwrap() = Some("C:\\Tools".to_string());
+    let (c, f) = fix_of(&layout, &host, "windows.path");
+    assert_eq!(f.risk, Risk::Careful);
+    assert_eq!(fixes::apply(&layout, &host, c.id, &f, None).unwrap().after, State::Ok);
+    assert!(host.user_path.lock().unwrap().clone().unwrap().contains(&layout.bin_dir().display().to_string()));
+
+    // File type.
+    *host.owner.lock().unwrap() = None;
+    let (c, f) = fix_of(&layout, &host, "windows.file_type");
+    assert_eq!(fixes::apply(&layout, &host, c.id, &f, None).unwrap().after, State::Ok);
+
+    // Apps & features entry.
+    *host.location.lock().unwrap() = None;
+    let (c, f) = fix_of(&layout, &host, "windows.apps_entry");
+    assert_eq!(fixes::apply(&layout, &host, c.id, &f, None).unwrap().after, State::Ok);
+
+    assert_eq!(doctor::worst(&doctor::run(&layout, &host)), State::Ok);
+    let _ = fs::remove_dir_all(work);
+}
+
+#[test]
+fn restoring_files_from_the_payload_repairs_a_damaged_install() {
+    let (work, root, payload, host) = installed_sim("fix_reinstall");
+    let layout = Layout::new(&root);
+    fs::write(layout.version_dir("1.0.5").join("stdlib").join("json.mink"), "tampered").unwrap();
+    fs::remove_file(layout.version_dir("1.0.5").join("stdlib").join("math.mink")).unwrap();
+    let (c, f) = fix_of(&layout, &host, "files.versions");
+    let without = fixes::apply(&layout, &host, c.id, &f, None);
+    assert!(without.unwrap_err().contains("needs the setup files"));
+    let r = fixes::apply(&layout, &host, c.id, &f, Some(&payload)).unwrap();
+    assert_eq!(r.after, State::Ok, "{}", r.message);
+    assert_eq!(fs::read_to_string(layout.version_dir("1.0.5").join("stdlib").join("json.mink")).unwrap(), "fn json_x() {}");
+    assert!(layout.version_dir("1.0.5").join("stdlib").join("math.mink").is_file());
+    let _ = fs::remove_dir_all(work);
+}
+
+#[test]
+fn moving_this_mink_first_puts_it_ahead_of_the_other_one() {
+    let (work, root, _payload, host) = installed_sim("fix_front");
+    let layout = Layout::new(&root);
+    let other = work.join("old");
+    fs::create_dir_all(&other).unwrap();
+    fs::write(other.join("mink.exe"), "MZ old").unwrap();
+    *host.user_path.lock().unwrap() = Some(format!("{};{}", other.display(), layout.bin_dir().display()));
+    let (c, f) = fix_of(&layout, &host, "windows.shadow");
+    assert_eq!(f.id, FixId::MovePathFirst);
+    let r = fixes::apply(&layout, &host, c.id, &f, None).unwrap();
+    assert_eq!(r.after, State::Ok, "{}", r.message);
+    let path = host.user_path.lock().unwrap().clone().unwrap();
+    assert!(path.starts_with(&layout.bin_dir().display().to_string()), "{path}");
+    assert!(path.contains(&other.display().to_string()), "the other entry is kept, only the order changes");
+    assert!(other.join("mink.exe").is_file(), "reordering deletes nothing");
+    let _ = fs::remove_dir_all(work);
+}
+
+#[test]
+fn removing_another_copy_deletes_that_file_and_nothing_else() {
+    let (work, root, _payload, host) = installed_sim("fix_remove");
+    let layout = Layout::new(&root);
+    let other = work.join("old");
+    fs::create_dir_all(&other).unwrap();
+    fs::write(other.join("mink.exe"), "MZ old").unwrap();
+    fs::write(other.join("notes.txt"), "keep me").unwrap();
+    *host.user_path.lock().unwrap() = Some(format!("{};{}", other.display(), layout.bin_dir().display()));
+    let (c, f) = fix_of(&layout, &host, "windows.shadow_copy");
+    assert_eq!(f.risk, Risk::Risky);
+    let r = fixes::apply(&layout, &host, c.id, &f, None).unwrap();
+    assert!(!other.join("mink.exe").exists());
+    assert!(other.join("notes.txt").is_file(), "only mink.exe goes");
+    assert_eq!(r.after, State::Ok);
+    let c = doctor::run(&layout, &host);
+    assert_eq!(c.iter().find(|c| c.id == "windows.shadow").unwrap().state, State::Ok);
+    let _ = fs::remove_dir_all(work);
+}
+
+#[test]
+fn removing_a_file_is_refused_unless_it_is_a_mink_exe_on_the_path_outside_the_install() {
+    let (work, root, _payload, host) = installed_sim("fix_refuse");
+    let layout = Layout::new(&root);
+    let other = work.join("old");
+    fs::create_dir_all(&other).unwrap();
+    fs::write(other.join("mink.exe"), "MZ").unwrap();
+    fs::write(other.join("data.txt"), "x").unwrap();
+    let remove = |p: PathBuf| fixes::apply(&layout, &host, "windows.shadow_copy", &doctor::Fix { id: FixId::RemoveOtherCopy(p), risk: Risk::Risky, label: String::new() }, None);
+    // Not named mink.exe.
+    assert!(remove(other.join("data.txt")).unwrap_err().contains("only a file named mink.exe"));
+    assert!(other.join("data.txt").is_file());
+    // Inside this install.
+    assert!(remove(layout.shim()).unwrap_err().contains("part of this install"));
+    assert!(layout.shim().is_file());
+    // A folder that is not on the PATH.
+    assert!(remove(other.join("mink.exe")).unwrap_err().contains("not on your PATH"));
+    assert!(other.join("mink.exe").is_file());
+    let _ = fs::remove_dir_all(work);
+}
+
+#[test]
+fn a_fix_that_fails_reports_why_and_leaves_things_as_they_were() {
+    let (work, root, _payload, mut host) = installed_sim("fix_fail");
+    let layout = Layout::new(&root);
+    *host.user_path.lock().unwrap() = Some("C:\\Tools".to_string());
+    host.fail_scripts = true;
+    let (c, f) = fix_of(&layout, &host, "windows.path");
+    let err = fixes::apply(&layout, &host, c.id, &f, None).unwrap_err();
+    assert!(err.contains("boom"), "{err}");
+    assert_eq!(host.user_path.lock().unwrap().clone().unwrap(), "C:\\Tools");
+
+    // A launcher fix with no default version to copy from fails without touching the launcher.
+    fs::write(layout.shim(), "keep").unwrap();
+    fs::remove_dir_all(layout.version_dir("1.0.5")).unwrap();
+    let fix = doctor::Fix { id: FixId::RestoreLauncher, risk: Risk::Safe, label: String::new() };
+    assert!(fixes::apply(&layout, &host, "files.launcher", &fix, None).is_err());
+    assert_eq!(fs::read(layout.shim()).unwrap(), b"keep");
+    let _ = fs::remove_dir_all(work);
+}

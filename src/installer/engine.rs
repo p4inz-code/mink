@@ -442,7 +442,7 @@ pub fn install(
 /// Windows will not overwrite or delete a program that is running, but it will
 /// rename it, so the old launcher is moved aside first and the new one renamed
 /// into its place. A running terminal keeps working from the moved file.
-fn replace_shim(layout: &Layout, new_exe: &Path) -> Result<(), InstallError> {
+pub(crate) fn replace_shim(layout: &Layout, new_exe: &Path) -> Result<(), InstallError> {
     let bin = layout.bin_dir();
     fs::create_dir_all(&bin).map_err(|e| InstallError::io(&bin, &e))?;
     let target = layout.shim();

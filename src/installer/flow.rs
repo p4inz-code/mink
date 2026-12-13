@@ -10,8 +10,8 @@ use super::host::{Host, UninstallEntry};
 use super::manifest::{Manifest, MANIFEST_NAME};
 use crate::setup::Plan;
 
-const SCRIPT_NAME: &str = "register-mink-filetype.ps1";
-const PATH_SCRIPT_NAME: &str = "mink-path.ps1";
+pub(crate) const SCRIPT_NAME: &str = "register-mink-filetype.ps1";
+pub(crate) const PATH_SCRIPT_NAME: &str = "mink-path.ps1";
 
 /// What to install, and where.
 #[derive(Debug, Clone)]
@@ -53,7 +53,7 @@ pub fn read_manifest(payload: &Path) -> Result<Manifest, InstallError> {
     Manifest::parse(&text).map_err(InstallError::Payload)
 }
 
-fn plan_for(choices: &Choices) -> Plan {
+pub(crate) fn plan_for(choices: &Choices) -> Plan {
     let mut plan = Plan::defaults();
     plan.file_type = choices.file_type;
     plan.context_menu = choices.context_menu;

@@ -23,6 +23,7 @@
 
 pub mod doctor;
 pub mod engine;
+pub mod fixes;
 pub mod flow;
 pub mod host;
 pub mod json;

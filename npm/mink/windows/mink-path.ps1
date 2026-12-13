@@ -27,6 +27,10 @@
 .PARAMETER Status
     Print `on_path=true` or `on_path=false` for the folder and change nothing.
 
+.PARAMETER Front
+    With -Add: put the folder first on the PATH (once) instead of last, so this MINK is
+    the one that runs when another is also on the PATH. Other entries keep their order.
+
 .EXAMPLE
     PS> .\mink-path.ps1 -Add -Directory "$env:LOCALAPPDATA\Programs\MINK\bin"
 
@@ -39,7 +43,8 @@ param(
     [string]$Directory,
     [switch]$Add,
     [switch]$Remove,
-    [switch]$Status
+    [switch]$Status,
+    [switch]$Front
 )
 
 Set-StrictMode -Version Latest
@@ -84,7 +89,20 @@ try {
     }
 
     $notify = $false
-    if ($Add) {
+    if ($Add -and $Front) {
+        # Put the folder first, once. Every other entry keeps its place.
+        $others = @($entries | Where-Object { (ConvertTo-ComparableDirectory -Text $_) -ne $wanted })
+        $updated = (@($Directory.Trim().TrimEnd('\')) + $others) -join ';'
+        if ($updated -ne $raw) {
+            $environmentKey.SetValue('Path', $updated, $kind)
+            $notify = $true
+            Write-Host "Moved $Directory to the front of your PATH."
+        }
+        else {
+            Write-Host "$Directory is already first on your PATH."
+        }
+    }
+    elseif ($Add) {
         if ($present) {
             Write-Host "$Directory is already on your PATH."
         }
