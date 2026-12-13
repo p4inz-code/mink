@@ -2430,16 +2430,31 @@ fn emit_exit(code: &mut Code) {
 
     let scan = code.label();
     let done = code.label();
+    let heap_ok = code.label();
     let leak = code.label();
     code.lea_r_rip(Reg::Rax, PatchKind::Bss(BSS.table as u32));
     code.lea_r_mem(Reg::Rdx, Reg::Rax, TABLE_BYTES);
     code.bind_label(scan);
     code.cmp_rr(Reg::Rax, Reg::Rdx);
-    code.jcc_label(0x83, done); // jae
+    code.jcc_label(0x83, heap_ok); // jae
     code.cmp_mem_imm8(Reg::Rax, 16, 0);
     code.jcc_label(0x85, leak); // jne
     code.add_r_imm8(Reg::Rax, 24);
     code.jmp_label(scan);
+
+    // A callback slot still claimed at exit is a leak too (E-R06), like an allocation that was never freed.
+    code.bind_label(heap_ok);
+    code.lea_r_rip(Reg::R8, PatchKind::Bss(CALLBACK_TABLE));
+    code.lea_r_mem(Reg::R9, Reg::R8, (CALLBACK_SLOTS * CALLBACK_STRIDE) as i32);
+    let cb_scan = code.label();
+    code.bind_label(cb_scan);
+    code.cmp_rr(Reg::R8, Reg::R9);
+    code.jcc_label(0x83, done); // jae: every slot was free
+    code.mov_r_mem(Reg::Rax, Reg::R8, 0);
+    code.test_rr(Reg::Rax, Reg::Rax);
+    code.jcc_label(0x85, leak); // jnz: a slot is still in use
+    code.add_r_imm8(Reg::R8, CALLBACK_STRIDE as u8);
+    code.jmp_label(cb_scan);
 
     code.bind_label(leak);
     fail(code, 6); // E-R06

@@ -2,6 +2,14 @@
 
 All notable changes to MINK. The newest release is first.
 
+## 1.1.0 (next)
+
+### Added
+- **Callbacks.** `rt_callback(function, argument_count)` hands Windows a function address that calls your MINK
+  function, and `rt_callback_free(address)` gives the slot back. Up to 16 at once, up to four integer arguments.
+  This is what window procedures, timers and `EnumWindows` need. A slot left claimed at exit is reported as a
+  leak (E-R06). See `docs/language/CALLBACKS.md`.
+
 ## 1.0.7 (next)
 
 There is no separate 1.0.6 release. Its fixes ship here, with the new installer tools and the new website.
