@@ -13,6 +13,8 @@ const SECTION_ALIGNMENT: u32 = 0x1000;
 const SIZE_OF_HEADERS: u32 = 0x400;
 /// Preferred image base.
 const IMAGE_BASE: u64 = 0x1_4000_0000;
+/// File offset of the first section (.text), right after the headers.
+pub(crate) const TEXT_FILE_OFFSET: u32 = SIZE_OF_HEADERS;
 /// RVA of the first section (.text).
 pub(crate) const TEXT_RVA: u32 = SECTION_ALIGNMENT;
 
@@ -292,6 +294,7 @@ pub(crate) fn build(
     idata: &[u8],
     reloc: &[u8],
     entry_offset: u32,
+    debug: Option<(u32, u32)>,
 ) -> Vec<u8> {
     let bss_size = layout.bss_size;
     let mut sections = Vec::with_capacity(5);
@@ -397,6 +400,7 @@ pub(crate) fn build(
         let (rva, size) = match index {
             1 => (layout.idata_rva, IMPORT_DIR_SIZE),
             5 => (layout.reloc_rva, reloc.len() as u32),
+            6 => debug.unwrap_or((0, 0)),
             _ => (0, 0),
         };
         image.extend_from_slice(&rva.to_le_bytes());
@@ -434,6 +438,17 @@ pub(crate) fn build(
     }
 
     image
+}
+
+/// The section table of an image built here: `(virtual size, characteristics)` of each section, and the
+/// raw headers, both of which the debug database records.
+pub(crate) fn sections(image: &[u8]) -> (Vec<(u32, u32)>, Vec<u8>) {
+    let count = u16::from_le_bytes([image[0x86], image[0x87]]) as usize;
+    let table = 0x80 + 4 + 20 + 240;
+    let headers = image[table..table + count * 40].to_vec();
+    let word = |at: usize| u32::from_le_bytes([headers[at], headers[at + 1], headers[at + 2], headers[at + 3]]);
+    let summary = (0..count).map(|i| (word(i * 40 + 8), word(i * 40 + 36))).collect();
+    (summary, headers)
 }
 
 fn write_section_header(

@@ -22,9 +22,10 @@ Usage:
   mink <command> [arguments]
 
 Commands:
-  build <path> [--target <target>] [--icon <file.ico> | --no-icon]
+  build <path> [--target <target>] [--icon <file.ico> | --no-icon] [--debug]
                   Compile a MINK source file into a native executable
-                  (Windows programs carry the MINK icon unless you choose another)
+                  (Windows programs carry the MINK icon unless you choose another;
+                  --debug also writes a .pdb so a debugger can step through the source)
   run <path>      Compile and execute a MINK source file
   check <path> [--json]
                   Analyze a MINK source file without producing output
@@ -116,6 +117,7 @@ enum Command {
         path: PathBuf,
         target: Target,
         icon: driver::IconChoice,
+        debug: bool,
     },
     Run {
         time: bool,
@@ -249,9 +251,9 @@ pub fn main(args: &[String]) -> ExitCode {
             print!("{USAGE}");
             ExitCode::SUCCESS
         }
-        Ok(Command::Build { path, target, icon }) => {
+        Ok(Command::Build { path, target, icon, debug }) => {
             let mut sources = SourceMap::new();
-            let options = driver::BuildOptions { target, icon };
+            let options = driver::BuildOptions { target, icon, debug };
             match driver::build(&mut sources, &path, options) {
                 Ok(outcome) => {
                     println!(
@@ -777,6 +779,7 @@ fn parse_build(args: &[String], command: &str) -> Result<Command, String> {
     let mut path: Option<PathBuf> = None;
     let mut target = Target::native();
     let mut icon = driver::IconChoice::Default;
+    let mut debug = false;
     let mut index = 0;
     while index < args.len() {
         let arg = &args[index];
@@ -788,6 +791,8 @@ fn parse_build(args: &[String], command: &str) -> Result<Command, String> {
             target = parse_target(name)?;
         } else if let Some(name) = arg.strip_prefix("--target=") {
             target = parse_target(name)?;
+        } else if command == "build" && arg == "--debug" {
+            debug = true;
         } else if command == "build" && arg == "--no-icon" {
             icon = driver::IconChoice::None;
         } else if command == "build" && arg == "--icon" {
@@ -811,7 +816,7 @@ fn parse_build(args: &[String], command: &str) -> Result<Command, String> {
     let path = path.ok_or(format!(
         "missing path argument for '{command}' (usage: mink {command} <path> [--target <target>])"
     ))?;
-    Ok(Command::Build { path, target, icon })
+    Ok(Command::Build { path, target, icon, debug })
 }
 
 /// The arguments of `mink resource`.

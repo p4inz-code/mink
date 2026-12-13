@@ -11,6 +11,7 @@
 pub(crate) mod elf;
 pub(crate) mod linux_runtime;
 pub(crate) mod pe;
+pub(crate) mod pdb;
 pub(crate) mod runtime;
 pub(crate) mod x86_64;
 
@@ -32,6 +33,8 @@ pub struct EmittedImage {
     pub statics: usize,
     /// The name of the entry function the image starts at.
     pub entry: String,
+    /// The program database, when debug information was asked for.
+    pub pdb: Option<Vec<u8>>,
 }
 
 /// A span for errors that have no source location (target selection).
@@ -48,9 +51,10 @@ pub(crate) fn emit(
     target: Target,
     entry: usize,
     sources: &SourceMap,
+    pdb_name: Option<&str>,
 ) -> Result<EmittedImage, Vec<BackendError>> {
     match target {
-        Target::X86_64WindowsPe => Ok(x86_64::emit_pe(program, entry, sources)),
+        Target::X86_64WindowsPe => Ok(x86_64::emit_pe(program, entry, sources, pdb_name)),
         Target::X86_64LinuxElf => Ok(x86_64::emit_elf(program, entry)),
         other => Err(vec![BackendError::unsupported_target(
             no_location(),

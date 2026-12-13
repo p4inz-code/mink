@@ -88,10 +88,20 @@ pub fn compile(
     sources: &SourceMap,
     target: Target,
 ) -> Result<EmittedImage, Vec<BackendError>> {
+    compile_with_debug(program, sources, target, None)
+}
+
+/// [`compile`], also writing debug information when `pdb_name` names the database file.
+pub fn compile_with_debug(
+    program: &MirProgram,
+    sources: &SourceMap,
+    target: Target,
+    pdb_name: Option<&str>,
+) -> Result<EmittedImage, Vec<BackendError>> {
     let lowered = lower::lower(program, sources)?;
     verify::verify(&lowered)?;
     let entry = entry_function(&lowered).map_err(|error| vec![error])?;
-    emit::emit(&lowered, target, entry, sources)
+    emit::emit(&lowered, target, entry, sources, pdb_name)
 }
 
 /// Finds and validates the program's entry function, returning its index in

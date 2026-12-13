@@ -39,6 +39,8 @@ pub struct BuildOptions {
     pub target: Target,
     /// The icon for a Windows executable (ignored for other targets).
     pub icon: IconChoice,
+    /// Whether to write a program database (`.pdb`) beside a Windows executable, for a debugger.
+    pub debug: bool,
 }
 
 impl Default for BuildOptions {
@@ -46,6 +48,7 @@ impl Default for BuildOptions {
         Self {
             target: Target::native(),
             icon: IconChoice::Default,
+            debug: false,
         }
     }
 }
@@ -283,9 +286,20 @@ pub fn build(
     let mir = report
         .mir
         .expect("a clean front end always lowers, validates, and optimizes to MIR");
-    let image = backend::compile(&mir, sources, options.target)
-        .map_err(|errors| BuildError::Backend(errors.into_boxed_slice()))?;
     let output = executable_path(path);
+    let database = output.with_extension("pdb");
+    let pdb_name = database
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        .filter(|_| options.debug);
+    let image = backend::compile_with_debug(&mir, sources, options.target, pdb_name.as_deref())
+        .map_err(|errors| BuildError::Backend(errors.into_boxed_slice()))?;
+    if let Some(pdb) = &image.pdb {
+        std::fs::write(&database, pdb).map_err(|source| BuildError::Output {
+            path: database.clone(),
+            source,
+        })?;
+    }
     let bytes = add_resources(image.bytes, path, &options.icon)?;
     std::fs::write(&output, &bytes).map_err(|source| BuildError::Output {
         path: output.clone(),

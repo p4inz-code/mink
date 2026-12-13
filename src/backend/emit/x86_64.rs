@@ -61,6 +61,7 @@ use super::super::ir::{
 use super::EmittedImage;
 use super::elf;
 use super::linux_runtime;
+use super::pdb;
 use super::pe;
 use super::runtime;
 use crate::source::{SourceMap, Span};
@@ -1118,6 +1119,8 @@ struct LocSink<'a> {
     /// (SourceId raw, line) -> location id, deduplicating identical
     /// file/line pairs so repeated checks share one table entry.
     ids: HashMap<(u32, u32), u32>,
+    /// `(code offset, SourceId raw, line)` wherever the source line changes, for the debug database.
+    lines: Vec<(usize, u32, u32)>,
 }
 
 impl<'a> LocSink<'a> {
@@ -1127,6 +1130,7 @@ impl<'a> LocSink<'a> {
             sources: None,
             rendered: Vec::new(),
             ids: HashMap::new(),
+            lines: Vec::new(),
         }
     }
 
@@ -1136,6 +1140,25 @@ impl<'a> LocSink<'a> {
             sources: Some(sources),
             rendered: Vec::new(),
             ids: HashMap::new(),
+            lines: Vec::new(),
+        }
+    }
+
+    /// Notes that the code from `at` on comes from the line `span` starts on. Spans the compiler made up
+    /// (empty ones) are left to the line before them.
+    fn note_line(&mut self, at: usize, span: Span) {
+        let Some(file) = self.sources.and_then(|s| s.get(span.file())) else {
+            return;
+        };
+        if span.start() == 0 && span.end() == 0 {
+            return;
+        }
+        let line = file.line_col(span.start().min(file.len())).line;
+        let entry = (at, file.id().raw(), line);
+        match self.lines.last_mut() {
+            Some(last) if last.0 == at => *last = entry,
+            Some(last) if (last.1, last.2) == (entry.1, entry.2) => {}
+            _ => self.lines.push(entry),
         }
     }
 
@@ -1208,7 +1231,14 @@ fn emit_loc_region(code: &mut Code, sink: &LocSink<'_>, base_label: u32, end_lab
 /// `sources` is the compilation's source map; the emitter resolves every
 /// instrumented fail site's span to a (file, line) and embeds the
 /// resulting source-location table into the image (R06).
-pub(crate) fn emit_pe(program: &BProgram, entry: usize, sources: &SourceMap) -> EmittedImage {
+///
+/// With `pdb_name` the image also names a program database, returned beside it.
+pub(crate) fn emit_pe(
+    program: &BProgram,
+    entry: usize,
+    sources: &SourceMap,
+    pdb_name: Option<&str>,
+) -> EmittedImage {
     let mut code = Code::new();
     let mut loc = LocSink::new(sources);
 
@@ -1256,7 +1286,10 @@ pub(crate) fn emit_pe(program: &BProgram, entry: usize, sources: &SourceMap) -> 
 
     let mut function_starts = Vec::with_capacity(program.functions.len());
     let mut function_block_starts = Vec::with_capacity(program.functions.len());
+    let mut debug_functions = Vec::new();
+    let mut debug_files: Vec<u32> = Vec::new();
     for (index, f) in program.functions.iter().enumerate() {
+        loc.lines.clear();
         let (start, block_starts) = emit_function(
             &mut code,
             f,
@@ -1267,6 +1300,26 @@ pub(crate) fn emit_pe(program: &BProgram, entry: usize, sources: &SourceMap) -> 
         );
         function_starts.push(start);
         function_block_starts.push(block_starts);
+        if pdb_name.is_some() {
+            let lines = loc
+                .lines
+                .iter()
+                .map(|&(at, file, line)| {
+                    let found = debug_files.iter().position(|&known| known == file);
+                    let file = found.unwrap_or_else(|| {
+                        debug_files.push(file);
+                        debug_files.len() - 1
+                    });
+                    ((at - start) as u32, file as u32, line)
+                })
+                .collect();
+            debug_functions.push(pdb::DebugFunction {
+                name: f.name.clone(),
+                offset: start as u32,
+                length: (code.len() - start) as u32,
+                lines,
+            });
+        }
     }
 
     // ------------------------------------------------------------------
@@ -1330,6 +1383,24 @@ pub(crate) fn emit_pe(program: &BProgram, entry: usize, sources: &SourceMap) -> 
         data.extend_from_slice(&s.bytes);
     }
 
+    // The debug directory and its record sit at the end of the code, where the debugger can read them. They
+    // are filled in once the layout is known.
+    let debug = pdb_name.map(|name| {
+        let id = pdb::identity(&code.buf);
+        while code.len() % 4 != 0 {
+            code.u8(0);
+        }
+        let at = code.len();
+        let mut record = b"RSDS".to_vec();
+        record.extend_from_slice(&id);
+        record.extend_from_slice(&1u32.to_le_bytes());
+        record.extend_from_slice(name.as_bytes());
+        record.push(0);
+        code.bytes(&[0u8; 28]);
+        code.bytes(&record);
+        (at, record.len(), id)
+    });
+
     // ------------------------------------------------------------------
     // Layout and patch resolution.
     // ------------------------------------------------------------------
@@ -1377,6 +1448,16 @@ pub(crate) fn emit_pe(program: &BProgram, entry: usize, sources: &SourceMap) -> 
         code.buf[patch.offset..patch.offset + 4].copy_from_slice(&(disp as i32).to_le_bytes());
     }
 
+    let directory = debug.map(|(at, record_len, _)| {
+        let mut entry = [0u8; 28];
+        entry[12..16].copy_from_slice(&2u32.to_le_bytes()); // CodeView
+        entry[16..20].copy_from_slice(&(record_len as u32).to_le_bytes());
+        entry[20..24].copy_from_slice(&(text_rva + at as u32 + 28).to_le_bytes());
+        entry[24..28].copy_from_slice(&(pe::TEXT_FILE_OFFSET + at as u32 + 28).to_le_bytes());
+        code.buf[at..at + 28].copy_from_slice(&entry);
+        (text_rva + at as u32, 28u32)
+    });
+
     let idata = pe::build_idata(layout.idata_rva);
     let bytes = pe::build(
         &code.buf,
@@ -1385,13 +1466,33 @@ pub(crate) fn emit_pe(program: &BProgram, entry: usize, sources: &SourceMap) -> 
         &idata,
         &reloc,
         entry_offset as u32,
+        directory,
     );
+    let pdb = debug.map(|(_, _, id)| {
+        let files: Vec<String> = debug_files
+            .iter()
+            .map(|&raw| source_path(sources, raw))
+            .collect();
+        let (sections, headers) = pe::sections(&bytes);
+        pdb::write(&id, 1, &files, &debug_functions, &sections, &headers)
+    });
     EmittedImage {
         bytes,
         functions: program.functions.len(),
         statics: program.statics.len(),
         entry: "main".to_string(),
+        pdb,
     }
+}
+
+/// The full path of a source file, as a debugger needs it to open the file.
+fn source_path(sources: &SourceMap, raw: u32) -> String {
+    let Some(file) = sources.get(crate::source::SourceId::new(raw)) else {
+        return String::new();
+    };
+    let path = std::path::absolute(file.name()).unwrap_or_else(|_| file.name().to_path_buf());
+    let text = path.display().to_string();
+    text.strip_prefix(r"\\?\").unwrap_or(&text).to_string()
 }
 
 /// Emits an ELF64 executable for Linux x86_64.
@@ -1540,6 +1641,7 @@ pub(crate) fn emit_elf(program: &BProgram, entry: usize) -> EmittedImage {
         functions: program.functions.len(),
         statics: program.statics.len(),
         entry: "main".to_string(),
+        pdb: None,
     }
 }
 
@@ -1554,6 +1656,7 @@ fn emit_function(
     loc: &mut LocSink<'_>,
 ) -> (usize, Vec<u32>) {
     let start = code.len();
+    loc.note_line(start, f.span);
     let (slots, total_words) = slots(f);
     let frame = frame_size(total_words);
 
@@ -1638,6 +1741,7 @@ fn emit_block(
     loc: &mut LocSink<'_>,
 ) {
     for inst in &block.insts {
+        loc.note_line(code.len(), inst.span);
         emit_inst(
             code,
             f,
@@ -1648,6 +1752,9 @@ fn emit_block(
             statics,
             loc,
         );
+    }
+    if let BTerminator::Return { span, .. } = &block.terminator {
+        loc.note_line(code.len(), *span);
     }
     match &block.terminator {
         BTerminator::Return { value, .. } => {
