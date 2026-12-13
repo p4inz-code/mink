@@ -1,5 +1,5 @@
 <h1 id="mink-language-basics">MINK Language Basics</h1>
-<p><strong>Applies to:</strong> MINK 1.0.5 (current repository build) and MINK 1.0.4 (published npm package), Windows x86_64. The reference was written against the 1.0.4 repository build; version-specific statements below explicitly name 1.0.4. <strong>Status:</strong> Developer reference; current version line re-checked 2026-11-08 (Session 217); command-line, stderr and stdin contracts verified 2026-11-08 (Session 238).</p>
+<p><strong>Applies to:</strong> MINK 1.0.5 (current repository build) and MINK 1.0.4 (published npm package), Windows x86_64. The reference was written against the 1.0.4 repository build; version-specific statements below explicitly name 1.0.4. <strong>Status:</strong> Developer reference; current version line re-checked 2026-11-08; command-line, stderr and stdin contracts verified 2026-11-08.</p>
 <p>This guide covers the runtime behavior a developer needs in order to write MINK programs: output, command-line input, collections, modules, ownership, filesystem returns, and compiler/standard-library lookup.</p>
 <p><code>CORE_GRAMMAR.md</code> remains the syntax authority. The records under <code>docs/implementation/</code> describe how the compiler implements the language and are not required reading.</p>
 <h2 id="1-build-and-run">1. Build and run</h2>
@@ -142,7 +142,7 @@ fn main() -&gt; Int {
 <li><code>use helper::double;</code> binds <code>double</code> explicitly. It is optional, and it does not load the file: without <code>mod helper;</code> the call fails with <code>E-S01: cannot find name double</code>.</li>
 <li><code>use helper;</code> is accepted and does nothing.</li>
 <li>A qualified path such as <code>helper::double(4)</code> works for any module the same file declares with <code>mod helper;</code>. It means exactly the member itself: MINK still has one shared namespace, so <code>helper::double(4)</code> and <code>double(4)</code> are the same call. The qualified form is checked, though: <code>helper::doubel(4)</code> reports <code>cannot find doubel in module helper</code>. Declare the module in the file that uses the path; a module declared in another file does not make the path valid here. A module and an enum with the same name resolve to the module.</li>
-<li><code>pub</code> is parsed but visibility is not enforced in 1.0.4. Loaded items are reachable even without <code>pub</code>.</li>
+<li>In a module that marks anything <code>pub</code>, the unmarked items are private: <code>helper::secret</code> and <code>use helper::secret;</code> are errors. A module with no <code>pub</code> keeps everything visible. Plain, unqualified names are shared by all modules.</li>
 <li>Standard-library modules are loaded the same way: <code>mod filesystem;</code>, then call <code>fs_write(...)</code> unqualified.</li>
 </ul>
 <p>Module lookup order, first match wins:</p>

@@ -103,7 +103,7 @@ $Mink = "$Prefix\node_modules\@p4inz-code\mink\bin\mink.exe"
 <p>Expected:</p>
 <div class="card has-copy"><pre class="plain">mink 1.0.4
 </pre></div>
-<p>The package also creates <code>node_modules\.bin\mink.cmd</code>. A global install (<code>npm install -g</code>) was <strong>not tested</strong> in this audit; use it only if your npm global prefix is writable without elevation. If <code>mink --version</code> prints <code>1.0.2</code>, that is an older unsupported install and is not interchangeable with 1.0.4. (Session 217 re-ran this prefix install against the registry: 28 files, 26 <code>stdlib/</code> modules, no <code>windows/</code>, and <code>mink --version</code> printed <code>mink 1.0.4</code>.)</p>
+<p>The package also creates <code>node_modules\.bin\mink.cmd</code>. A global install (<code>npm install -g</code>) was <strong>not tested</strong> in this audit; use it only if your npm global prefix is writable without elevation. If <code>mink --version</code> prints <code>1.0.2</code>, that is an older unsupported install and is not interchangeable with 1.0.4. (re-ran this prefix install against the registry: 28 files, 26 <code>stdlib/</code> modules, no <code>windows/</code>, and <code>mink --version</code> printed <code>mink 1.0.4</code>.)</p>
 <h2 id="3-first-program">3. First program</h2>
 <div class="card has-copy"><pre class="plain">New-Item -ItemType Directory -Force C:\work\hello | Out-Null
 Set-Location C:\work\hello
@@ -229,7 +229,7 @@ mink installer --change --no-path
 <h2 id="7-version-and-support-boundary">7. Version and support boundary</h2>
 <ul>
 <li><strong>Published 1.0.4:</strong> intrinsic-only programs and CLI basics verified; stdlib and Windows association are not distribution-equivalent to HEAD.</li>
-<li><strong>Repository HEAD (<code>1.0.5</code> in the manifest, unpublished):</strong> the 12/12 application verifier, fixed <code>strings</code> and <code>environment</code> modules and the Windows association harness 88/88 were audited at the 1.0.4 baseline and still describe the source; the current build reports <code>mink 1.0.5</code> and the Session 213 release verification passes.</li>
+<li><strong>Repository HEAD (<code>1.0.5</code> in the manifest, unpublished):</strong> the 12/12 application verifier, fixed <code>strings</code> and <code>environment</code> modules and the Windows association harness 88/88 were audited at the 1.0.4 baseline and still describe the source; the current build reports <code>mink 1.0.5</code> and the release verification passes.</li>
 <li><strong>1.0.2:</strong> unsupported.</li>
 <li><strong>Linux:</strong> not supported by this package.</li>
 </ul>

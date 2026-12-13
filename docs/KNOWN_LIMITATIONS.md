@@ -11,7 +11,7 @@ machine. Each line says whether it is fixed, planned or accepted.
 | L2 | `pub` is enforced only for `module::name` and `use`, and only in modules that mark something `pub`. Plain names are shared by all modules, so two modules cannot use one function name. | Real namespaces are planned. |
 | L3 | A local `foo.mink` next to your program used to silently replace the standard-library `foo` module and break the program in confusing ways. | Fixed in 1.0.5. The compiler now says which module won and which one lost. |
 | L4 | `module::name` calls work, but the module must be declared with `mod module;` in the same file. | Accepted. |
-| L5 | No debug information in built programs, so a debugger shows no source lines. | Planned. Spec: [`specs/DOC_AND_DEBUG_SPEC.md`](specs/DOC_AND_DEBUG_SPEC.md). |
+| L5 | `mink build --debug` records function names and source lines, not variables, so a debugger can step through code but shows no values. 1.0.5 has no `--debug`. | Variables are planned. See [`toolchain/DEBUGGING.md`](toolchain/DEBUGGING.md). |
 | L6 | No package registry. Packages install from local folders. | Planned. Spec: [`specs/PACKAGE_REGISTRY_SPEC.md`](specs/PACKAGE_REGISTRY_SPEC.md). |
 | L7 | `mink doc` has no links between pages, no search and no field or variant documentation. | `mink doc` exists since 1.1: [`toolchain/DOC_COMMAND.md`](toolchain/DOC_COMMAND.md). The rest is planned. |
 

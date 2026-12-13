@@ -79,10 +79,10 @@
 <h2 id="language-and-compiler">Language and compiler</h2>
 <div class="tablewrap"><table><thead><tr><th>ID</th><th>What</th><th>Status</th></tr></thead><tbody>
 <tr><td>L1</td><td>All modules are flattened into one namespace. Two modules that declare the same name collide (<code>E-S02</code>).</td><td>Accepted for 1.0.5. Real namespaces are planned.</td></tr>
-<tr><td>L2</td><td><code>pub</code> is parsed but not enforced. Every name in a loaded module is visible.</td><td>Accepted for 1.0.5. Planned with namespaces.</td></tr>
+<tr><td>L2</td><td><code>pub</code> is enforced only for <code>module::name</code> and <code>use</code>, and only in modules that mark something <code>pub</code>. Plain names are shared by all modules, so two modules cannot use one function name.</td><td>Real namespaces are planned.</td></tr>
 <tr><td>L3</td><td>A local <code>foo.mink</code> next to your program used to silently replace the standard-library <code>foo</code> module and break the program in confusing ways.</td><td>Fixed in 1.0.5. The compiler now says which module won and which one lost.</td></tr>
 <tr><td>L4</td><td><code>module::name</code> calls work, but the module must be declared with <code>mod module;</code> in the same file.</td><td>Accepted.</td></tr>
-<tr><td>L5</td><td>No debug information in built programs, so a debugger shows no source lines.</td><td>Planned. Spec: <a href="https://github.com/p4inz-code/mink/blob/main/docs/specs/DOC_AND_DEBUG_SPEC.md"><code>specs/DOC_AND_DEBUG_SPEC.md</code></a>.</td></tr>
+<tr><td>L5</td><td><code>mink build --debug</code> records function names and source lines, not variables, so a debugger can step through code but shows no values. 1.0.5 has no <code>--debug</code>.</td><td>Variables are planned. See <a href="https://github.com/p4inz-code/mink/blob/main/docs/toolchain/DEBUGGING.md"><code>toolchain/DEBUGGING.md</code></a>.</td></tr>
 <tr><td>L6</td><td>No package registry. Packages install from local folders.</td><td>Planned. Spec: <a href="https://github.com/p4inz-code/mink/blob/main/docs/specs/PACKAGE_REGISTRY_SPEC.md"><code>specs/PACKAGE_REGISTRY_SPEC.md</code></a>.</td></tr>
 <tr><td>L7</td><td><code>mink doc</code> has no links between pages, no search and no field or variant documentation.</td><td><code>mink doc</code> exists since 1.1: <a href="https://github.com/p4inz-code/mink/blob/main/docs/toolchain/DOC_COMMAND.md"><code>toolchain/DOC_COMMAND.md</code></a>. The rest is planned.</td></tr>
 </tbody></table></div>

@@ -1,7 +1,8 @@
 # Plan: MINK 1.1.0, the "very strong version"
 
 **Status:** Plan, written 2026-12-03 from the owner's brief. 1.1.0 is the release the flagship demo and the big
-public push wait for. Nothing here is built yet except where it says so.
+public push wait for. Much of it is now built in the repository and not yet released; the current state is in
+[STAGES_0_1_2_PLAN](STAGES_0_1_2_PLAN.md).
 
 ## The goal in one sentence
 

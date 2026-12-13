@@ -76,6 +76,10 @@ try {
         & .\testapps\mdgen\main.exe $d.path $body $idxFile $d.id | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "mdgen failed on $($d.path)" }
         $html = [System.IO.File]::ReadAllText($body, [System.Text.Encoding]::UTF8)
+        # The repository's records number the working sessions. Readers of the site do not need them.
+        $html = [regex]::Replace($html, '(?i)\bbefore\s+session\s+\d+', 'Previously')
+        $html = [regex]::Replace($html, '(?i)\s*\((?:M\d+\s+)?sessions?\s+\d+[^)<]*\)', '')
+        $html = [regex]::Replace($html, '(?i)(?:\bM\d+\s+)?\bsessions?\s+\d+(?:\s*(?:,|and|to)\s*\d+)*\s*(?::|,)?[ \t]*', '')
         $dir = ($d.path -replace '/[^/]+$', '')
         $html = [regex]::Replace($html, 'href="([^"]*)"', {
             param($m)
