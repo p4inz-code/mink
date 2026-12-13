@@ -1271,3 +1271,78 @@ fn a_fix_that_fails_reports_why_and_leaves_things_as_they_were() {
     assert_eq!(fs::read(layout.shim()).unwrap(), b"keep");
     let _ = fs::remove_dir_all(work);
 }
+
+fn start_server_with(host: Arc<dyn Host + Send + Sync>, payload: Option<PathBuf>, root: PathBuf) -> Running {
+    let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let token = server::make_token();
+    let existing = Record::read(&Layout::new(&root).record_path()).map(|r| (root.clone(), r));
+    let config = server::Config {
+        token: token.clone(),
+        version: "1.0.5".to_string(),
+        task: server::Task::Install,
+        payload,
+        payload_size: 1,
+        default_root: root.clone(),
+        existing,
+        uninstall_root: Some(root),
+        editors: Vec::new(),
+        on_path: false,
+        allow_elevated: false,
+        idle_limit: Duration::from_millis(20_000),
+    };
+    let handle = std::thread::spawn(move || server::serve(config, host, listener));
+    Running { port, token, handle }
+}
+
+#[test]
+fn the_doctor_api_reports_fixes_one_check_and_one_risk_group() {
+    let (work, root, payload, host) = installed_sim("api_doctor");
+    let layout = Layout::new(&root);
+    let host = Arc::new(host);
+    let running = start_server_with(host.clone(), Some(payload), root.clone());
+    let p = running.port;
+    assert_eq!(http(p, "GET", "/api/doctor", &[], "").status, 403, "the doctor needs the token too");
+
+    let report = json::parse(&http(p, "GET", "/api/doctor", &api(&running), "").body).unwrap();
+    assert_eq!(report.get("worst").and_then(|v| v.as_str()), Some("OK"));
+    assert_eq!(report.get("canRestore").and_then(|v| v.as_bool()), Some(true));
+
+    // Break the launcher and the default version, then fix one by index.
+    fs::write(layout.shim(), "garbage").unwrap();
+    let report = json::parse(&http(p, "GET", "/api/doctor", &api(&running), "").body).unwrap();
+    let Some(Value::List(rows)) = report.get("checks") else { panic!("no checks") };
+    let row = rows.iter().find(|r| r.get("id").and_then(|v| v.as_str()) == Some("files.launcher")).unwrap();
+    assert_eq!(row.get("state").and_then(|v| v.as_str()), Some("Warning"));
+    assert_eq!(row.get("group").and_then(|v| v.as_str()), Some("Files"));
+    let fix = row.get("fix").unwrap();
+    assert_eq!(fix.get("risk").and_then(|v| v.as_str()), Some("Safe"));
+    let Some(Value::Number(index)) = row.get("index") else { panic!("no index") };
+    let body = format!("{{\"index\":{index},\"id\":\"files.launcher\"}}");
+    let fixed = http(p, "POST", "/api/fix", &api(&running), &body);
+    assert_eq!(fixed.status, 200, "{}", fixed.body);
+    assert_eq!(json::parse(&fixed.body).unwrap().get("after").and_then(|v| v.as_str()), Some("OK"));
+    assert_eq!(fs::read(layout.shim()).unwrap(), b"MZ fake mink.exe 1.0.5");
+
+    // A stale index with the wrong id is refused and nothing changes.
+    fs::write(layout.shim(), "garbage again").unwrap();
+    let stale = http(p, "POST", "/api/fix", &api(&running), "{\"index\":0,\"id\":\"files.launcher\"}");
+    assert_eq!(stale.status, 400);
+    assert_eq!(fs::read(layout.shim()).unwrap(), b"garbage again");
+
+    // Fix all in the Safe group repairs the launcher and the Apps entry together.
+    *host.location.lock().unwrap() = None;
+    let group = http(p, "POST", "/api/fixgroup", &api(&running), "{\"risk\":\"Safe\"}");
+    assert_eq!(group.status, 200, "{}", group.body);
+    let results = json::parse(&group.body).unwrap();
+    let Some(Value::List(done)) = results.get("results") else { panic!("no results") };
+    assert!(done.len() >= 2, "{}", group.body);
+    assert!(done.iter().all(|r| r.get("after").and_then(|v| v.as_str()) == Some("OK")), "{}", group.body);
+    let report = json::parse(&http(p, "GET", "/api/doctor", &api(&running), "").body).unwrap();
+    assert_eq!(report.get("worst").and_then(|v| v.as_str()), Some("OK"));
+
+    assert_eq!(http(p, "POST", "/api/fixgroup", &api(&running), "{\"risk\":\"Everything\"}").status, 400);
+    http(p, "POST", "/api/finish", &api(&running), "{}");
+    running.handle.join().unwrap();
+    let _ = fs::remove_dir_all(work);
+}

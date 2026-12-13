@@ -14,7 +14,9 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use super::engine::{Choices, InstallError, Progress, Record};
+use super::doctor::{self, Check, Risk, State};
+use super::engine::{Choices, InstallError, Layout, Progress, Record};
+use super::fixes;
 use super::flow::{self, InstallRequest};
 use super::host::Host;
 use super::json::{self, Value};
@@ -384,6 +386,85 @@ impl Server {
         Ok(())
     }
 
+    /// The install the Doctor looks at: the one that is there, or the default folder.
+    fn doctor_layout(&self) -> Layout {
+        match &self.config.existing {
+            Some((dir, _)) => Layout::new(dir.clone()),
+            None => Layout::new(self.config.uninstall_root.clone().unwrap_or_else(|| self.config.default_root.clone())),
+        }
+    }
+
+    fn report(&self) -> Vec<Check> {
+        doctor::run(&self.doctor_layout(), self.host.as_ref())
+    }
+
+    fn report_json(&self, checks: &[Check]) -> Value {
+        let rows = checks
+            .iter()
+            .enumerate()
+            .map(|(index, c)| {
+                let fix = match &c.fix {
+                    Some(f) => Value::object(vec![
+                        ("label", Value::text(&f.label)),
+                        ("risk", Value::text(f.risk.word())),
+                    ]),
+                    None => Value::Null,
+                };
+                Value::object(vec![
+                    ("index", Value::Number(index as f64)),
+                    ("id", Value::text(c.id)),
+                    ("group", Value::text(c.group.title())),
+                    ("title", Value::text(&c.title)),
+                    ("detail", Value::text(&c.detail)),
+                    ("state", Value::text(c.state.word())),
+                    ("fix", fix),
+                ])
+            })
+            .collect();
+        Value::object(vec![
+            ("checks", Value::List(rows)),
+            ("worst", Value::text(doctor::worst(checks).word())),
+            ("canRestore", Value::Bool(self.config.payload.is_some())),
+        ])
+    }
+
+    /// Runs the fix of check number `index`, when it is still the check named `id`.
+    fn fix_one(&self, index: usize, id: &str) -> Result<Value, String> {
+        let layout = self.doctor_layout();
+        let checks = doctor::run(&layout, self.host.as_ref());
+        let check = checks.get(index).filter(|c| c.id == id).ok_or("the report changed; look again")?;
+        let fix = check.fix.clone().ok_or("this check has no fix")?;
+        let result = fixes::apply(&layout, self.host.as_ref(), check.id, &fix, self.config.payload.as_deref())?;
+        Ok(Value::object(vec![
+            ("message", Value::text(result.message)),
+            ("after", Value::text(result.after.word())),
+        ]))
+    }
+
+    /// Runs every fix of one risk group, looking again after each, and says what happened to each.
+    fn fix_group(&self, risk: Risk) -> Value {
+        let layout = self.doctor_layout();
+        let mut done: Vec<Value> = Vec::new();
+        let mut tried: Vec<String> = Vec::new();
+        for _ in 0..16 {
+            let checks = doctor::run(&layout, self.host.as_ref());
+            let next = checks.iter().find(|c| {
+                c.state != State::Ok
+                    && c.fix.as_ref().is_some_and(|f| f.risk == risk)
+                    && !tried.contains(&format!("{}|{}", c.id, c.detail))
+            });
+            let Some(check) = next else { break };
+            tried.push(format!("{}|{}", check.id, check.detail));
+            let fix = check.fix.clone().expect("a fix was just matched");
+            let outcome = fixes::apply(&layout, self.host.as_ref(), check.id, &fix, self.config.payload.as_deref());
+            done.push(match outcome {
+                Ok(r) => Value::object(vec![("check", Value::text(&check.title)), ("message", Value::text(r.message)), ("after", Value::text(r.after.word()))]),
+                Err(why) => Value::object(vec![("check", Value::text(&check.title)), ("message", Value::text(why)), ("after", Value::text("Failed"))]),
+            });
+        }
+        Value::object(vec![("results", Value::List(done))])
+    }
+
     fn handle(&self, stream: &mut TcpStream) {
         let Some(request) = read_request(stream) else {
             respond(stream, "400 Bad Request", "text/plain", b"bad request", false);
@@ -428,6 +509,32 @@ impl Server {
         match (request.method.as_str(), request.path.as_str()) {
             ("GET", "/api/state") => json_reply(stream, "200 OK", &self.state()),
             ("GET", "/api/progress") => json_reply(stream, "200 OK", &self.progress()),
+            ("GET", "/api/doctor") => {
+                let checks = self.report();
+                json_reply(stream, "200 OK", &self.report_json(&checks));
+            }
+            ("POST", "/api/fix") => {
+                let body = std::str::from_utf8(&request.body).ok().and_then(json::parse_object);
+                let index = body.as_ref().and_then(|b| b.get("index")).and_then(|v| if let Value::Number(n) = v { Some(*n as usize) } else { None });
+                let id = body.as_ref().and_then(|b| b.get("id")).and_then(Value::as_str).map(str::to_string);
+                match (index, id) {
+                    (Some(index), Some(id)) => match self.fix_one(index, &id) {
+                        Ok(v) => json_reply(stream, "200 OK", &v),
+                        Err(why) => error_reply(stream, "400 Bad Request", &why),
+                    },
+                    _ => error_reply(stream, "400 Bad Request", "the request was not understood"),
+                }
+            }
+            ("POST", "/api/fixgroup") => {
+                let body = std::str::from_utf8(&request.body).ok().and_then(json::parse_object);
+                let risk = body.as_ref().and_then(|b| b.get("risk")).and_then(Value::as_str).map(str::to_string);
+                match risk.as_deref() {
+                    Some("Safe") => json_reply(stream, "200 OK", &self.fix_group(Risk::Safe)),
+                    Some("Careful") => json_reply(stream, "200 OK", &self.fix_group(Risk::Careful)),
+                    Some("Risky") => json_reply(stream, "200 OK", &self.fix_group(Risk::Risky)),
+                    _ => error_reply(stream, "400 Bad Request", "the request was not understood"),
+                }
+            }
             ("POST", "/api/ping") => {
                 self.shared.lock().expect("state lock").last_ping = Some(Instant::now());
                 json_reply(stream, "200 OK", &Value::object(vec![("ok", Value::Bool(true))]));
