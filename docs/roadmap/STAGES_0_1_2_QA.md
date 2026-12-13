@@ -39,7 +39,7 @@ of the first stages is installer and site first.
 | 9 | One Fix all per risk group, or one for Safe only? | One per risk group | As in row 8. |
 | 10 | Clean Windows machines to test on? | This PC and the owner's college PC (Windows). A Linux system also exists on this PC and must not be used until the owner permits. | Clean-machine runs on the college PC and in Windows Sandbox. Linux is off limits until the owner says so. |
 | 11 | Website redesign timing? | In stage 0, with the installer | The site work ships at the stage 0 gate. |
-| 12 | What comes after stage 2? | A stage 3 for Linux x86-64 first | Stage 3 added (see the plan). macOS and a browser target are later stages. |
+| 12 | What comes after stage 2? | First Linux x86-64 (later changed, see round 8) | Superseded by row 29. |
 
 ## Round 4
 
@@ -83,3 +83,10 @@ Twenty-eight are answered. These areas have no questions yet and stay open, to b
 that needs them: the exact small tool for the first dogfood project; the names and order of the ten packages;
 the debugger target (Visual Studio or VS Code first); the release naming and the changelog format; promotion and
 launch timing for 1.1.0; benchmark publication rules; stage 3 Linux scope; how to credit contributors.
+
+## Round 8
+
+| # | Question | Answer | Effect on the plan |
+| --- | --- | --- | --- |
+| 29 | Order of the other platforms? | Finish Windows to a mature, audited, Python-grade level first, then the browser target, then Linux. | Replaces row 12. Roadmap and plan updated. |
+| 30 | Run stages 0 to 2 unattended and without stopping once the Q&A is done? | Yes, if every Q&A is done | See the next section. |

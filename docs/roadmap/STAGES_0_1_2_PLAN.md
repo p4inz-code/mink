@@ -9,7 +9,8 @@ activity is real work. A release, an npm publish or an announcement still waits 
 Full log: [STAGES_0_1_2_QA.md](STAGES_0_1_2_QA.md). It changes the plan below like this:
 
 - **Order:** the installer and the website come first and must both be solid. Language work (stage 1) starts
-  after that. After stage 2 comes stage 3, Linux x86-64.
+  after that. After stage 2, Windows keeps maturing to an audited Python-grade level; then the browser target;
+  then Linux x86-64.
 - **No separate 1.0.6.** Stage 0 ends in one release that holds the bug fixes, the new installer and the site.
   Small patches follow it.
 - **Site:** the glass look stays as an owner-approved exception for the website. The site gains the full
@@ -127,11 +128,12 @@ network, so both get a threat model written down: what is downloaded, who signs 
 a mismatch, what a malicious package can and cannot do.
 **Gate:** the roadmap gate for 1.2 is met; `main` updated.
 
-## Stage 3: Linux x86-64 (branch `next-1.3`, after stage 2)
+## After stage 2 (owner decision, 2026-12-13)
 
-Starts only when stage 2 has passed its gate and the owner says so. The plan to revive is
-[LINUX_X86_64_IMPLEMENTATION_PLAN](LINUX_X86_64_IMPLEMENTATION_PLAN.md). It gets its own Q&A round first. The
-Linux system on the owner's PC is not used until the owner permits it. macOS and a browser target are later stages.
+Stages 3 and 4 of the [maturity roadmap](MATURITY_ROADMAP.md) finish making Windows mature at an audited,
+Python-grade level. Only then: first the browser target (WebAssembly, with an in-browser playground), then Linux
+x86-64 ([the Linux plan](LINUX_X86_64_IMPLEMENTATION_PLAN.md)). Each gets its own Q&A round first. The Linux system
+on the owner's PC is not used until the owner permits it.
 
 ## The push schedule
 

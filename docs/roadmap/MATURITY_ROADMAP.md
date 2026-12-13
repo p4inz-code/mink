@@ -68,7 +68,19 @@ Slows down:
 - The website numbers (benchmarks, sizes) are re-measured at every release and never promised in advance.
 - A stage that misses its gate is not released. It is not renamed to fit.
 
+## After Windows is mature: the order of the other platforms (owner decision, 2026-12-13)
+
+1. **Windows first, until it is mature at an audited, Python-grade level.** That means the stage 4 (2.0) gate above,
+   checked by a full audit, not just the code being finished.
+2. **Then the browser target** (WebAssembly, and possibly JavaScript). A second code generator and a smaller
+   browser runtime; an in-browser playground comes with it.
+3. **Then Linux x86-64**, reviving [the Linux plan](LINUX_X86_64_IMPLEMENTATION_PLAN.md).
+4. macOS and a garbage collector stay unscheduled. Code signing stays dropped.
+
+This moves Linux from "stage 3" in the stage plan to after the browser target. Each of these is a new stage, with its own
+Q&A round first. The Linux system on the owner's PC is not used until the owner permits it.
+
 ## What is not on this road
 
-Linux and macOS, a browser (WebAssembly or JavaScript) target, a garbage collector, code signing. Any of these
-can be reopened by the owner. Each would be a new stage, not a patch.
+macOS, a garbage collector and code signing. Any of these can be reopened by the owner. Each would be a new stage,
+not a patch.
