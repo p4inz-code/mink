@@ -202,4 +202,6 @@ To be planned in its own session once Stage 2 is done and audited, before Stage 
 | 2.1 Versions page | Done: Maintenance has a Versions screen (list, make default, remove); the default and the only version cannot be removed; translated in all seven languages. | `tests::the_versions_page_lists_switches_and_removes_only_what_is_safe` |
 | 2.2 Update check | Done: Maintenance has Check for updates; contacts GitHub only on the click; downloads only from the project's release address, keeps a file only if its SHA-256 matches the `.sha256` beside it; the new setup is not started automatically. Not tested against the live feed (no release has the `.sha256` file yet) | `src/installer/update.rs`, `tests::the_update_check_downloads_only_a_file_whose_hash_matches` |
 | 2.7 Language server | Partly done: workspace symbols and a format code action. Semantic highlighting and per-error quick fixes are not built | `src/lsp/tests.rs`, `docs/toolchain/LANGUAGE_SERVER.md` |
-| 2.4, 2.5, 2.9, 2.10, 2.11 | Not started | |
+| Stage 2 audit extra | Done: threat model for the update check and the registry | `docs/security/NETWORK_FETCH_THREAT_MODEL.md` |
+| 2.9 Contributor guide | Partly done: clean-clone walkthrough in `CONTRIBUTING.md`, support wording issue-first. Labels, Discussions and the contributors page need the owner or the new website | `CONTRIBUTING.md`, `SUPPORT.md` |
+| 2.4, 2.5, 2.10, 2.11 | Not started | |
