@@ -197,8 +197,7 @@
       }
     }, 'small');
     // A web address has a length limit, so a long report is cut for the issue and the user can paste the rest.
-    const body = report.length > 3500 ? report.slice(0, 3500) + '
-... (cut; paste the rest from "Copy this report")' : report;
+    const body = report.length > 3500 ? report.slice(0, 3500) + '\n... (cut; paste the rest from "Copy this report")' : report;
     const issue = NEW_ISSUE + '?title=' + encodeURIComponent('Setup problem (MINK ' + (state ? state.version : '') + ')') + '&body=' + encodeURIComponent(body);
     openOverlay('Help and support', [
       h('h1', { text: 'Help and support' }),
