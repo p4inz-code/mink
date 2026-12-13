@@ -20,8 +20,8 @@ machine. Each line says whether it is fixed, planned or accepted.
 | ID | What | Status |
 |---|---|---|
 | P1 | Windows 10 and newer only. Linux is frozen. | By design. |
-| P2 | The installer and `mink.exe` are unsigned. Windows SmartScreen may warn on first run. | Planned. |
-| P3 | Setup uses a local window in Microsoft Edge, so its title bar and border are Edge's. If Edge is missing it prints a local address to open instead. | Planned: [`implementation/SETUP_WINDOW_PLAN.md`](implementation/SETUP_WINDOW_PLAN.md). |
+| P2 | The installer and `mink.exe` are unsigned. Windows SmartScreen may warn on first run. Compare the published SHA-256 to check a download. | Accepted. Code signing is not planned. |
+| P3 | Setup uses a local window in Microsoft Edge, so its title bar and border are Edge's. If Edge is missing it prints a local address to open instead. | Planned for 1.1.0: a setup window written in MINK, with no browser. See [`roadmap/CUSTOM_INSTALLER_PLAN.md`](roadmap/CUSTOM_INSTALLER_PLAN.md). |
 
 ## Editor tooling
 

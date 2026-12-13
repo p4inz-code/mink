@@ -195,7 +195,7 @@ Besides npm, the 1.0.5 release comes as a Windows setup file and a portable zip.
   `bin\mink.exe`, and run `bin\mink.exe setup` if you want the icon and the PATH.
 - Each file has a `.sha256` next to it on the release page. To check one:
   `certutil -hashfile mink-Setup-1.0.5.exe SHA256`.
-- The setup file is not code-signed, so Windows SmartScreen may ask you to confirm it. Signing is planned.
+- The setup file is not code-signed, so Windows SmartScreen may ask you to confirm it.
 
 For scripts, the setup file takes `/SILENT` (or `--silent`) and passes every other switch to MINK:
 
@@ -216,6 +216,31 @@ mink-Setup-1.0.5.exe /SILENT --dir C:\Tools\MINK --no-path --editor notepad
 It exits with 0 when it worked. A folder that already holds other files is refused, and a damaged download is
 refused before anything is written. The full list of switches and exit codes is in
 [`docs/implementation/INSTALLER.md`](../implementation/INSTALLER.md).
+
+### Check, repair, change and remove
+
+Run the setup file again on a PC that already has MINK and choose **Change, repair or remove**. From there:
+
+- **Check this install** (the Doctor) lists what is fine and what is not, in four groups: Files, Windows, Editor
+  and Other. Each problem has a button that fixes it, marked **Safe**, **Careful** or **Risky**, and each risk
+  group has its own **Fix all** button. Nothing changes until you press a button, and after each fix the check
+  is run again so you can see that it worked.
+- **Change what Setup set up** turns the icon, right-click entries, New menu, preview, Default apps and PATH
+  entry on or off without reinstalling.
+- **Reinstall from the setup files** puts the program files back when one was changed or deleted.
+- **Remove MINK** ends with a list of what was deleted and what was left alone.
+- **Help and support** (bottom left) builds a report you can read, copy or open as a prefilled GitHub issue. Your
+  user name, computer name and profile folder are left out of it. Nothing is sent by Setup.
+
+The same checks run from a terminal, which is useful in scripts:
+
+```powershell
+mink installer --doctor
+mink installer --doctor --fix safe
+mink installer --change --no-path
+```
+
+`--doctor` and `--fix` exit with 0 when everything is fine, 9 when warnings remain and 10 when problems remain.
 
 ### More than one version
 
