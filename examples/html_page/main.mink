@@ -1,0 +1,24 @@
+// Builds a small web page with `mod html`: text is escaped, attributes are quoted, a template is filled.
+mod html;
+
+fn main() -> Int {
+    let item_one = html_text_el("li", "Fish & chips");
+    let item_two = html_text_el("li", "<b>not bold</b>");
+    let both = rt_str_concat(item_one, item_two);
+    let list = html_el("ul", both);
+    let link = html_el_attr("a", html_attr("href", "/search?q=a&b=\"c\""), html_text_el("span", "Go"));
+    let body = rt_str_concat(list, link);
+    let page = html_page("Fish & Chips", body);
+    rt_print_str(page);
+    rt_str_free(page);
+    rt_str_free(item_one);
+    rt_str_free(item_two);
+    rt_str_free(list);
+    rt_str_free(link);
+
+    let filled = html_replace("<h1>{{name}}</h1><p>{{name}} is {{what}}.</p>", "name", "MINK");
+    let again = html_replace(filled, "what", "a language");
+    rt_print_str(again);
+    rt_str_free(again);
+    return 0;
+}

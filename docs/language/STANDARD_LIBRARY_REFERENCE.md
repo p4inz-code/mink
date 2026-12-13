@@ -1250,3 +1250,18 @@ Added in MINK 1.1. Reads and edits the `key = value` settings format (with `[sec
 | `ini_set(text, section, key, value) -> Str` | The text with the key set: replaced when it exists, added at the end of its section when it does not, and the section added at the end of the text when that is missing. The rest of the text is kept as it was. |
 
 Names are compared exactly (capital letters matter).
+
+## 30. HTML pages (`mod html`)
+
+Added in MINK 1.1. Builds HTML without gluing strings by hand and without forgetting to escape. Every `Str` argument is
+consumed by the call and every `Str` result is new. The example is `examples/html_page`.
+
+| Function | What it does |
+| --- | --- |
+| `html_escape(text) -> Str` | `&`, `<`, `>`, `"` and `'` replaced by their entities. |
+| `html_attr(name, value) -> Str` | ` name="value"` with a leading space and the value escaped. |
+| `html_el(tag, inner) -> Str` | `<tag>inner</tag>`. `inner` is used as it is, so escape text first. |
+| `html_el_attr(tag, attrs, inner) -> Str` | `<tag attrs>inner</tag>`, with `attrs` built from `html_attr`. |
+| `html_text_el(tag, text) -> Str` | `<tag>` with the escaped text inside. |
+| `html_replace(template, key, value) -> Str` | Every `{{key}}` in the template replaced by `value` as it is. |
+| `html_page(title, body) -> Str` | A small complete page: doctype, charset, viewport, the escaped title, and the body. |

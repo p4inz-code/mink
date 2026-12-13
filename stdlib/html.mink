@@ -1,0 +1,209 @@
+// MINK HTML helpers (MINK 1.1)
+//
+// Build HTML text without gluing strings by hand and without forgetting to escape. Every `Str` argument is consumed
+// by the call, and every `Str` result is a new string the caller frees with `rt_str_free`.
+//
+// API:
+//   html_escape(text) -> Str                 & < > " ' replaced by their entities, so text is safe inside a page
+//   html_attr(name, value) -> Str            ` name="value"` with a leading space and the value escaped
+//   html_el(tag, inner) -> Str               <tag>inner</tag>   (inner is used as it is: escape text first)
+//   html_el_attr(tag, attrs, inner) -> Str   <tag attrs>inner</tag>   (attrs from html_attr, joined as they are)
+//   html_text_el(tag, text) -> Str           <tag>escaped text</tag>
+//   html_replace(template, key, value) -> Str  every {{key}} in the template replaced by value, as it is
+//   html_page(title, body) -> Str            a small complete page: doctype, charset, viewport, escaped title, body
+//
+// Example:
+//   let item = html_text_el("li", "Fish & chips");               // <li>Fish &amp; chips</li>
+//   let list = html_el("ul", item);                              // <ul><li>...</li></ul>
+//   let link = html_el_attr("a", html_attr("href", "/a?b=1&c=2"), html_text_el("span", "go"));
+
+// A copy of `piece` appended to `out`, freeing the old `out`.
+fn _html_append(out: Str, piece: &Str) -> Str {
+    let next = rt_str_concat(out, piece);
+    rt_str_free(out);
+    return next;
+}
+
+
+// Appends the literal or owned string `piece` to `out` and frees `piece`.
+fn _html_lit(out: Str, piece: Str) -> Str {
+    let next = rt_str_concat(out, piece);
+    rt_str_free(out);
+    rt_str_free(piece);
+    return next;
+}
+
+fn html_escape(text: Str) -> Str {
+    let n = rt_str_len(text);
+    let mut out = rt_str_alloc(0);
+    let mut start = 0;
+    let mut i = 0;
+    while i < n {
+        let b = rt_str_byte(text, i);
+        let mut entity = 0;
+        if b == 38 {
+            entity = 1;
+        }
+        if b == 60 {
+            entity = 2;
+        }
+        if b == 62 {
+            entity = 3;
+        }
+        if b == 34 {
+            entity = 4;
+        }
+        if b == 39 {
+            entity = 5;
+        }
+        if entity > 0 {
+            // Copy the plain run before this character, then the entity.
+            let run = rt_str_alloc(i - start);
+            let mut k = 0;
+            while k < i - start {
+                rt_str_set_byte(run, k, rt_str_byte(text, start + k));
+                k = k + 1;
+            }
+            out = _html_append(out, &run);
+            rt_str_free(run);
+            if entity == 1 {
+                out = _html_lit(out, "&amp;");
+            }
+            if entity == 2 {
+                out = _html_lit(out, "&lt;");
+            }
+            if entity == 3 {
+                out = _html_lit(out, "&gt;");
+            }
+            if entity == 4 {
+                out = _html_lit(out, "&quot;");
+            }
+            if entity == 5 {
+                out = _html_lit(out, "&#39;");
+            }
+            start = i + 1;
+        }
+        i = i + 1;
+    }
+    let tail = rt_str_alloc(n - start);
+    let mut k = 0;
+    while k < n - start {
+        rt_str_set_byte(tail, k, rt_str_byte(text, start + k));
+        k = k + 1;
+    }
+    out = _html_append(out, &tail);
+    rt_str_free(tail);
+    rt_str_free(text);
+    return out;
+}
+
+fn html_attr(name: Str, value: Str) -> Str {
+    let escaped = html_escape(value);
+    let mut out = rt_str_concat(" ", name);
+    out = _html_lit(out, "=\"");
+    out = _html_append(out, &escaped);
+    out = _html_lit(out, "\"");
+    rt_str_free(escaped);
+    rt_str_free(name);
+    return out;
+}
+
+fn html_el(tag: Str, inner: Str) -> Str {
+    let mut out = rt_str_concat("<", tag);
+    out = _html_lit(out, ">");
+    out = _html_append(out, &inner);
+    out = _html_lit(out, "</");
+    out = _html_append(out, &tag);
+    out = _html_lit(out, ">");
+    rt_str_free(tag);
+    rt_str_free(inner);
+    return out;
+}
+
+fn html_el_attr(tag: Str, attrs: Str, inner: Str) -> Str {
+    let mut out = rt_str_concat("<", tag);
+    out = _html_append(out, &attrs);
+    out = _html_lit(out, ">");
+    out = _html_append(out, &inner);
+    out = _html_lit(out, "</");
+    out = _html_append(out, &tag);
+    out = _html_lit(out, ">");
+    rt_str_free(tag);
+    rt_str_free(attrs);
+    rt_str_free(inner);
+    return out;
+}
+
+fn html_text_el(tag: Str, text: Str) -> Str {
+    return html_el(tag, html_escape(text));
+}
+
+// Whether `needle` is at byte `at` of `text`.
+fn _html_at(text: &Str, at: Int, needle: &Str) -> Bool {
+    let m = rt_str_len(needle);
+    if at + m > rt_str_len(text) {
+        return false;
+    }
+    let mut i = 0;
+    while i < m {
+        if rt_str_byte(text, at + i) != rt_str_byte(needle, i) {
+            return false;
+        }
+        i = i + 1;
+    }
+    return true;
+}
+
+fn html_replace(template: Str, key: Str, value: Str) -> Str {
+    let open = rt_str_concat("{{", key);
+    let marker = rt_str_concat(open, "}}");
+    rt_str_free(open);
+    let n = rt_str_len(template);
+    let m = rt_str_len(marker);
+    let mut out = rt_str_alloc(0);
+    let mut start = 0;
+    let mut i = 0;
+    while i < n {
+        if m > 0 && _html_at(&template, i, &marker) {
+            let run = rt_str_alloc(i - start);
+            let mut k = 0;
+            while k < i - start {
+                rt_str_set_byte(run, k, rt_str_byte(template, start + k));
+                k = k + 1;
+            }
+            out = _html_append(out, &run);
+            rt_str_free(run);
+            out = _html_append(out, &value);
+            i = i + m;
+            start = i;
+        } else {
+            i = i + 1;
+        }
+    }
+    let tail = rt_str_alloc(n - start);
+    let mut k = 0;
+    while k < n - start {
+        rt_str_set_byte(tail, k, rt_str_byte(template, start + k));
+        k = k + 1;
+    }
+    out = _html_append(out, &tail);
+    rt_str_free(tail);
+    rt_str_free(marker);
+    rt_str_free(template);
+    rt_str_free(key);
+    rt_str_free(value);
+    return out;
+}
+
+fn html_page(title: Str, body: Str) -> Str {
+    let head = html_text_el("title", title);
+    let mut out = rt_str_concat("<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n", "");
+    out = _html_lit(out, "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n");
+    out = _html_append(out, &head);
+    out = _html_lit(out, "\n</head>\n<body>\n");
+    out = _html_append(out, &body);
+    out = _html_lit(out, "\n</body>\n</html>\n");
+    rt_str_free(head);
+    rt_str_free(body);
+    return out;
+}

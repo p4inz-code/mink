@@ -20,6 +20,8 @@ All notable changes to MINK. The newest release is first.
   `--out value` and `--out=value`, `cli_positional(n)` and the counts. Example: `examples/cli_args`.
 - **`mod ini`: settings files.** `ini_get`, `ini_has`, `ini_get_int` and `ini_set` read and edit `key = value` files with
   `[sections]` and comments, keeping the rest of the text as it was. Example: `examples/ini_config`.
+- **`mod html`: HTML pages.** `html_escape`, `html_attr`, `html_el`, `html_el_attr`, `html_text_el`, `html_replace`
+  (a `{{key}}` template) and `html_page`. Example: `examples/html_page`.
 
 ### Changed
 - **Less manual memory for strings.** A function that only reads a string can take `&Str`, and the runtime intrinsics
