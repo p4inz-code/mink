@@ -1,0 +1,69 @@
+// A program that lives in the notification area. The window starts hidden; a click on the tray icon shows it,
+// a right click opens a popup menu drawn by MINK (Show, Say hi, Quit). The test drives it with posted messages.
+mod ui;
+
+fn menu_pick(id: Int) -> Int {
+    let cell = rt_int_to_ptr(rt_thread_local_get());
+    let menu = rt_mem_load(cell + 8);
+    let row = ui_list_selected(menu, 1);
+    if row == 0 {
+        ui_show(rt_mem_load(cell));
+        rt_print_str("show;");
+    }
+    if row == 1 {
+        rt_print_str("hi;");
+    }
+    if row == 2 {
+        rt_print_str("quit;");
+        ui_close(rt_mem_load(cell));
+    }
+    return 0;
+}
+
+fn open_menu(main: Int) {
+    let cell = rt_int_to_ptr(rt_thread_local_get());
+    let menu = ui_window("MINK menu", 160, 84);
+    rt_mem_store(cell + 8, menu);
+    ui_list(menu, 1, 0, 0, 160, 84, menu_pick);
+    ui_list_add(menu, 1, "Show window");
+    ui_list_add(menu, 1, "Say hi");
+    ui_list_add(menu, 1, "Quit");
+    ui_popup_at_cursor(menu);
+    ui_free(menu);
+    rt_mem_store(cell + 8, 0);
+}
+
+fn tray_event(code: Int) -> Int {
+    let cell = rt_int_to_ptr(rt_thread_local_get());
+    if code == 1 {
+        ui_show(rt_mem_load(cell));
+        rt_print_str("click;");
+    }
+    if code == 2 {
+        open_menu(rt_mem_load(cell));
+    }
+    return 0;
+}
+
+fn on_hide(id: Int) -> Int {
+    ui_hide(rt_mem_load(rt_int_to_ptr(rt_thread_local_get())));
+    return 0;
+}
+
+fn main() -> Int {
+    let win = ui_window("MINK tray test", 300, 150);
+    let cell = rt_alloc(16);
+    rt_mem_store(cell, win);
+    rt_mem_store(cell + 8, 0);
+    rt_thread_local_set(rt_ptr_to_int(cell));
+    ui_label(win, 1, 20, 56, 260, 28, "I live in the tray");
+    ui_button(win, 2, 20, 96, 140, 36, "Hide", on_hide);
+    ui_start_hidden(win);
+    let tray = ui_tray(win, "MINK tray test", tray_event);
+    ui_run(win);
+    rt_print_str("tray=");
+    rt_print_int(tray);
+    ui_free(win);
+    rt_free(cell);
+    return 0;
+}

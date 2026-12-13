@@ -20,7 +20,7 @@
 // `win` is a handle (an Int). Every widget has an id you choose; ids are used to change a widget later and are
 // passed to the click function. Names start with `ui_` because MINK modules share one namespace.
 //
-// What it does not have yet: a text box, check boxes, lists and a tray icon. They come next.
+// It has labels, buttons, check boxes, text boxes, lists, a progress bar, timers, a tray icon and popup menus.
 
 // ---- the state block (byte offsets of the words in it) ----------------------------------------------------
 const UI_S_HWND = 0;
@@ -39,7 +39,17 @@ const UI_S_HEIGHT = 96;
 const UI_S_CLASS = 104;
 const UI_S_QUIT = 112;
 const UI_S_FOCUS = 120;
-const UI_S_BYTES = 128;
+const UI_S_FLAGS = 128;
+const UI_S_TRAY = 136;
+const UI_S_TIP = 144;
+const UI_S_BYTES = 152;
+
+// Bits of the flags word.
+const UI_FLAG_POPUP = 1;
+const UI_FLAG_HIDDEN = 2;
+const UI_FLAG_TRAY = 4;
+const UI_FLAG_DONE = 8;
+const UI_TRAY_MESSAGE = 32769;
 
 // ---- one widget record: 8 words ---------------------------------------------------------------------------
 const UI_W_KIND = 0;
@@ -106,7 +116,12 @@ const UI_F_SETWINDOWTEXT = 35;
 const UI_F_TRACKMOUSE = 36;
 const UI_F_SETTIMER = 37;
 const UI_F_KILLTIMER = 38;
-const UI_F_COUNT = 39;
+const UI_F_SHELLNOTIFY = 39;
+const UI_F_LOADICON = 40;
+const UI_F_GETCURSORPOS = 41;
+const UI_F_SETFOREGROUND = 42;
+const UI_F_POSTMESSAGE = 43;
+const UI_F_COUNT = 44;
 
 // The palette, as Windows colours (0x00BBGGRR).
 const UI_C_BG = 0;
@@ -355,12 +370,14 @@ fn _ui_paint(st: Ptr<Int>, hwnd: Int) {
 
     _ui_fill(st, mem, 0, 0, width, height, UI_C_BG);
     _ui_frame(st, mem, 0, 0, width, height, UI_C_LINE);
-    // The title bar: the title on the left, a close box on the right.
-    _ui_text(st, mem, rt_mem_load(st + UI_S_TITLE), 14, 0, width - UI_TITLE_H, UI_TITLE_H, 36, UI_C_MUTED, rt_mem_load(st + UI_S_FONT));
-    _ui_fill(st, mem, 14, UI_TITLE_H, width - 14, UI_TITLE_H + 1, UI_C_LINE);
-    let close_text = rt_to_cstr("x");
-    _ui_text(st, mem, rt_ptr_to_int(close_text), width - UI_TITLE_H, 0, width, UI_TITLE_H, 37, UI_C_TEXT, rt_mem_load(st + UI_S_FONT));
-    rt_free_cstr(close_text);
+    // The title bar: the title on the left, a close box on the right. A popup menu has none.
+    if rt_mem_load(st + UI_S_FLAGS) % 2 == 0 {
+        _ui_text(st, mem, rt_mem_load(st + UI_S_TITLE), 14, 0, width - UI_TITLE_H, UI_TITLE_H, 36, UI_C_MUTED, rt_mem_load(st + UI_S_FONT));
+        _ui_fill(st, mem, 14, UI_TITLE_H, width - 14, UI_TITLE_H + 1, UI_C_LINE);
+        let close_text = rt_to_cstr("x");
+        _ui_text(st, mem, rt_ptr_to_int(close_text), width - UI_TITLE_H, 0, width, UI_TITLE_H, 37, UI_C_TEXT, rt_mem_load(st + UI_S_FONT));
+        rt_free_cstr(close_text);
+    }
 
     let count = rt_mem_load(st + UI_S_COUNT);
     let mut i = 0;
@@ -474,13 +491,25 @@ fn _ui_wnd_proc(hwnd: Int, msg: Int, wparam: Int, lparam: Int) -> Int {
             rt_mem_store(st + UI_S_HOVER, hit);
             _ui_redraw(st);
         }
+        if rt_mem_load(st + UI_S_FLAGS) % 2 == 1 && hit >= 0 {
+            // In a popup menu the row under the pointer is the highlighted one.
+            let w = _ui_widget(st, hit);
+            if rt_mem_load(w + UI_W_KIND) == UI_KIND_LIST {
+                let row = (y - rt_mem_load(w + UI_W_Y)) / UI_ROW_H;
+                if row != rt_mem_load(w + UI_W_VALUE) {
+                    rt_mem_store(w + UI_W_VALUE, row);
+                    _ui_redraw(st);
+                }
+            }
+        }
         return 0;
     }
     if msg == 513 {
         let x = lparam % 65536;
         let y = (lparam / 65536) % 65536;
         let width = rt_mem_load(st + UI_S_WIDTH);
-        if y < UI_TITLE_H {
+        let popup = rt_mem_load(st + UI_S_FLAGS) % 2;
+        if popup == 0 && y < UI_TITLE_H {
             if x >= width - UI_TITLE_H {
                 _ui_arg(st, 0, hwnd);
                 _ui_sys(st, UI_F_DESTROYWINDOW, 1);
@@ -513,6 +542,12 @@ fn _ui_wnd_proc(hwnd: Int, msg: Int, wparam: Int, lparam: Int) -> Int {
                     rt_mem_store(w + UI_W_VALUE, row);
                     _ui_redraw(st);
                     _ui_click(st, hit);
+                    if popup == 1 {
+                        // A menu closes as soon as a line is chosen.
+                        _ui_arg(st, 0, hwnd);
+                        _ui_sys(st, UI_F_DESTROYWINDOW, 1);
+                        return 0;
+                    }
                 }
             }
         }
@@ -572,9 +607,51 @@ fn _ui_wnd_proc(hwnd: Int, msg: Int, wparam: Int, lparam: Int) -> Int {
         }
         return 0;
     }
+    if msg == 6 {
+        // WM_ACTIVATE: a popup menu goes away when another window is clicked.
+        if rt_mem_load(st + UI_S_FLAGS) % 2 == 1 && wparam % 65536 == 0 {
+            _ui_arg(st, 0, hwnd);
+            _ui_sys(st, UI_F_DESTROYWINDOW, 1);
+            return 0;
+        }
+    }
+    if msg == UI_TRAY_MESSAGE {
+        // The tray icon was used: lparam is the mouse message. 1 = click, 2 = right click, 3 = double click.
+        let callback = rt_mem_load(st + UI_S_TRAY);
+        if callback != 0 {
+            let mut code = 0;
+            if lparam == 514 {
+                code = 1;
+            }
+            if lparam == 517 {
+                code = 2;
+            }
+            if lparam == 515 {
+                code = 3;
+            }
+            if code != 0 {
+                let argv = rt_alloc(32);
+                rt_mem_store(argv, code);
+                rt_mem_store(argv + 8, 0);
+                rt_mem_store(argv + 16, 0);
+                rt_mem_store(argv + 24, 0);
+                rt_sys_call(callback, argv, 1);
+                rt_free(argv);
+            }
+        }
+        return 0;
+    }
     if msg == 2 {
+        // The window is gone. It marks itself done and posts a do-nothing message to the thread so that its loop
+        // wakes up and sees the mark. (WM_QUIT would not do: it is a single flag, so a window closed while a popup
+        // menu runs its own loop would be seen by the wrong loop, or left in the queue for the next window.)
+        _ui_set_flag(st, UI_FLAG_DONE, 1);
+        _ui_tray_remove(st);
         _ui_arg(st, 0, 0);
-        _ui_sys(st, UI_F_POSTQUIT, 1);
+        _ui_arg(st, 1, 0);
+        _ui_arg(st, 2, 0);
+        _ui_arg(st, 3, 0);
+        _ui_sys(st, UI_F_POSTMESSAGE, 4);
         return 0;
     }
     _ui_arg(st, 0, hwnd);
@@ -628,6 +705,12 @@ fn _ui_load_functions(table: Ptr<Int>) {
     rt_mem_store(table + UI_F_TRACKMOUSE * 8, _ui_proc(user, "TrackMouseEvent"));
     rt_mem_store(table + UI_F_SETTIMER * 8, _ui_proc(user, "SetTimer"));
     rt_mem_store(table + UI_F_KILLTIMER * 8, _ui_proc(user, "KillTimer"));
+    let shell = rt_sys_load_lib("shell32.dll");
+    rt_mem_store(table + UI_F_SHELLNOTIFY * 8, _ui_proc(shell, "Shell_NotifyIconA"));
+    rt_mem_store(table + UI_F_LOADICON * 8, _ui_proc(user, "LoadIconA"));
+    rt_mem_store(table + UI_F_GETCURSORPOS * 8, _ui_proc(user, "GetCursorPos"));
+    rt_mem_store(table + UI_F_SETFOREGROUND * 8, _ui_proc(user, "SetForegroundWindow"));
+    rt_mem_store(table + UI_F_POSTMESSAGE * 8, _ui_proc(user, "PostMessageA"));
 }
 
 // Creates a window (not shown until `ui_run`) and returns its handle. The size is the whole window.
@@ -998,8 +1081,205 @@ fn ui_list_len(win: Int, id: Int) -> Int {
     return rt_mem_load(rt_int_to_ptr(rt_mem_load(_ui_widget(st, index) + UI_W_AUX)));
 }
 
+// ---- tray icon, hiding and popup menus ---------------------------------------------------------------------
+fn _ui_flag(st: Ptr<Int>, bit: Int) -> Int {
+    return (rt_mem_load(st + UI_S_FLAGS) / bit) % 2;
+}
+
+fn _ui_set_flag(st: Ptr<Int>, bit: Int, on: Int) {
+    let now = _ui_flag(st, bit);
+    if on == 1 && now == 0 {
+        rt_mem_store(st + UI_S_FLAGS, rt_mem_load(st + UI_S_FLAGS) + bit);
+    }
+    if on == 0 && now == 1 {
+        rt_mem_store(st + UI_S_FLAGS, rt_mem_load(st + UI_S_FLAGS) - bit);
+    }
+}
+
+// Sends NIM_ADD (0), NIM_MODIFY (1) or NIM_DELETE (2) for this window's icon. The record is the first version of
+// NOTIFYICONDATA, 168 bytes, which every Windows accepts.
+fn _ui_tray_send(st: Ptr<Int>, command: Int) -> Int {
+    let nid = rt_alloc(176);
+    let mut i = 0;
+    while i < 22 {
+        rt_mem_store(nid + i * 8, 0);
+        i = i + 1;
+    }
+    rt_mem_store(nid, 168);
+    rt_mem_store(nid + 8, rt_mem_load(st + UI_S_HWND));
+    // uID is 1; uFlags is NIF_MESSAGE | NIF_ICON | NIF_TIP (7) in the next four bytes.
+    rt_mem_store(nid + 16, 1 + 7 * 4294967296);
+    rt_mem_store(nid + 24, UI_TRAY_MESSAGE);
+    _ui_arg(st, 0, 0);
+    _ui_arg(st, 1, 32512);
+    rt_mem_store(nid + 32, _ui_sys(st, UI_F_LOADICON, 2));
+    let tip = rt_mem_load(st + UI_S_TIP);
+    let mut k = 0;
+    while k < 16 && tip != 0 {
+        rt_mem_store(nid + 40 + k * 8, rt_mem_load(rt_int_to_ptr(tip) + k * 8));
+        k = k + 1;
+    }
+    _ui_arg(st, 0, command);
+    _ui_arg(st, 1, rt_ptr_to_int(nid));
+    let done = _ui_sys(st, UI_F_SHELLNOTIFY, 2);
+    rt_free(nid);
+    return done;
+}
+
+fn _ui_tray_remove(st: Ptr<Int>) {
+    if _ui_flag(st, UI_FLAG_TRAY) == 1 && rt_mem_load(st + UI_S_HWND) != 0 {
+        _ui_tray_send(st, 2);
+    }
+}
+
+// Packs the first 127 bytes of the text into the 128-byte tip block (zero-filled), 8 bytes to a word.
+fn _ui_set_tip(st: Ptr<Int>, text: Str) {
+    let mut block = rt_mem_load(st + UI_S_TIP);
+    if block == 0 {
+        block = rt_ptr_to_int(rt_alloc(128));
+        rt_mem_store(st + UI_S_TIP, block);
+    }
+    let mut w = 0;
+    while w < 16 {
+        rt_mem_store(rt_int_to_ptr(block) + w * 8, 0);
+        w = w + 1;
+    }
+    let mut length = rt_str_len(text);
+    if length > 127 {
+        length = 127;
+    }
+    let mut i = 0;
+    while i < length {
+        let at = rt_int_to_ptr(block) + (i / 8) * 8;
+        let shift = i % 8;
+        let mut scale = 1;
+        let mut s = 0;
+        while s < shift {
+            scale = scale * 256;
+            s = s + 1;
+        }
+        rt_mem_store(at, rt_mem_load(at) + rt_str_byte(text, i) * scale);
+        i = i + 1;
+    }
+    rt_str_free(text);
+}
+
+// Puts an icon for the window in the notification area, with this hover text (up to 127 plain characters).
+// `on_event` is `fn(code: Int) -> Int`: 1 for a click, 2 for a right click, 3 for a double click. The icon goes
+// away when the window closes. Returns 0, or -1 when Windows refused the icon.
+fn ui_tray(win: Int, tip: Str, on_event) -> Int {
+    let st = rt_int_to_ptr(win);
+    _ui_set_tip(st, tip);
+    if rt_mem_load(st + UI_S_TRAY) != 0 {
+        rt_callback_free(rt_mem_load(st + UI_S_TRAY));
+    }
+    rt_mem_store(st + UI_S_TRAY, rt_callback(on_event, 1));
+    _ui_set_flag(st, UI_FLAG_TRAY, 1);
+    if rt_mem_load(st + UI_S_HWND) != 0 {
+        if _ui_tray_send(st, 0) == 0 {
+            return 0 - 1;
+        }
+    }
+    return 0;
+}
+
+// Changes the hover text of the tray icon.
+fn ui_tray_tip(win: Int, tip: Str) -> Int {
+    let st = rt_int_to_ptr(win);
+    _ui_set_tip(st, tip);
+    if _ui_flag(st, UI_FLAG_TRAY) == 1 && rt_mem_load(st + UI_S_HWND) != 0 {
+        _ui_tray_send(st, 1);
+    }
+    return 0;
+}
+
+// Takes the tray icon away without closing the window.
+fn ui_tray_remove(win: Int) -> Int {
+    let st = rt_int_to_ptr(win);
+    _ui_tray_remove(st);
+    _ui_set_flag(st, UI_FLAG_TRAY, 0);
+    return 0;
+}
+
+// Makes `ui_run` start with the window hidden (for a program that lives in the tray).
+fn ui_start_hidden(win: Int) -> Int {
+    _ui_set_flag(rt_int_to_ptr(win), UI_FLAG_HIDDEN, 1);
+    return 0;
+}
+
+// Hides the window; the program keeps running (and keeps its tray icon).
+fn ui_hide(win: Int) -> Int {
+    let st = rt_int_to_ptr(win);
+    if rt_mem_load(st + UI_S_HWND) == 0 {
+        return 0 - 1;
+    }
+    _ui_arg(st, 0, rt_mem_load(st + UI_S_HWND));
+    _ui_arg(st, 1, 0);
+    _ui_sys(st, UI_F_SHOWWINDOW, 2);
+    return 0;
+}
+
+// Shows a hidden window and brings it to the front.
+fn ui_show(win: Int) -> Int {
+    let st = rt_int_to_ptr(win);
+    if rt_mem_load(st + UI_S_HWND) == 0 {
+        return 0 - 1;
+    }
+    _ui_arg(st, 0, rt_mem_load(st + UI_S_HWND));
+    _ui_arg(st, 1, 5);
+    _ui_sys(st, UI_F_SHOWWINDOW, 2);
+    _ui_arg(st, 0, rt_mem_load(st + UI_S_HWND));
+    _ui_sys(st, UI_F_SETFOREGROUND, 1);
+    return 0;
+}
+
+// Closes the window, which ends `ui_run`.
+fn ui_close(win: Int) -> Int {
+    let st = rt_int_to_ptr(win);
+    if rt_mem_load(st + UI_S_HWND) == 0 {
+        return 0 - 1;
+    }
+    _ui_arg(st, 0, rt_mem_load(st + UI_S_HWND));
+    _ui_sys(st, UI_F_DESTROYWINDOW, 1);
+    return 0;
+}
+
+// Shows the window as a popup menu with its top left corner at (x, y) and runs until a line is chosen or another
+// window is clicked. Build the menu like any window: make it with `ui_window`, add a `ui_list` that fills the
+// window (the title bar is not drawn), then call this from a tray click. The window is moved to stay on screen.
+fn ui_popup(win: Int, x: Int, y: Int) -> Int {
+    let st = rt_int_to_ptr(win);
+    _ui_set_flag(st, UI_FLAG_POPUP, 1);
+    return _ui_open(win, x, y);
+}
+
+// Like `ui_popup`, at the mouse pointer (above it when the pointer is in the lower half of the screen, as for a
+// tray icon).
+fn ui_popup_at_cursor(win: Int) -> Int {
+    let st = rt_int_to_ptr(win);
+    let point = rt_alloc(8);
+    rt_mem_store(point, 0);
+    _ui_arg(st, 0, rt_ptr_to_int(point));
+    _ui_sys(st, UI_F_GETCURSORPOS, 1);
+    let x = rt_sys_load32(rt_ptr_to_int(point));
+    let y = rt_sys_load32(rt_ptr_to_int(point) + 4);
+    rt_free(point);
+    _ui_arg(st, 0, 1);
+    let screen_h = _ui_sys(st, UI_F_GETSYSTEMMETRICS, 1);
+    let mut top = y;
+    if y > screen_h / 2 {
+        top = y - rt_mem_load(st + UI_S_HEIGHT);
+    }
+    return ui_popup(win, x, top);
+}
+
 // Shows the window and runs until it is closed.
 fn ui_run(win: Int) -> Int {
+    return _ui_open(win, 0 - 1, 0 - 1);
+}
+
+// Opens the window (centred when x is -1, else at x, y) and runs its message loop.
+fn _ui_open(win: Int, px: Int, py: Int) -> Int {
     let st = rt_int_to_ptr(win);
     let width = rt_mem_load(st + UI_S_WIDTH);
     let height = rt_mem_load(st + UI_S_HEIGHT);
@@ -1033,13 +1313,39 @@ fn ui_run(win: Int) -> Int {
     _ui_arg(st, 0, 1);
     let screen_h = _ui_sys(st, UI_F_GETSYSTEMMETRICS, 1);
 
-    // WS_POPUP | WS_MINIMIZEBOX, and WS_EX_APPWINDOW so it has a taskbar button.
-    _ui_arg(st, 0, 262144);
+    // WS_POPUP | WS_MINIMIZEBOX, and WS_EX_APPWINDOW so it has a taskbar button. A popup menu is WS_POPUP,
+    // topmost and a tool window (no taskbar button).
+    let popup = _ui_flag(st, UI_FLAG_POPUP);
+    let mut left = (screen_w - width) / 2;
+    let mut top = (screen_h - height) / 2;
+    let mut ex_style = 262144;
+    let mut style = 2147549184;
+    if px >= 0 {
+        left = px;
+        top = py;
+        if left + width > screen_w {
+            left = screen_w - width;
+        }
+        if top + height > screen_h {
+            top = screen_h - height;
+        }
+        if left < 0 {
+            left = 0;
+        }
+        if top < 0 {
+            top = 0;
+        }
+    }
+    if popup == 1 {
+        ex_style = 136;
+        style = 2147483648;
+    }
+    _ui_arg(st, 0, ex_style);
     _ui_arg(st, 1, rt_ptr_to_int(class_name));
     _ui_arg(st, 2, rt_mem_load(st + UI_S_TITLE));
-    _ui_arg(st, 3, 2147549184);
-    _ui_arg(st, 4, (screen_w - width) / 2);
-    _ui_arg(st, 5, (screen_h - height) / 2);
+    _ui_arg(st, 3, style);
+    _ui_arg(st, 4, left);
+    _ui_arg(st, 5, top);
     _ui_arg(st, 6, width);
     _ui_arg(st, 7, height);
     _ui_arg(st, 8, 0);
@@ -1055,7 +1361,17 @@ fn ui_run(win: Int) -> Int {
     rt_mem_store(st + UI_S_HWND, hwnd);
     _ui_arg(st, 0, hwnd);
     _ui_arg(st, 1, 5);
+    if _ui_flag(st, UI_FLAG_HIDDEN) == 1 && popup == 0 {
+        _ui_arg(st, 1, 0);
+    }
     _ui_sys(st, UI_F_SHOWWINDOW, 2);
+    if popup == 1 {
+        _ui_arg(st, 0, hwnd);
+        _ui_sys(st, UI_F_SETFOREGROUND, 1);
+    }
+    if _ui_flag(st, UI_FLAG_TRAY) == 1 {
+        _ui_tray_send(st, 0);
+    }
 
     let timers = rt_mem_load(st + UI_S_COUNT);
     let mut t = 0;
@@ -1085,6 +1401,9 @@ fn ui_run(win: Int) -> Int {
             _ui_sys(st, UI_F_TRANSLATE, 1);
             _ui_arg(st, 0, rt_ptr_to_int(msg));
             _ui_sys(st, UI_F_DISPATCH, 1);
+            if _ui_flag(st, UI_FLAG_DONE) == 1 {
+                running = 0;
+            }
         }
     }
     rt_free(msg);
@@ -1122,6 +1441,12 @@ fn ui_free(win: Int) {
             rt_callback_free(callback);
         }
         i = i + 1;
+    }
+    if rt_mem_load(st + UI_S_TRAY) != 0 {
+        rt_callback_free(rt_mem_load(st + UI_S_TRAY));
+    }
+    if rt_mem_load(st + UI_S_TIP) != 0 {
+        rt_free(rt_int_to_ptr(rt_mem_load(st + UI_S_TIP)));
     }
     _ui_arg(st, 0, rt_mem_load(st + UI_S_FONT));
     _ui_sys(st, UI_F_DELETEOBJECT, 1);

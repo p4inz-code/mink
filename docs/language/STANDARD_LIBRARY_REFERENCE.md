@@ -1208,6 +1208,15 @@ one namespace. Windows only.
 | `ui_list_add(win, id, text) -> Int` | Adds a line at the end (up to 64 lines). `ui_list_clear(win, id)` empties the list. |
 | `ui_list_selected(win, id) -> Int` | The selected row (0 is the first), or -1 when none. `ui_list_len(win, id)` is how many lines it holds. |
 | `ui_run(win) -> Int` | Shows the window and runs until it is closed. Returns 0, or -1 when the window could not be created. |
+| `ui_tray(win, tip, on_event) -> Int` | Puts an icon for the window in the notification area, with this hover text (up to 127 plain characters). `on_event` is `fn(code: Int) -> Int`: 1 for a click, 2 for a right click, 3 for a double click. Returns 0, or -1 when Windows refused the icon. |
+| `ui_tray_tip(win, tip) -> Int` | Changes the hover text of the tray icon. |
+| `ui_tray_remove(win) -> Int` | Takes the tray icon away without closing the window. The icon also goes when the window closes. |
+| `ui_start_hidden(win) -> Int` | Makes `ui_run` start with the window hidden, for a program that lives in the tray. |
+| `ui_hide(win) -> Int` | Hides the window; the program and its tray icon keep running. |
+| `ui_show(win) -> Int` | Shows a hidden window and brings it to the front. |
+| `ui_close(win) -> Int` | Closes the window, which ends `ui_run`. |
+| `ui_popup(win, x, y) -> Int` | Shows the window as a popup menu with its top left corner at (x, y), and runs until a line is chosen or another window is clicked. It has no title bar and no taskbar button, stays on top, and is moved to stay on screen. |
+| `ui_popup_at_cursor(win) -> Int` | Like `ui_popup`, at the mouse pointer: above it when the pointer is in the lower half of the screen, as for a tray icon. |
 | `ui_free(win)` | Releases everything the window holds. Call it once, after `ui_run` returns. |
 
 Ownership: the `text` and `title` strings are consumed by the call. The handle, and every callback the toolkit claims for
@@ -1218,7 +1227,12 @@ The click function and the window share data through a block the program keeps; 
 `rt_thread_local_get` give one word per thread for the pointer to it (the counter example in `examples/ui_counter`
 does this). The toolkit itself does not use that word.
 
-Not there yet: a tray icon, a popup menu, scrolling in lists, selecting or pasting text in a text box, Tab to move
+A popup menu is an ordinary window: make it with `ui_window`, add a `ui_list` that fills it, and call `ui_popup_at_cursor`
+from a tray click. Hovering a line highlights it, a click on a line runs the list's function and closes the menu, and
+clicking anywhere else closes it. Build it fresh each time and `ui_free` it when `ui_popup_at_cursor` returns.
+`examples/ui_tray` is a complete program (hidden window, tray icon, menu with Show, Say hi and Quit).
+
+Not there yet: a custom tray icon picture (the standard application icon is used), balloon notifications, scrolling in lists, selecting or pasting text in a text box, Tab to move
 between text boxes, and text outside plain ASCII.
 
 ## 28. Command-line arguments (`mod cli`)
