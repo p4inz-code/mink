@@ -1,0 +1,47 @@
+<h1 id="1-your-first-program">1. Your first program</h1>
+<p>This course starts from zero and ends with threads, a database, a web server and calling Windows directly. Every complete program in it is run by the test suite, and the output shown under it is what it printed.</p>
+<p>You need Windows 10 or newer, 64-bit, and a text editor. No other tools.</p>
+<h2 id="what-a-program-is">What a program is</h2>
+<p>A program is a text file of instructions. The <strong>compiler</strong>, <code>mink</code>, reads the file and turns it into an <code>.exe</code> that Windows can run by itself.</p>
+<h2 id="install">Install</h2>
+<p>Download the setup file from the Download page and run it, or, if you have Node.js:</p>
+<div class="card has-copy"><pre class="plain">npm install -g @p4inz-code/mink
+</pre></div>
+<p>Open a new terminal and check:</p>
+<div class="card has-copy"><pre class="plain">mink --version
+</pre></div>
+<h2 id="hello">Hello</h2>
+<p>Save this as <code>hello.mink</code>:</p>
+<div class="card has-copy"><pre class="code">fn main() {
+    rt_print_str("Hello, MINK!");
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">Hello, MINK!
+</pre></div>
+<p>Run it:</p>
+<div class="card has-copy"><pre class="plain">mink run hello.mink
+</pre></div>
+<p>Or build a program you can give to someone else:</p>
+<div class="card has-copy"><pre class="plain">mink build hello.mink
+.\hello.exe
+</pre></div>
+<p>What each part means:</p>
+<ul>
+<li><code>fn main()</code> is a <strong>function</strong> named <code>main</code>. Every program starts there.</li>
+<li><code>{ }</code> holds the instructions of the function.</li>
+<li><code>rt_print_str("...")</code> prints a piece of text on its own line. The <code>rt_</code> names are built into the language.</li>
+<li>Each instruction ends with <code>;</code>.</li>
+<li><code>//</code> starts a comment, a note for people that the compiler ignores.</li>
+</ul>
+<h2 id="when-something-is-wrong">When something is wrong</h2>
+<p>The compiler explains mistakes with a code. This program uses a name that does not exist:</p>
+<div class="card has-copy"><pre class="code">fn main() {
+    rt_print_str(greeting);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">E-S01
+</pre></div>
+<p>Read what a code means with:</p>
+<div class="card has-copy"><pre class="plain">mink explain E-S01
+</pre></div>
+<p>Next: <a href="doc-learn-02.html">values, decisions and loops</a>.</p>

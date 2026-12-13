@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action https://github.com; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>8. Working like a professional | MINK Docs</title>
+<meta name="description" content="Tools, tests, habits, what comes next and a cheat sheet.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/doc-learn-08.html">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<link rel="preload" href="fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK"><img src="img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">Learn</a>
+      <a href="examples.html">Examples</a>
+      <a href="releases.html">Releases</a>
+      <a href="docs.html">Docs</a>
+      <a href="support.html">Support</a>
+      <a class="cta" href="download.html">Download</a>
+    </nav>
+    
+    <details class="menu">
+      <summary aria-label="Menu"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">Learn</a>
+        <a href="examples.html">Examples</a>
+        <a href="releases.html">Releases</a>
+        <a href="docs.html">Docs</a>
+        <a href="support.html">Support</a>
+        <a class="cta" href="download.html">Download</a>
+      </div>
+    </details>
+  </div>
+</header>
+<p class="unreviewed wrap"></p>
+
+<main id="main">
+  <div class="wrap docs-layout">
+    <aside class="docs-side" aria-label="Documentation">
+      <div class="search"><label class="sr" for="docsearch">Search the docs</label><input id="docsearch" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"><ul id="docresults" aria-live="polite"></ul></div>
+      <a class="docs-home" href="docs.html">All documentation</a>
+      <nav>
+<h4>Course</h4><ul>
+<li><a href="doc-learn-01.html">1. Your first program</a></li>
+<li><a href="doc-learn-02.html">2. Values, decisions, loops and functions</a></li>
+<li><a href="doc-learn-03.html">3. Text and memory</a></li>
+<li><a href="doc-learn-04.html">4. Your own types</a></li>
+<li><a href="doc-learn-05.html">5. Collections and modules</a></li>
+<li><a href="doc-learn-06.html">6. Everyday work</a></li>
+<li><a href="doc-learn-07.html">7. Advanced MINK</a></li>
+<li><a href="doc-learn-08.html">8. Working like a professional</a></li>
+</ul>
+<h4>Language</h4><ul>
+<li><a href="doc-language-basics.html">MINK Language Basics</a></li>
+<li><a href="doc-type-system.html">MINK: type system specification</a></li>
+<li><a href="doc-error-system.html">MINK: error system and diagnostics specification</a></li>
+</ul>
+<h4>Standard library</h4><ul>
+<li><a href="doc-standard-library.html">MINK Standard Library Reference</a></li>
+</ul>
+<h4>Tools</h4><ul>
+<li><a href="doc-windows-installation.html">Windows Installation and First Run</a></li>
+<li><a href="doc-vscode-extension.html">MINK for VS Code</a></li>
+<li><a href="doc-language-server.html">The MINK language server</a></li>
+<li><a href="doc-formatter.html">mink fmt</a></li>
+</ul>
+<h4>Project</h4><ul>
+<li><a href="doc-why-mink.html">Why MINK exists</a></li>
+<li><a href="doc-known-limitations.html">Known limitations and bug register</a></li>
+<li><a href="doc-positioning.html">Why choose MINK? Features, limits, and where it can win</a></li>
+<li><a href="doc-roadmap-1-1-0.html">Plan: MINK 1.1.0, the "very strong version"</a></li>
+<li><a href="doc-governance.html">MINK: governance, versioning and evolution</a></li>
+</ul>
+
+      </nav>
+    </aside>
+    <article class="docs-body prose">
+      <div class="kicker">Course</div>
+<h1 id="8-working-like-a-professional">8. Working like a professional</h1>
+<h2 id="the-tools">The tools</h2>
+<div class="tablewrap"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>mink run main.mink</code></td><td>compile and run</td></tr>
+<tr><td><code>mink build main.mink</code></td><td>write <code>main.exe</code></td></tr>
+<tr><td><code>mink check main.mink</code></td><td>find mistakes without building</td></tr>
+<tr><td><code>mink test main.mink</code></td><td>run every function named <code>test_*</code></td></tr>
+<tr><td><code>mink fmt .</code></td><td>put every file under this folder in the one MINK layout</td></tr>
+<tr><td><code>mink explain E-S10</code></td><td>what an error code means</td></tr>
+<tr><td><code>mink repl</code></td><td>try things one line at a time</td></tr>
+<tr><td><code>mink lsp</code></td><td>the language server editors use</td></tr>
+</tbody></table></div>
+<h2 id="tests">Tests</h2>
+<div class="card has-copy"><pre class="code">mod assert;
+
+fn double(n: Int) -&gt; Int {
+    return n * 2;
+}
+
+fn test_double() {
+    assert_eq_int(double(4), 8);
+}
+
+fn main() {
+    rt_print_int(double(4));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">8
+</pre></div>
+<p>Run <code>mink test main.mink</code> to run <code>test_double</code>.</p>
+<h2 id="a-larger-project">A larger project</h2>
+<p>Keep <code>main.mink</code> short and put each topic in its own file with <code>mod</code>. <code>mink init</code> writes a <code>mink.toml</code> that names the project and its dependencies; <code>mink add</code>, <code>mink install</code> and <code>mink update</code> manage them, and <code>mink env</code> keeps separate package sets.</p>
+<h2 id="habits-that-pay">Habits that pay</h2>
+<ul>
+<li>Free text where you made it, or hand it to one owner who will.</li>
+<li>Prefer <code>&amp;Str</code> parameters for functions that only read.</li>
+<li>Give every made-up number a name with <code>const</code>.</li>
+<li>Run <code>mink fmt</code> and <code>mink test</code> before you share code.</li>
+<li>When a program stops with a runtime code, <code>mink explain</code> it: the message names the line.</li>
+</ul>
+<h2 id="coming-in-the-next-release">Coming in the next release</h2>
+<p>These are in the repository and not in 1.0.5:</p>
+<ul>
+<li><strong>Windows with buttons</strong> (<code>mod ui</code>), a tray icon and popup menus, drawn by MINK itself.</li>
+<li><strong><code>mink build --debug</code></strong>, so Visual Studio or VS Code can step through your source.</li>
+<li><strong><code>mink doc</code></strong>, documentation made from your comments.</li>
+<li><strong>Package files</strong> (<code>mink pack</code>, <code>mink search</code>) and <code>mod cli</code>, <code>mod ini</code>, <code>mod winreg</code>, <code>mod clip</code>, <code>mod html</code>.</li>
+</ul>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<div class="card has-copy"><pre class="plain">let x = 1;               a value that does not change
+let mut y = 1;           a value that can
+fn f(a: Int) -&gt; Int {}   a function
+if c {} else {}          a decision
+for i in 0..n {}         a counted loop
+while c {}               a loop with a condition
+match v { p =&gt; e, }      pick a case
+struct S { a: Int }      your own record
+enum E { A, B(Int) }     one of several
+mod name;                load a file or library module
+defer { }                run when leaving the block
+&amp;x  *r                   borrow, and read through a borrow
+</pre></div>
+<p>Where next: the examples gallery, the language guide, and the standard library reference. When something is broken or unclear, open an issue from the Report page.</p>
+
+      <p class="note" style="margin-top:56px">This page is generated from <a href="https://github.com/p4inz-code/mink/blob/main/docs/learn/08-professional.md">the file in the repository</a>, which is the source of truth. It follows the development version, so it can describe things that arrive after MINK 1.0.5. Found a mistake? <a href="report.html">Open an issue</a>.</p>
+    </article>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>Native Windows programs from small, readable source.</div></div>
+      <div><h4>Learn</h4><ul><li><a href="learn.html">Learn</a></li><li><a href="examples.html">Examples</a></li><li><a href="docs.html">Docs</a></li><li><a href="faq.html">FAQ</a></li><li><a href="benchmarks.html">Benchmarks</a></li></ul></div>
+      <div><h4>Project</h4><ul><li><a href="download.html">Download</a></li><li><a href="releases.html">Releases</a></li><li><a href="report.html">Report an issue</a></li><li><a href="support.html">Support</a></li><li><a href="https://github.com/p4inz-code/mink">Source on GitHub</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">Changelog</a></li></ul></div>
+      <div><h4>More by P4inz</h4><ul><li><a href="https://atharvapatil.tech">Portfolio</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Apache License 2.0</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">Notice and credit</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">Security</a></li><li><a href="brand.html">Brand</a></li></ul></div>
+    </div>
+    <div class="credit">This site is built by a MINK program. No cookies, no trackers, nothing loaded from other sites.<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a>, P4inz Interactive Labs. MINK and the MINK logo belong to their creator. Atkinson Hyperlegible Next, Familjen Grotesk, IBM Plex Mono: SIL Open Font License 1.1 (<a href="fonts/OFL-AtkinsonHyperlegibleNext.txt">1</a>, <a href="fonts/OFL-FamiljenGrotesk.txt">2</a>, <a href="fonts/OFL-IBMPlexMono.txt">3</a>).</div>
+  </div>
+</footer>
+<script src="site.js" defer></script>
+
+<script src="site.js" defer></script>
+</body>
+</html>

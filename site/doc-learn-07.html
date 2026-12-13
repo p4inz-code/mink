@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action https://github.com; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>7. Advanced MINK | MINK Docs</title>
+<meta name="description" content="Threads, async, a web server, a database and calling Windows.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/doc-learn-07.html">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<link rel="preload" href="fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK"><img src="img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">Learn</a>
+      <a href="examples.html">Examples</a>
+      <a href="releases.html">Releases</a>
+      <a href="docs.html">Docs</a>
+      <a href="support.html">Support</a>
+      <a class="cta" href="download.html">Download</a>
+    </nav>
+    
+    <details class="menu">
+      <summary aria-label="Menu"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">Learn</a>
+        <a href="examples.html">Examples</a>
+        <a href="releases.html">Releases</a>
+        <a href="docs.html">Docs</a>
+        <a href="support.html">Support</a>
+        <a class="cta" href="download.html">Download</a>
+      </div>
+    </details>
+  </div>
+</header>
+<p class="unreviewed wrap"></p>
+
+<main id="main">
+  <div class="wrap docs-layout">
+    <aside class="docs-side" aria-label="Documentation">
+      <div class="search"><label class="sr" for="docsearch">Search the docs</label><input id="docsearch" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"><ul id="docresults" aria-live="polite"></ul></div>
+      <a class="docs-home" href="docs.html">All documentation</a>
+      <nav>
+<h4>Course</h4><ul>
+<li><a href="doc-learn-01.html">1. Your first program</a></li>
+<li><a href="doc-learn-02.html">2. Values, decisions, loops and functions</a></li>
+<li><a href="doc-learn-03.html">3. Text and memory</a></li>
+<li><a href="doc-learn-04.html">4. Your own types</a></li>
+<li><a href="doc-learn-05.html">5. Collections and modules</a></li>
+<li><a href="doc-learn-06.html">6. Everyday work</a></li>
+<li><a href="doc-learn-07.html">7. Advanced MINK</a></li>
+<li><a href="doc-learn-08.html">8. Working like a professional</a></li>
+</ul>
+<h4>Language</h4><ul>
+<li><a href="doc-language-basics.html">MINK Language Basics</a></li>
+<li><a href="doc-type-system.html">MINK: type system specification</a></li>
+<li><a href="doc-error-system.html">MINK: error system and diagnostics specification</a></li>
+</ul>
+<h4>Standard library</h4><ul>
+<li><a href="doc-standard-library.html">MINK Standard Library Reference</a></li>
+</ul>
+<h4>Tools</h4><ul>
+<li><a href="doc-windows-installation.html">Windows Installation and First Run</a></li>
+<li><a href="doc-vscode-extension.html">MINK for VS Code</a></li>
+<li><a href="doc-language-server.html">The MINK language server</a></li>
+<li><a href="doc-formatter.html">mink fmt</a></li>
+</ul>
+<h4>Project</h4><ul>
+<li><a href="doc-why-mink.html">Why MINK exists</a></li>
+<li><a href="doc-known-limitations.html">Known limitations and bug register</a></li>
+<li><a href="doc-positioning.html">Why choose MINK? Features, limits, and where it can win</a></li>
+<li><a href="doc-roadmap-1-1-0.html">Plan: MINK 1.1.0, the "very strong version"</a></li>
+<li><a href="doc-governance.html">MINK: governance, versioning and evolution</a></li>
+</ul>
+
+      </nav>
+    </aside>
+    <article class="docs-body prose">
+      <div class="kicker">Course</div>
+<h1 id="7-advanced-mink">7. Advanced MINK</h1>
+<h2 id="threads">Threads</h2>
+<p>A thread runs a function alongside the rest of the program. It receives the address of a block of memory. A lock keeps two threads from changing the same number at once.</p>
+<div class="card has-copy"><pre class="code">mod threads;
+
+fn add_up(block: Ptr&lt;Int&gt;) -&gt; Int {
+    let lock = rt_mem_load(block);
+    lock_acquire(lock);
+    rt_mem_store(block + 8, rt_mem_load(block + 8) + 100);
+    lock_release(lock);
+    return 0;
+}
+
+fn main() {
+    let block = rt_alloc(16);
+    rt_mem_store(block, lock_new());
+    rt_mem_store(block + 8, 0);
+    let a = thread_spawn(add_up, block);
+    let b = thread_spawn(add_up, block);
+    thread_join(a);
+    thread_join(b);
+    rt_print_int(rt_mem_load(block + 8));
+    lock_free(rt_mem_load(block));
+    rt_free(block);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">200
+</pre></div>
+<p><code>rt_alloc</code>, <code>rt_mem_load</code>, <code>rt_mem_store</code> and <code>rt_free</code> work with raw memory. Each word is 8 bytes.</p>
+<h2 id="tasks-async-and-await">Tasks: async and await</h2>
+<div class="card has-copy"><pre class="code">mod tasks;
+
+async fn double(n: Int) -&gt; Int {
+    return n * 2;
+}
+
+fn main() {
+    let task = double(21);
+    rt_print_int(await task);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">42
+</pre></div>
+<h2 id="a-web-server-and-client-in-one-program">A web server and client in one program</h2>
+<div class="card has-copy"><pre class="code">mod network;
+mod http;
+mod httpserver;
+mod threads;
+
+fn serve_one(arg: Ptr&lt;Int&gt;) -&gt; Int {
+    let sock = rt_mem_load(arg);
+    let got = http_server_serve_default(sock);
+    if got.0 == -1 {
+        rt_str_free(got.1);
+        return 1;
+    }
+    rt_str_free(got.1);
+    http_server_respond_ok(got.0, "hello from mink");
+    net_close(got.0);
+    return 0;
+}
+
+fn main() -&gt; Int {
+    net_init();
+    let sock = http_server_listen("127.0.0.1", 18093);
+    if sock &lt; 0 {
+        rt_print_str("port busy");
+        return 1;
+    }
+    let arg = rt_alloc(8);
+    rt_mem_store(arg, sock);
+    let server = thread_spawn(serve_one, arg);
+    let response = http_client_get_with("127.0.0.1", 18093, "/hi");
+    let copy = rt_str_concat(response, "");
+    let body = http_body(copy);
+    rt_print_int(http_status_code(response));
+    rt_print_str(body);
+    rt_str_free(body);
+    thread_join(server);
+    http_server_close(sock);
+    rt_free(arg);
+    net_cleanup();
+    return 0;
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">200
+hello from mink
+</pre></div>
+<h2 id="a-database">A database</h2>
+<p><code>mod sqlite</code> is a small SQL engine written in MINK. Each call takes the database and gives it back.</p>
+<div class="card has-copy"><pre class="code">mod sqlite;
+
+fn run(db: Str, sql: Str) -&gt; Str {
+    let result = sql_exec(db, sql);
+    rt_print_str(result.0);
+    rt_str_free(result.0);
+    return result.1;
+}
+
+fn main() {
+    let mut db = sql_new();
+    db = run(db, "CREATE TABLE pets (name STR, age INT)");
+    db = run(db, "INSERT INTO pets VALUES ('mink', 3)");
+    db = run(db, "SELECT * FROM pets WHERE age &gt; 1");
+    sql_free(db);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">OK
+OK
+mink	3
+</pre></div>
+<h2 id="calling-windows-directly">Calling Windows directly</h2>
+<p>Any function in a Windows library can be called. You load the library, find the function, put the arguments in a block of at least four words, and say how many there are. This asks for the screen width.</p>
+<div class="card has-copy"><pre class="code">fn show(value: Bool) {
+    let text = rt_str_from_bool(value);
+    rt_print_str(text);
+    rt_str_free(text);
+}
+
+fn main() -&gt; Int {
+    let user = rt_sys_load_lib("user32.dll");
+    if user == 0 {
+        return 1;
+    }
+    let metrics = rt_sys_get_proc(user, "GetSystemMetrics");
+    let args = rt_alloc(32);
+    rt_mem_store(args, 0);
+    let width = rt_sys_call(metrics, args, 1);
+    show(width &gt; 0);
+    rt_free(args);
+    return 0;
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">true
+</pre></div>
+<h2 id="how-fast-is-it">How fast is it</h2>
+<p>The compiler writes machine code directly. Array and arithmetic code is many times faster than Python and still slower than Go and Rust; the Benchmarks page has the numbers.</p>
+<p>Next: <a href="doc-learn-08.html">working like a professional</a>.</p>
+
+      <p class="note" style="margin-top:56px">This page is generated from <a href="https://github.com/p4inz-code/mink/blob/main/docs/learn/07-advanced.md">the file in the repository</a>, which is the source of truth. It follows the development version, so it can describe things that arrive after MINK 1.0.5. Found a mistake? <a href="report.html">Open an issue</a>.</p>
+    </article>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>Native Windows programs from small, readable source.</div></div>
+      <div><h4>Learn</h4><ul><li><a href="learn.html">Learn</a></li><li><a href="examples.html">Examples</a></li><li><a href="docs.html">Docs</a></li><li><a href="faq.html">FAQ</a></li><li><a href="benchmarks.html">Benchmarks</a></li></ul></div>
+      <div><h4>Project</h4><ul><li><a href="download.html">Download</a></li><li><a href="releases.html">Releases</a></li><li><a href="report.html">Report an issue</a></li><li><a href="support.html">Support</a></li><li><a href="https://github.com/p4inz-code/mink">Source on GitHub</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">Changelog</a></li></ul></div>
+      <div><h4>More by P4inz</h4><ul><li><a href="https://atharvapatil.tech">Portfolio</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Apache License 2.0</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">Notice and credit</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">Security</a></li><li><a href="brand.html">Brand</a></li></ul></div>
+    </div>
+    <div class="credit">This site is built by a MINK program. No cookies, no trackers, nothing loaded from other sites.<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a>, P4inz Interactive Labs. MINK and the MINK logo belong to their creator. Atkinson Hyperlegible Next, Familjen Grotesk, IBM Plex Mono: SIL Open Font License 1.1 (<a href="fonts/OFL-AtkinsonHyperlegibleNext.txt">1</a>, <a href="fonts/OFL-FamiljenGrotesk.txt">2</a>, <a href="fonts/OFL-IBMPlexMono.txt">3</a>).</div>
+  </div>
+</footer>
+<script src="site.js" defer></script>
+
+<script src="site.js" defer></script>
+</body>
+</html>

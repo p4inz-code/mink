@@ -1,0 +1,130 @@
+<h1 id="4-your-own-types">4. Your own types</h1>
+<h2 id="arrays">Arrays</h2>
+<p>A fixed number of values of one type. Reading outside an array stops the program instead of reading garbage.</p>
+<div class="card has-copy"><pre class="code">fn main() {
+    let mut scores = [90, 72, 85];
+    scores[1] = 75;
+    let mut sum = 0;
+    for i in 0..3 {
+        sum += scores[i];
+    }
+    rt_print_int(sum);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">250
+</pre></div>
+<h2 id="structs-values-that-belong-together">Structs: values that belong together</h2>
+<div class="card has-copy"><pre class="code">struct Point { x: Int, y: Int }
+
+fn moved(p: Point, dx: Int) -&gt; Point {
+    return Point { x: p.x + dx, y: p.y };
+}
+
+fn main() {
+    let start = Point { x: 1, y: 2 };
+    let next = moved(start, 10);
+    rt_print_int(next.x);
+    rt_print_int(next.y);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">11
+2
+</pre></div>
+<h2 id="tuples">Tuples</h2>
+<p>A few values without naming a type:</p>
+<div class="card has-copy"><pre class="code">fn divide(a: Int, b: Int) -&gt; (Int, Int) {
+    return (a / b, a % b);
+}
+
+fn main() {
+    let (quotient, remainder) = divide(17, 5);
+    rt_print_int(quotient);
+    rt_print_int(remainder);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">3
+2
+</pre></div>
+<h2 id="enums-one-of-several-shapes">Enums: one of several shapes</h2>
+<p>A variant can carry data. <code>match</code> picks the case, and the compiler checks that you covered every one.</p>
+<div class="card has-copy"><pre class="code">struct Rect { width: Int, height: Int }
+
+enum Shape {
+    Square(Int),
+    Rectangle(Rect),
+    Nothing,
+}
+
+fn area(shape: Shape) -&gt; Int {
+    return match shape {
+        Shape::Square(side) =&gt; side * side,
+        Shape::Rectangle(Rect { width, height }) =&gt; width * height,
+        Shape::Nothing =&gt; 0,
+    };
+}
+
+fn main() {
+    rt_print_int(area(Shape::Square(3)));
+    rt_print_int(area(Shape::Rectangle(Rect { width: 4, height: 5 })));
+    rt_print_int(area(Shape::Nothing));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">9
+20
+0
+</pre></div>
+<h2 id="match-on-numbers">match on numbers</h2>
+<p>Patterns can be lists, ranges, and can have a condition. <code>_</code> means anything else.</p>
+<div class="card has-copy"><pre class="code">fn name(n: Int) -&gt; Int {
+    return match n {
+        0 =&gt; 10,
+        1 | 2 =&gt; 20,
+        3..=9 =&gt; 30,
+        x if x &lt; 0 =&gt; 40,
+        _ =&gt; 50,
+    };
+}
+
+fn main() {
+    rt_print_int(name(0));
+    rt_print_int(name(2));
+    rt_print_int(name(7));
+    rt_print_int(name(-4));
+    rt_print_int(name(100));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">10
+20
+30
+40
+50
+</pre></div>
+<h2 id="generics-one-function-many-types">Generics: one function, many types</h2>
+<div class="card has-copy"><pre class="code">fn first&lt;T&gt;(a: T, b: T) -&gt; T {
+    return a;
+}
+
+fn show(value: Bool) {
+    let text = rt_str_from_bool(value);
+    rt_print_str(text);
+    rt_str_free(text);
+}
+
+fn main() {
+    rt_print_int(first(1, 2));
+    show(first(true, false));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">1
+true
+</pre></div>
+<h2 id="closures-small-functions-on-the-spot">Closures: small functions on the spot</h2>
+<div class="card has-copy"><pre class="code">fn main() {
+    let step = 10;
+    let add_step = |x: Int| x + step;
+    rt_print_int(add_step(5));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">15
+</pre></div>
+<p>Next: <a href="doc-learn-05.html">collections and modules</a>.</p>

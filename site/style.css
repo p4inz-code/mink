@@ -281,3 +281,13 @@ footer a:hover { color: var(--text); }
 .asset .hash { display: block; margin: 2px 0 0; }
 .asset .copy, .asset .has-copy .copy { display: inline-block; margin-top: 0; padding: 1px 8px; }
 .asset b + .dim { display: inline-block; margin-bottom: 4px; }
+
+/* the course: a numbered table of contents */
+.course { list-style: none; margin: 24px 0 0; padding: 0; counter-reset: ch; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
+.course li { border-top: 1px solid var(--line2); }
+.course a { display: grid; grid-template-columns: 32px minmax(0, 1fr); padding: 16px 0; text-decoration: none; }
+.course a::before { counter-increment: ch; content: counter(ch); grid-row: span 2; font: 500 14px var(--mono); color: var(--faint); }
+.course b { font: 600 18px var(--head); }
+.course span { color: var(--muted); font-size: 15px; }
+.course a:hover b { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 799px) { .course { grid-template-columns: minmax(0, 1fr); } }

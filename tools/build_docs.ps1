@@ -23,6 +23,14 @@ if (-not $Mink) { $Mink = Join-Path $repo 'target\release\mink.exe' }
 
 # The published documents, in the order they appear in the sidebar.
 $docs = @(
+    @{ id = 'learn-01'; desc = 'Install MINK, write and run a first program, read an error.'; path = 'docs/learn/01-first-program.md'; group = 'Course' },
+    @{ id = 'learn-02'; desc = 'Values, arithmetic, decisions, loops and functions.'; path = 'docs/learn/02-basics.md'; group = 'Course' },
+    @{ id = 'learn-03'; desc = 'Text, ownership, borrowing and defer: the rule that surprises people.'; path = 'docs/learn/03-memory.md'; group = 'Course' },
+    @{ id = 'learn-04'; desc = 'Arrays, structs, tuples, enums, match, generics and closures.'; path = 'docs/learn/04-data.md'; group = 'Course' },
+    @{ id = 'learn-05'; desc = 'Lists, maps, sets, your own files and the standard library.'; path = 'docs/learn/05-collections-modules.md'; group = 'Course' },
+    @{ id = 'learn-06'; desc = 'Text, maths, files, JSON, arguments, random numbers, other programs.'; path = 'docs/learn/06-standard-library.md'; group = 'Course' },
+    @{ id = 'learn-07'; desc = 'Threads, async, a web server, a database and calling Windows.'; path = 'docs/learn/07-advanced.md'; group = 'Course' },
+    @{ id = 'learn-08'; desc = 'Tools, tests, habits, what comes next and a cheat sheet.'; path = 'docs/learn/08-professional.md'; group = 'Course' },
     @{ id = 'language-basics'; desc = 'Values, functions, ownership, modules and how a program runs.'; path = 'docs/language/LANGUAGE_BASICS.md'; group = 'Language' },
     @{ id = 'type-system'; desc = 'The types MINK has and how they are checked.'; path = 'docs/language/TYPE_SYSTEM.md'; group = 'Language' },
     @{ id = 'error-system'; desc = 'Error codes and what each one means.'; path = 'docs/language/ERROR_SYSTEM.md'; group = 'Language' },

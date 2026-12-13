@@ -1,0 +1,133 @@
+<h1 id="6-everyday-work">6. Everyday work</h1>
+<p>Many library functions <strong>take</strong> the text you pass. If you need it again, give them a copy with <code>rt_str_concat(text, "")</code>.</p>
+<h2 id="text">Text</h2>
+<div class="card has-copy"><pre class="code">mod strings;
+
+fn show(value: Bool) {
+    let text = rt_str_from_bool(value);
+    rt_print_str(text);
+    rt_str_free(text);
+}
+
+fn main() {
+    let raw = rt_str_concat("  Hello, World  ", "");
+    let clean = str_trim(raw);
+    let loud = str_to_upper(rt_str_concat(clean, ""));
+    rt_print_str(clean);
+    rt_print_str(loud);
+    rt_str_free(loud);
+    let found = str_contains(clean, "World");
+    show(found.0);
+    let swapped = str_replace_all(found.1, "World", "MINK");
+    rt_print_str(swapped);
+    rt_str_free(swapped);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">Hello, World
+HELLO, WORLD
+true
+Hello, MINK
+</pre></div>
+<h2 id="math">Math</h2>
+<div class="card has-copy"><pre class="code">mod math;
+
+fn main() {
+    rt_print_int(math_pow(2, 16));
+    rt_print_int(math_isqrt(144));
+    rt_print_int(math_gcd(84, 36));
+    rt_print_int(math_clamp(120, 0, 100));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">65536
+12
+12
+100
+</pre></div>
+<h2 id="files">Files</h2>
+<p>Write, read, then remove. The text you read is yours to free.</p>
+<div class="card has-copy"><pre class="code">mod filesystem;
+
+fn show(value: Bool) {
+    let text = rt_str_from_bool(value);
+    rt_print_str(text);
+    rt_str_free(text);
+}
+
+fn main() {
+    fs_write("note.txt", "remember the milk");
+    show(fs_exists("note.txt"));
+    let body = fs_read("note.txt");
+    rt_print_str(body);
+    rt_str_free(body);
+    fs_remove_file("note.txt");
+    show(fs_exists("note.txt"));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">true
+remember the milk
+false
+</pre></div>
+<h2 id="json">JSON</h2>
+<p>The parsed document lives in a block of memory you provide, called an arena.</p>
+<div class="card has-copy"><pre class="code">mod json;
+
+fn main() {
+    let arena = rt_alloc(65536);
+    let doc = json_parse("{\"name\":\"mink\",\"workers\":4}", arena);
+    let name = json_as_str(arena, json_obj_get_val(arena, doc, 0));
+    rt_print_str(name);
+    rt_str_free(name);
+    rt_print_int(json_as_int(arena, json_obj_get_val(arena, doc, 1)));
+    rt_free(arena);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">mink
+4
+</pre></div>
+<h2 id="command-line-arguments">Command-line arguments</h2>
+<div class="card has-copy"><pre class="code">mod cli;
+
+fn main() {
+    if cli_has("--verbose") {
+        rt_print_str("verbose");
+    }
+    let out = cli_option("--out", "result.txt");
+    rt_print_str(out);
+    rt_str_free(out);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">result.txt
+</pre></div>
+<p>Try <code>mink build</code> and then <code>.\main.exe --verbose --out data.txt</code>. <code>mod cli</code> arrives with the release after</p>
+<ol>
+<li></li>
+</ol>
+<h2 id="random-numbers-and-checks">Random numbers and checks</h2>
+<p>A seed makes random numbers repeatable. <code>assert</code> stops the program when something is not true.</p>
+<div class="card has-copy"><pre class="code">mod random;
+mod assert;
+
+fn main() {
+    random_seed(7);
+    let a = random_int(1, 100);
+    random_seed(7);
+    let b = random_int(1, 100);
+    assert_eq_int(a, b);
+    rt_print_str("repeatable");
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">repeatable
+</pre></div>
+<h2 id="running-another-program">Running another program</h2>
+<div class="card has-copy"><pre class="code">mod process;
+
+fn main() {
+    let code = process_run("cmd /c echo from another program");
+    rt_print_int(code);
+    rt_print_str(process_stdout());
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">0
+from another program
+</pre></div>
+<p>Next: <a href="doc-learn-07.html">advanced MINK</a>.</p>

@@ -1,0 +1,136 @@
+<h1 id="2-values-decisions-loops-and-functions">2. Values, decisions, loops and functions</h1>
+<h2 id="values-and-names">Values and names</h2>
+<p><code>let</code> gives a value a name. A name cannot change unless you say <code>mut</code> (mutable).</p>
+<div class="card has-copy"><pre class="code">fn main() {
+    let apples = 5;
+    let mut total = apples;
+    total = total + 3;
+    total += 2;
+    rt_print_int(total);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">10
+</pre></div>
+<p>The basic types:</p>
+<div class="tablewrap"><table><thead><tr><th>Type</th><th>Holds</th><th>Example</th><th>Print with</th></tr></thead><tbody>
+<tr><td><code>Int</code></td><td>whole numbers, 64-bit</td><td><code>42</code></td><td><code>rt_print_int</code></td></tr>
+<tr><td><code>Bool</code></td><td>yes or no</td><td><code>true</code></td><td><code>rt_str_from_bool</code>, then <code>rt_print_str</code></td></tr>
+<tr><td><code>Float</code></td><td>numbers with a point</td><td><code>2.5</code></td><td><code>rt_print_float</code></td></tr>
+<tr><td><code>Str</code></td><td>text</td><td><code>"mink"</code></td><td><code>rt_print_str</code></td></tr>
+</tbody></table></div>
+<p>The compiler works out the type. You can also write it: <code>let n: Int = 3;</code>.</p>
+<h2 id="arithmetic-and-comparisons">Arithmetic and comparisons</h2>
+<div class="card has-copy"><pre class="code">fn show(value: Bool) {
+    let text = rt_str_from_bool(value);
+    rt_print_str(text);
+    rt_str_free(text);
+}
+
+fn main() {
+    rt_print_int(7 + 2 * 3);
+    rt_print_int(17 / 5);
+    rt_print_int(17 % 5);
+    show(3 &lt; 4 &amp;&amp; 4 &lt; 3);
+    show(3 &lt; 4 || 4 &lt; 3);
+    show(!true);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">13
+3
+2
+false
+true
+false
+</pre></div>
+<p><code>/</code> between whole numbers drops the remainder, and <code>%</code> gives the remainder.</p>
+<h2 id="decisions">Decisions</h2>
+<div class="card has-copy"><pre class="code">fn main() {
+    let hour = 15;
+    if hour &lt; 12 {
+        rt_print_str("morning");
+    } else if hour &lt; 18 {
+        rt_print_str("afternoon");
+    } else {
+        rt_print_str("evening");
+    }
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">afternoon
+</pre></div>
+<p><code>if</code> can also produce a value: <code>let sign = if n &lt; 0 { -1 } else { 1 };</code></p>
+<h2 id="loops">Loops</h2>
+<p><code>for</code> walks a range. <code>0..3</code> stops before 3; <code>0..=3</code> includes it. <code>while</code> repeats while something is true. <code>loop</code> repeats until <code>break</code>. <code>continue</code> skips to the next turn.</p>
+<div class="card has-copy"><pre class="code">fn main() {
+    for i in 0..3 {
+        rt_print_int(i);
+    }
+    let mut n = 10;
+    while n &gt; 7 {
+        n -= 1;
+    }
+    rt_print_int(n);
+    let mut k = 0;
+    loop {
+        k += 1;
+        if k % 2 == 0 {
+            continue;
+        }
+        if k &gt; 6 {
+            break;
+        }
+        rt_print_int(k);
+    }
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">0
+1
+2
+7
+1
+3
+5
+</pre></div>
+<h2 id="functions">Functions</h2>
+<p>A function takes values and can give one back. Write the types of parameters and of the result with <code>-&gt;</code>.</p>
+<div class="card has-copy"><pre class="code">fn square(n: Int) -&gt; Int {
+    return n * n;
+}
+
+fn biggest(a: Int, b: Int) -&gt; Int {
+    if a &gt; b {
+        return a;
+    }
+    return b;
+}
+
+fn main() {
+    rt_print_int(square(9));
+    rt_print_int(biggest(4, 11));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">81
+11
+</pre></div>
+<p>Functions can call themselves (recursion):</p>
+<div class="card has-copy"><pre class="code">fn fib(n: Int) -&gt; Int {
+    if n &lt; 2 {
+        return n;
+    }
+    return fib(n - 1) + fib(n - 2);
+}
+
+fn main() {
+    rt_print_int(fib(20));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">6765
+</pre></div>
+<h2 id="the-exit-code">The exit code</h2>
+<p><code>main</code> may return a number. <code>0</code> means success; other programs and scripts can read it.</p>
+<div class="card has-copy"><pre class="code">fn main() -&gt; Int {
+    return 0;
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain"></pre></div>
+<p>Try it yourself: print the numbers from 1 to 30, but print <code>-1</code> instead of multiples of 3.</p>
+<p>Next: <a href="doc-learn-03.html">text and memory</a>.</p>

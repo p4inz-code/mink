@@ -48,8 +48,9 @@
 <p class="unreviewed wrap">本页翻译尚未经母语者审校。欢迎帮助改进。</p>
 
 <main id="main">
-  <section class="pagehead"><div class="wrap"><h1>学习 MINK</h1><p class="lead">从安装到第一个程序、第一个错误，以及让所有人意外的那条规则。</p></div></section>
-  <section class="tight"><div class="wrap prose"><h2>1. 安装</h2><p>运行下载页面的安装程序，或使用 npm。然后打开新的终端确认安装成功。</p><div class="card"><pre class="plain">npm install -g @p4inz-code/mink
+  <section class="pagehead"><div class="wrap"><h1>学习 MINK</h1><p class="lead">从第一个程序到 MINK 进阶用法。可以学习完整课程，或看下面的简明版。</p></div></section>
+  <section class="tight"><div class="wrap"><h2>完整课程</h2><p class="sub">共八章：从第一个程序到线程、Web 服务器和调用 Windows。课程中的每个程序都经过测试。课程正文为英文。</p><ol class="course"><li><a href="../doc-learn-01.html" lang="en"><b>Your first program</b><span>Install MINK, write and run a first program, read an error.</span></a></li><li><a href="../doc-learn-02.html" lang="en"><b>Values, decisions, loops and functions</b><span>Values, arithmetic, decisions, loops and functions.</span></a></li><li><a href="../doc-learn-03.html" lang="en"><b>Text and memory</b><span>Text, ownership, borrowing and defer: the rule that surprises people.</span></a></li><li><a href="../doc-learn-04.html" lang="en"><b>Your own types</b><span>Arrays, structs, tuples, enums, match, generics and closures.</span></a></li><li><a href="../doc-learn-05.html" lang="en"><b>Collections and modules</b><span>Lists, maps, sets, your own files and the standard library.</span></a></li><li><a href="../doc-learn-06.html" lang="en"><b>Everyday work</b><span>Text, maths, files, JSON, arguments, random numbers, other programs.</span></a></li><li><a href="../doc-learn-07.html" lang="en"><b>Advanced MINK</b><span>Threads, async, a web server, a database and calling Windows.</span></a></li><li><a href="../doc-learn-08.html" lang="en"><b>Working like a professional</b><span>Tools, tests, habits, what comes next and a cheat sheet.</span></a></li></ol></div></section>
+  <section><div class="wrap prose"><h2>简明版</h2><h2>1. 安装</h2><p>运行下载页面的安装程序，或使用 npm。然后打开新的终端确认安装成功。</p><div class="card"><pre class="plain">npm install -g @p4inz-code/mink
 mink --version</pre></div><h2>2. 第一个程序</h2><p>新建 hello.mink 文件，内容如下：</p><div class="card"><pre class="code">fn square(n: Int) -&gt; Int {
     return n * n;
 }

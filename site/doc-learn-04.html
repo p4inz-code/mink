@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action https://github.com; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>4. Your own types | MINK Docs</title>
+<meta name="description" content="Arrays, structs, tuples, enums, match, generics and closures.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/doc-learn-04.html">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<link rel="preload" href="fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK"><img src="img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">Learn</a>
+      <a href="examples.html">Examples</a>
+      <a href="releases.html">Releases</a>
+      <a href="docs.html">Docs</a>
+      <a href="support.html">Support</a>
+      <a class="cta" href="download.html">Download</a>
+    </nav>
+    
+    <details class="menu">
+      <summary aria-label="Menu"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">Learn</a>
+        <a href="examples.html">Examples</a>
+        <a href="releases.html">Releases</a>
+        <a href="docs.html">Docs</a>
+        <a href="support.html">Support</a>
+        <a class="cta" href="download.html">Download</a>
+      </div>
+    </details>
+  </div>
+</header>
+<p class="unreviewed wrap"></p>
+
+<main id="main">
+  <div class="wrap docs-layout">
+    <aside class="docs-side" aria-label="Documentation">
+      <div class="search"><label class="sr" for="docsearch">Search the docs</label><input id="docsearch" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"><ul id="docresults" aria-live="polite"></ul></div>
+      <a class="docs-home" href="docs.html">All documentation</a>
+      <nav>
+<h4>Course</h4><ul>
+<li><a href="doc-learn-01.html">1. Your first program</a></li>
+<li><a href="doc-learn-02.html">2. Values, decisions, loops and functions</a></li>
+<li><a href="doc-learn-03.html">3. Text and memory</a></li>
+<li><a href="doc-learn-04.html">4. Your own types</a></li>
+<li><a href="doc-learn-05.html">5. Collections and modules</a></li>
+<li><a href="doc-learn-06.html">6. Everyday work</a></li>
+<li><a href="doc-learn-07.html">7. Advanced MINK</a></li>
+<li><a href="doc-learn-08.html">8. Working like a professional</a></li>
+</ul>
+<h4>Language</h4><ul>
+<li><a href="doc-language-basics.html">MINK Language Basics</a></li>
+<li><a href="doc-type-system.html">MINK: type system specification</a></li>
+<li><a href="doc-error-system.html">MINK: error system and diagnostics specification</a></li>
+</ul>
+<h4>Standard library</h4><ul>
+<li><a href="doc-standard-library.html">MINK Standard Library Reference</a></li>
+</ul>
+<h4>Tools</h4><ul>
+<li><a href="doc-windows-installation.html">Windows Installation and First Run</a></li>
+<li><a href="doc-vscode-extension.html">MINK for VS Code</a></li>
+<li><a href="doc-language-server.html">The MINK language server</a></li>
+<li><a href="doc-formatter.html">mink fmt</a></li>
+</ul>
+<h4>Project</h4><ul>
+<li><a href="doc-why-mink.html">Why MINK exists</a></li>
+<li><a href="doc-known-limitations.html">Known limitations and bug register</a></li>
+<li><a href="doc-positioning.html">Why choose MINK? Features, limits, and where it can win</a></li>
+<li><a href="doc-roadmap-1-1-0.html">Plan: MINK 1.1.0, the "very strong version"</a></li>
+<li><a href="doc-governance.html">MINK: governance, versioning and evolution</a></li>
+</ul>
+
+      </nav>
+    </aside>
+    <article class="docs-body prose">
+      <div class="kicker">Course</div>
+<h1 id="4-your-own-types">4. Your own types</h1>
+<h2 id="arrays">Arrays</h2>
+<p>A fixed number of values of one type. Reading outside an array stops the program instead of reading garbage.</p>
+<div class="card has-copy"><pre class="code">fn main() {
+    let mut scores = [90, 72, 85];
+    scores[1] = 75;
+    let mut sum = 0;
+    for i in 0..3 {
+        sum += scores[i];
+    }
+    rt_print_int(sum);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">250
+</pre></div>
+<h2 id="structs-values-that-belong-together">Structs: values that belong together</h2>
+<div class="card has-copy"><pre class="code">struct Point { x: Int, y: Int }
+
+fn moved(p: Point, dx: Int) -&gt; Point {
+    return Point { x: p.x + dx, y: p.y };
+}
+
+fn main() {
+    let start = Point { x: 1, y: 2 };
+    let next = moved(start, 10);
+    rt_print_int(next.x);
+    rt_print_int(next.y);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">11
+2
+</pre></div>
+<h2 id="tuples">Tuples</h2>
+<p>A few values without naming a type:</p>
+<div class="card has-copy"><pre class="code">fn divide(a: Int, b: Int) -&gt; (Int, Int) {
+    return (a / b, a % b);
+}
+
+fn main() {
+    let (quotient, remainder) = divide(17, 5);
+    rt_print_int(quotient);
+    rt_print_int(remainder);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">3
+2
+</pre></div>
+<h2 id="enums-one-of-several-shapes">Enums: one of several shapes</h2>
+<p>A variant can carry data. <code>match</code> picks the case, and the compiler checks that you covered every one.</p>
+<div class="card has-copy"><pre class="code">struct Rect { width: Int, height: Int }
+
+enum Shape {
+    Square(Int),
+    Rectangle(Rect),
+    Nothing,
+}
+
+fn area(shape: Shape) -&gt; Int {
+    return match shape {
+        Shape::Square(side) =&gt; side * side,
+        Shape::Rectangle(Rect { width, height }) =&gt; width * height,
+        Shape::Nothing =&gt; 0,
+    };
+}
+
+fn main() {
+    rt_print_int(area(Shape::Square(3)));
+    rt_print_int(area(Shape::Rectangle(Rect { width: 4, height: 5 })));
+    rt_print_int(area(Shape::Nothing));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">9
+20
+0
+</pre></div>
+<h2 id="match-on-numbers">match on numbers</h2>
+<p>Patterns can be lists, ranges, and can have a condition. <code>_</code> means anything else.</p>
+<div class="card has-copy"><pre class="code">fn name(n: Int) -&gt; Int {
+    return match n {
+        0 =&gt; 10,
+        1 | 2 =&gt; 20,
+        3..=9 =&gt; 30,
+        x if x &lt; 0 =&gt; 40,
+        _ =&gt; 50,
+    };
+}
+
+fn main() {
+    rt_print_int(name(0));
+    rt_print_int(name(2));
+    rt_print_int(name(7));
+    rt_print_int(name(-4));
+    rt_print_int(name(100));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">10
+20
+30
+40
+50
+</pre></div>
+<h2 id="generics-one-function-many-types">Generics: one function, many types</h2>
+<div class="card has-copy"><pre class="code">fn first&lt;T&gt;(a: T, b: T) -&gt; T {
+    return a;
+}
+
+fn show(value: Bool) {
+    let text = rt_str_from_bool(value);
+    rt_print_str(text);
+    rt_str_free(text);
+}
+
+fn main() {
+    rt_print_int(first(1, 2));
+    show(first(true, false));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">1
+true
+</pre></div>
+<h2 id="closures-small-functions-on-the-spot">Closures: small functions on the spot</h2>
+<div class="card has-copy"><pre class="code">fn main() {
+    let step = 10;
+    let add_step = |x: Int| x + step;
+    rt_print_int(add_step(5));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">15
+</pre></div>
+<p>Next: <a href="doc-learn-05.html">collections and modules</a>.</p>
+
+      <p class="note" style="margin-top:56px">This page is generated from <a href="https://github.com/p4inz-code/mink/blob/main/docs/learn/04-data.md">the file in the repository</a>, which is the source of truth. It follows the development version, so it can describe things that arrive after MINK 1.0.5. Found a mistake? <a href="report.html">Open an issue</a>.</p>
+    </article>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>Native Windows programs from small, readable source.</div></div>
+      <div><h4>Learn</h4><ul><li><a href="learn.html">Learn</a></li><li><a href="examples.html">Examples</a></li><li><a href="docs.html">Docs</a></li><li><a href="faq.html">FAQ</a></li><li><a href="benchmarks.html">Benchmarks</a></li></ul></div>
+      <div><h4>Project</h4><ul><li><a href="download.html">Download</a></li><li><a href="releases.html">Releases</a></li><li><a href="report.html">Report an issue</a></li><li><a href="support.html">Support</a></li><li><a href="https://github.com/p4inz-code/mink">Source on GitHub</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">Changelog</a></li></ul></div>
+      <div><h4>More by P4inz</h4><ul><li><a href="https://atharvapatil.tech">Portfolio</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Apache License 2.0</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">Notice and credit</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">Security</a></li><li><a href="brand.html">Brand</a></li></ul></div>
+    </div>
+    <div class="credit">This site is built by a MINK program. No cookies, no trackers, nothing loaded from other sites.<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a>, P4inz Interactive Labs. MINK and the MINK logo belong to their creator. Atkinson Hyperlegible Next, Familjen Grotesk, IBM Plex Mono: SIL Open Font License 1.1 (<a href="fonts/OFL-AtkinsonHyperlegibleNext.txt">1</a>, <a href="fonts/OFL-FamiljenGrotesk.txt">2</a>, <a href="fonts/OFL-IBMPlexMono.txt">3</a>).</div>
+  </div>
+</footer>
+<script src="site.js" defer></script>
+
+<script src="site.js" defer></script>
+</body>
+</html>

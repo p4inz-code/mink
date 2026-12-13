@@ -1,0 +1,94 @@
+<h1 id="5-collections-and-modules">5. Collections and modules</h1>
+<h2 id="vec-a-list-that-grows">Vec: a list that grows</h2>
+<p>A collection is a handle you must free. Operations that may move it give you the handle back, so always assign the result.</p>
+<div class="card has-copy"><pre class="code">fn main() {
+    let mut list = rt_vec_new(4);
+    for i in 1..=5 {
+        list = rt_vec_push(list, i * i);
+    }
+    rt_print_int(rt_vec_len(list));
+    rt_print_int(rt_vec_get(list, 4));
+    rt_vec_free(list);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">5
+25
+</pre></div>
+<h2 id="map-look-things-up-by-key">Map: look things up by key</h2>
+<div class="card has-copy"><pre class="code">fn show(value: Bool) {
+    let text = rt_str_from_bool(value);
+    rt_print_str(text);
+    rt_str_free(text);
+}
+
+fn main() {
+    let mut ages = rt_map_new(8);
+    ages = rt_map_insert(ages, 1, 30);
+    ages = rt_map_insert(ages, 2, 41);
+    ages = rt_map_insert(ages, 1, 31);
+    rt_print_int(rt_map_len(ages));
+    rt_print_int(rt_map_get(ages, 1));
+    show(rt_map_has(ages, 3));
+    rt_map_free(ages);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">2
+31
+false
+</pre></div>
+<h2 id="set-each-value-once">Set: each value once</h2>
+<div class="card has-copy"><pre class="code">fn show(value: Bool) {
+    let text = rt_str_from_bool(value);
+    rt_print_str(text);
+    rt_str_free(text);
+}
+
+fn main() {
+    let mut seen = rt_set_new(8);
+    seen = rt_set_insert(seen, 5);
+    seen = rt_set_insert(seen, 5);
+    seen = rt_set_insert(seen, 9);
+    rt_print_int(rt_set_len(seen));
+    show(rt_set_has(seen, 9));
+    rt_set_free(seen);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">2
+true
+</pre></div>
+<h2 id="splitting-a-program-into-files">Splitting a program into files</h2>
+<p><code>mod name;</code> loads <code>name.mink</code> from the same folder. <code>pub</code> marks what a module shows to others.</p>
+<p><code>shapes.mink</code>:</p>
+<div class="card has-copy"><pre class="code">pub fn square_area(side: Int) -&gt; Int {
+    return side * side;
+}
+</pre></div>
+<p><code>main.mink</code>, beside it:</p>
+<div class="card has-copy"><pre class="code">mod shapes;
+
+fn main() {
+    rt_print_int(shapes::square_area(6));
+    rt_print_int(square_area(2));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">36
+4
+</pre></div>
+<p>All modules share one namespace, so two modules cannot define a function with the same name. Starting with the release after 1.0.5, an item not marked <code>pub</code> in such a module cannot be named as <code>shapes::item</code>.</p>
+<h2 id="the-standard-library">The standard library</h2>
+<p>The same <code>mod</code> loads the modules that come with MINK:</p>
+<div class="tablewrap"><table><thead><tr><th>Module</th><th>For</th></tr></thead><tbody>
+<tr><td><code>strings</code></td><td>searching, cutting, trimming, replacing</td></tr>
+<tr><td><code>math</code></td><td>powers, roots, limits, greatest common divisor</td></tr>
+<tr><td><code>collections</code></td><td>more list, map and set helpers</td></tr>
+<tr><td><code>filesystem</code></td><td>files, folders, paths</td></tr>
+<tr><td><code>json</code>, <code>csv</code>, <code>encoding</code></td><td>common formats</td></tr>
+<tr><td><code>time</code>, <code>random</code></td><td>clocks and random numbers</td></tr>
+<tr><td><code>process</code>, <code>environment</code></td><td>other programs and settings</td></tr>
+<tr><td><code>threads</code>, <code>tasks</code></td><td>doing several things at once</td></tr>
+<tr><td><code>network</code>, <code>http</code>, <code>httpserver</code>, <code>tls</code></td><td>the network</td></tr>
+<tr><td><code>sqlite</code></td><td>a small database</td></tr>
+<tr><td><code>hashing</code>, <code>crypto</code>, <code>zlib</code>, <code>zip</code></td><td>hashes and compression</td></tr>
+</tbody></table></div>
+<p>Every function is listed in the standard library reference.</p>
+<p>Next: <a href="doc-learn-06.html">working with the standard library</a>.</p>

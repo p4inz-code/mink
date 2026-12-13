@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; manifest-src 'self'; form-action https://github.com; base-uri 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>2. Values, decisions, loops and functions | MINK Docs</title>
+<meta name="description" content="Values, arithmetic, decisions, loops and functions.">
+<meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://p4inz-code.github.io/mink/doc-learn-02.html">
+<link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+<link rel="preload" href="fonts/AtkinsonHyperlegibleNext-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="MINK"><img src="img/mink-logo-compact-white.svg" alt="MINK" width="120" height="32"></a>
+    <nav class="nav" aria-label="Main">
+      <a href="learn.html">Learn</a>
+      <a href="examples.html">Examples</a>
+      <a href="releases.html">Releases</a>
+      <a href="docs.html">Docs</a>
+      <a href="support.html">Support</a>
+      <a class="cta" href="download.html">Download</a>
+    </nav>
+    
+    <details class="menu">
+      <summary aria-label="Menu"><span class="bars"></span></summary>
+      <div class="panel">
+        <a href="learn.html">Learn</a>
+        <a href="examples.html">Examples</a>
+        <a href="releases.html">Releases</a>
+        <a href="docs.html">Docs</a>
+        <a href="support.html">Support</a>
+        <a class="cta" href="download.html">Download</a>
+      </div>
+    </details>
+  </div>
+</header>
+<p class="unreviewed wrap"></p>
+
+<main id="main">
+  <div class="wrap docs-layout">
+    <aside class="docs-side" aria-label="Documentation">
+      <div class="search"><label class="sr" for="docsearch">Search the docs</label><input id="docsearch" type="search" placeholder="Search the docs" autocomplete="off" spellcheck="false"><ul id="docresults" aria-live="polite"></ul></div>
+      <a class="docs-home" href="docs.html">All documentation</a>
+      <nav>
+<h4>Course</h4><ul>
+<li><a href="doc-learn-01.html">1. Your first program</a></li>
+<li><a href="doc-learn-02.html">2. Values, decisions, loops and functions</a></li>
+<li><a href="doc-learn-03.html">3. Text and memory</a></li>
+<li><a href="doc-learn-04.html">4. Your own types</a></li>
+<li><a href="doc-learn-05.html">5. Collections and modules</a></li>
+<li><a href="doc-learn-06.html">6. Everyday work</a></li>
+<li><a href="doc-learn-07.html">7. Advanced MINK</a></li>
+<li><a href="doc-learn-08.html">8. Working like a professional</a></li>
+</ul>
+<h4>Language</h4><ul>
+<li><a href="doc-language-basics.html">MINK Language Basics</a></li>
+<li><a href="doc-type-system.html">MINK: type system specification</a></li>
+<li><a href="doc-error-system.html">MINK: error system and diagnostics specification</a></li>
+</ul>
+<h4>Standard library</h4><ul>
+<li><a href="doc-standard-library.html">MINK Standard Library Reference</a></li>
+</ul>
+<h4>Tools</h4><ul>
+<li><a href="doc-windows-installation.html">Windows Installation and First Run</a></li>
+<li><a href="doc-vscode-extension.html">MINK for VS Code</a></li>
+<li><a href="doc-language-server.html">The MINK language server</a></li>
+<li><a href="doc-formatter.html">mink fmt</a></li>
+</ul>
+<h4>Project</h4><ul>
+<li><a href="doc-why-mink.html">Why MINK exists</a></li>
+<li><a href="doc-known-limitations.html">Known limitations and bug register</a></li>
+<li><a href="doc-positioning.html">Why choose MINK? Features, limits, and where it can win</a></li>
+<li><a href="doc-roadmap-1-1-0.html">Plan: MINK 1.1.0, the "very strong version"</a></li>
+<li><a href="doc-governance.html">MINK: governance, versioning and evolution</a></li>
+</ul>
+
+      </nav>
+    </aside>
+    <article class="docs-body prose">
+      <div class="kicker">Course</div>
+<h1 id="2-values-decisions-loops-and-functions">2. Values, decisions, loops and functions</h1>
+<h2 id="values-and-names">Values and names</h2>
+<p><code>let</code> gives a value a name. A name cannot change unless you say <code>mut</code> (mutable).</p>
+<div class="card has-copy"><pre class="code">fn main() {
+    let apples = 5;
+    let mut total = apples;
+    total = total + 3;
+    total += 2;
+    rt_print_int(total);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">10
+</pre></div>
+<p>The basic types:</p>
+<div class="tablewrap"><table><thead><tr><th>Type</th><th>Holds</th><th>Example</th><th>Print with</th></tr></thead><tbody>
+<tr><td><code>Int</code></td><td>whole numbers, 64-bit</td><td><code>42</code></td><td><code>rt_print_int</code></td></tr>
+<tr><td><code>Bool</code></td><td>yes or no</td><td><code>true</code></td><td><code>rt_str_from_bool</code>, then <code>rt_print_str</code></td></tr>
+<tr><td><code>Float</code></td><td>numbers with a point</td><td><code>2.5</code></td><td><code>rt_print_float</code></td></tr>
+<tr><td><code>Str</code></td><td>text</td><td><code>"mink"</code></td><td><code>rt_print_str</code></td></tr>
+</tbody></table></div>
+<p>The compiler works out the type. You can also write it: <code>let n: Int = 3;</code>.</p>
+<h2 id="arithmetic-and-comparisons">Arithmetic and comparisons</h2>
+<div class="card has-copy"><pre class="code">fn show(value: Bool) {
+    let text = rt_str_from_bool(value);
+    rt_print_str(text);
+    rt_str_free(text);
+}
+
+fn main() {
+    rt_print_int(7 + 2 * 3);
+    rt_print_int(17 / 5);
+    rt_print_int(17 % 5);
+    show(3 &lt; 4 &amp;&amp; 4 &lt; 3);
+    show(3 &lt; 4 || 4 &lt; 3);
+    show(!true);
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">13
+3
+2
+false
+true
+false
+</pre></div>
+<p><code>/</code> between whole numbers drops the remainder, and <code>%</code> gives the remainder.</p>
+<h2 id="decisions">Decisions</h2>
+<div class="card has-copy"><pre class="code">fn main() {
+    let hour = 15;
+    if hour &lt; 12 {
+        rt_print_str("morning");
+    } else if hour &lt; 18 {
+        rt_print_str("afternoon");
+    } else {
+        rt_print_str("evening");
+    }
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">afternoon
+</pre></div>
+<p><code>if</code> can also produce a value: <code>let sign = if n &lt; 0 { -1 } else { 1 };</code></p>
+<h2 id="loops">Loops</h2>
+<p><code>for</code> walks a range. <code>0..3</code> stops before 3; <code>0..=3</code> includes it. <code>while</code> repeats while something is true. <code>loop</code> repeats until <code>break</code>. <code>continue</code> skips to the next turn.</p>
+<div class="card has-copy"><pre class="code">fn main() {
+    for i in 0..3 {
+        rt_print_int(i);
+    }
+    let mut n = 10;
+    while n &gt; 7 {
+        n -= 1;
+    }
+    rt_print_int(n);
+    let mut k = 0;
+    loop {
+        k += 1;
+        if k % 2 == 0 {
+            continue;
+        }
+        if k &gt; 6 {
+            break;
+        }
+        rt_print_int(k);
+    }
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">0
+1
+2
+7
+1
+3
+5
+</pre></div>
+<h2 id="functions">Functions</h2>
+<p>A function takes values and can give one back. Write the types of parameters and of the result with <code>-&gt;</code>.</p>
+<div class="card has-copy"><pre class="code">fn square(n: Int) -&gt; Int {
+    return n * n;
+}
+
+fn biggest(a: Int, b: Int) -&gt; Int {
+    if a &gt; b {
+        return a;
+    }
+    return b;
+}
+
+fn main() {
+    rt_print_int(square(9));
+    rt_print_int(biggest(4, 11));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">81
+11
+</pre></div>
+<p>Functions can call themselves (recursion):</p>
+<div class="card has-copy"><pre class="code">fn fib(n: Int) -&gt; Int {
+    if n &lt; 2 {
+        return n;
+    }
+    return fib(n - 1) + fib(n - 2);
+}
+
+fn main() {
+    rt_print_int(fib(20));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">6765
+</pre></div>
+<h2 id="the-exit-code">The exit code</h2>
+<p><code>main</code> may return a number. <code>0</code> means success; other programs and scripts can read it.</p>
+<div class="card has-copy"><pre class="code">fn main() -&gt; Int {
+    return 0;
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain"></pre></div>
+<p>Try it yourself: print the numbers from 1 to 30, but print <code>-1</code> instead of multiples of 3.</p>
+<p>Next: <a href="doc-learn-03.html">text and memory</a>.</p>
+
+      <p class="note" style="margin-top:56px">This page is generated from <a href="https://github.com/p4inz-code/mink/blob/main/docs/learn/02-basics.md">the file in the repository</a>, which is the source of truth. It follows the development version, so it can describe things that arrive after MINK 1.0.5. Found a mistake? <a href="report.html">Open an issue</a>.</p>
+    </article>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div><img src="img/mink-logo-compact-white.svg" alt="MINK" width="110" height="30"><div>Native Windows programs from small, readable source.</div></div>
+      <div><h4>Learn</h4><ul><li><a href="learn.html">Learn</a></li><li><a href="examples.html">Examples</a></li><li><a href="docs.html">Docs</a></li><li><a href="faq.html">FAQ</a></li><li><a href="benchmarks.html">Benchmarks</a></li></ul></div>
+      <div><h4>Project</h4><ul><li><a href="download.html">Download</a></li><li><a href="releases.html">Releases</a></li><li><a href="report.html">Report an issue</a></li><li><a href="support.html">Support</a></li><li><a href="https://github.com/p4inz-code/mink">Source on GitHub</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">Changelog</a></li></ul></div>
+      <div><h4>More by P4inz</h4><ul><li><a href="https://atharvapatil.tech">Portfolio</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
+      <div><h4>Legal</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Apache License 2.0</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">Notice and credit</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">Security</a></li><li><a href="brand.html">Brand</a></li></ul></div>
+    </div>
+    <div class="credit">This site is built by a MINK program. No cookies, no trackers, nothing loaded from other sites.<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a>, P4inz Interactive Labs. MINK and the MINK logo belong to their creator. Atkinson Hyperlegible Next, Familjen Grotesk, IBM Plex Mono: SIL Open Font License 1.1 (<a href="fonts/OFL-AtkinsonHyperlegibleNext.txt">1</a>, <a href="fonts/OFL-FamiljenGrotesk.txt">2</a>, <a href="fonts/OFL-IBMPlexMono.txt">3</a>).</div>
+  </div>
+</footer>
+<script src="site.js" defer></script>
+
+<script src="site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<h1 id="8-working-like-a-professional">8. Working like a professional</h1>
+<h2 id="the-tools">The tools</h2>
+<div class="tablewrap"><table><thead><tr><th>Command</th><th>What it does</th></tr></thead><tbody>
+<tr><td><code>mink run main.mink</code></td><td>compile and run</td></tr>
+<tr><td><code>mink build main.mink</code></td><td>write <code>main.exe</code></td></tr>
+<tr><td><code>mink check main.mink</code></td><td>find mistakes without building</td></tr>
+<tr><td><code>mink test main.mink</code></td><td>run every function named <code>test_*</code></td></tr>
+<tr><td><code>mink fmt .</code></td><td>put every file under this folder in the one MINK layout</td></tr>
+<tr><td><code>mink explain E-S10</code></td><td>what an error code means</td></tr>
+<tr><td><code>mink repl</code></td><td>try things one line at a time</td></tr>
+<tr><td><code>mink lsp</code></td><td>the language server editors use</td></tr>
+</tbody></table></div>
+<h2 id="tests">Tests</h2>
+<div class="card has-copy"><pre class="code">mod assert;
+
+fn double(n: Int) -&gt; Int {
+    return n * 2;
+}
+
+fn test_double() {
+    assert_eq_int(double(4), 8);
+}
+
+fn main() {
+    rt_print_int(double(4));
+}
+</pre></div>
+<div class="card has-copy"><pre class="plain">8
+</pre></div>
+<p>Run <code>mink test main.mink</code> to run <code>test_double</code>.</p>
+<h2 id="a-larger-project">A larger project</h2>
+<p>Keep <code>main.mink</code> short and put each topic in its own file with <code>mod</code>. <code>mink init</code> writes a <code>mink.toml</code> that names the project and its dependencies; <code>mink add</code>, <code>mink install</code> and <code>mink update</code> manage them, and <code>mink env</code> keeps separate package sets.</p>
+<h2 id="habits-that-pay">Habits that pay</h2>
+<ul>
+<li>Free text where you made it, or hand it to one owner who will.</li>
+<li>Prefer <code>&amp;Str</code> parameters for functions that only read.</li>
+<li>Give every made-up number a name with <code>const</code>.</li>
+<li>Run <code>mink fmt</code> and <code>mink test</code> before you share code.</li>
+<li>When a program stops with a runtime code, <code>mink explain</code> it: the message names the line.</li>
+</ul>
+<h2 id="coming-in-the-next-release">Coming in the next release</h2>
+<p>These are in the repository and not in 1.0.5:</p>
+<ul>
+<li><strong>Windows with buttons</strong> (<code>mod ui</code>), a tray icon and popup menus, drawn by MINK itself.</li>
+<li><strong><code>mink build --debug</code></strong>, so Visual Studio or VS Code can step through your source.</li>
+<li><strong><code>mink doc</code></strong>, documentation made from your comments.</li>
+<li><strong>Package files</strong> (<code>mink pack</code>, <code>mink search</code>) and <code>mod cli</code>, <code>mod ini</code>, <code>mod winreg</code>, <code>mod clip</code>, <code>mod html</code>.</li>
+</ul>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<div class="card has-copy"><pre class="plain">let x = 1;               a value that does not change
+let mut y = 1;           a value that can
+fn f(a: Int) -&gt; Int {}   a function
+if c {} else {}          a decision
+for i in 0..n {}         a counted loop
+while c {}               a loop with a condition
+match v { p =&gt; e, }      pick a case
+struct S { a: Int }      your own record
+enum E { A, B(Int) }     one of several
+mod name;                load a file or library module
+defer { }                run when leaving the block
+&amp;x  *r                   borrow, and read through a borrow
+</pre></div>
+<p>Where next: the examples gallery, the language guide, and the standard library reference. When something is broken or unclear, open an issue from the Report page.</p>
