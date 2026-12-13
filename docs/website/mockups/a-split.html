@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MINK mockup A</title><style>
+@font-face{font-family:Atk;font-weight:400;src:url(../../../site/fonts/AtkinsonHyperlegibleNext-Regular.woff2)}
+@font-face{font-family:Atk;font-weight:600;src:url(../../../site/fonts/AtkinsonHyperlegibleNext-SemiBold.woff2)}
+@font-face{font-family:Fam;font-weight:400 700;src:url(../../../site/fonts/FamiljenGroteskwght.woff2)}
+@font-face{font-family:Plex;src:url(../../../site/fonts/ibm-plex-mono-latin-400-normal.woff2)}
+:root{--line:rgba(255,255,255,.13);--line2:rgba(255,255,255,.26);--muted:#bdbfc6;--faint:#8f9199;
+--metal:linear-gradient(180deg,#fff 0%,#d4d5db 48%,#9b9da5 100%);
+--brushed:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.02) 45%,rgba(255,255,255,.07))}
+*{box-sizing:border-box}
+html{color-scheme:dark;background:#000}
+body{margin:0;background:#000;color:#f4f4f2;font:400 17px/1.6 Atk,system-ui,sans-serif}
+a{color:inherit;text-underline-offset:4px}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.wrap{width:min(1180px,100% - 40px);margin:0 auto}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:68px;flex-wrap:wrap}
+header img{height:30px;display:block}
+nav{display:flex;flex-wrap:wrap}
+nav a{padding:12px 13px;text-decoration:none;color:var(--muted)}
+nav a:hover{color:#fff}
+h1{font:600 clamp(38px,5.2vw,68px)/1.05 Fam,sans-serif;letter-spacing:-.03em;margin:0;text-wrap:balance}
+h2{font:600 clamp(26px,3vw,36px)/1.15 Fam,sans-serif;margin:0 0 18px}
+h3{font:600 20px/1.3 Fam,sans-serif;margin:0 0 6px}
+.lead{color:var(--muted);font-size:20px;max-width:34em;margin:20px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:10px;
+border:1px solid var(--line2);background:var(--brushed);font-weight:600;text-decoration:none}
+.metal{background:var(--metal);color:#000;border-color:#fff;box-shadow:inset 0 1px 0 #fff,0 14px 34px rgba(255,255,255,.13)}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.fine{color:var(--faint);font-size:15px;margin:16px 0 0}
+.panel{border:1px solid var(--line2);border-radius:8px;background:var(--brushed);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 30px 60px rgba(0,0,0,.6);overflow:hidden;min-width:0}
+.tabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.tabs button{font:inherit;font-size:15px;background:none;border:0;border-bottom:2px solid transparent;color:var(--faint);padding:12px 16px;cursor:pointer}
+.tabs button[aria-selected=true]{color:#fff;border-bottom-color:#fff}
+pre{margin:0;font:14px/1.65 Plex,ui-monospace,monospace;overflow:auto}
+.src{padding:18px 20px;height:330px}
+.out{padding:14px 20px;border-top:1px solid var(--line);background:rgba(0,0,0,.55);white-space:pre-wrap;word-break:break-all;min-height:104px}
+.out b{display:block;color:var(--faint);font-weight:400}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 8px 8px 20px;border-top:1px solid var(--line);color:var(--faint);font-size:14px}
+.copy{font:inherit;font-size:14px;color:#fff;background:var(--brushed);border:1px solid var(--line2);border-radius:7px;padding:7px 14px;cursor:pointer}
+section{padding:64px 0;border-top:1px solid var(--line)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
+.three p{color:var(--muted);margin:0}
+footer{border-top:1px solid var(--line);padding:28px 0 60px;color:var(--faint);font-size:15px}
+footer a{margin-right:18px;display:inline-block;padding:6px 0}
+@media(max-width:860px){.three,.split{grid-template-columns:1fr!important}.src{height:280px}}
+</style></head><body>
+<header><div class="wrap"><a href="#"><img src="../../../site/img/mink-logo-compact-white.svg" alt="MINK"></a>
+<nav aria-label="Main"><a href="../../../site/learn.html">Learn</a><a href="../../../site/docs.html">Docs</a><a href="../../../site/download.html">Download</a><a href="../../../site/examples.html">Examples</a><a href="https://github.com/p4inz-code/mink/issues/new">Report an issue</a></nav></div></header>
+<main><div class="wrap split" style="display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:56px;align-items:center;padding:72px 0 80px">
+<div><h1>Native Windows programs from small, readable source.</h1>
+<p class="lead">MINK is a free, open-source programming language. It compiles your code to one .exe that runs without installing anything else.</p>
+<div class="actions" style="flex-direction:column;align-items:stretch;max-width:380px">
+<a class="btn metal" href="../../../site/download.html">Get MINK 1.0.5</a><a class="btn" href="../../../site/learn.html">Learn MINK</a></div>
+<p class="fine">Version 1.0.5, released 22 November 2026. Windows 10 and newer, 64-bit.</p></div>
+<div class="panel" data-box data-tabs><div class="tabs" role="tablist"><button role="tab" aria-selected="true">Hello</button><button role="tab" aria-selected="false">Read JSON</button><button role="tab" aria-selected="false">Hash and compress</button></div><div role="tabpanel"><pre class="src" tabindex="0" data-src>fn square(n: Int) -&gt; Int {
+    return n * n;
+}
+
+fn main() {
+    let mut total = 0;
+    for i in 1..6 {
+        total = total + square(i);
+    }
+    rt_print_int(total);
+}</pre><pre class="out"><b>Output of hello.mink with MINK 1.0.5</b>55</pre></div><div role="tabpanel" hidden><pre class="src" tabindex="0" data-src>// Configuration: read a JSON document and print what it says.
+mod json;
+
+fn main() -&gt; Int {
+    let arena = rt_alloc(65536);
+    let v = json_parse("{\"name\":\"mink\",\"workers\":4,\"debug\":true}", arena);
+    if v == 0 {
+        rt_print_str("bad json");
+        return 1;
+    }
+    let name = json_as_str(arena, json_obj_get_val(arena, v, 0));
+    rt_print_str(name);
+    rt_str_free(name);
+    rt_print_int(json_as_int(arena, json_obj_get_val(arena, v, 1)));
+    let out = json_to_str(arena, v);
+    rt_print_str(out);
+    rt_str_free(out);
+    rt_free(arena);
+    return 0;
+}</pre><pre class="out"><b>Output of json_config/main.mink with MINK 1.0.5</b>mink
+4
+{"name":"mink","workers":4,"debug":true}</pre></div><div role="tabpanel" hidden><pre class="src" tabindex="0" data-src>// Security and storage: a SHA-256 digest (printed as hex) and the size of a compressed buffer.
+mod hashing;
+mod zlib;
+
+fn main() -&gt; Int {
+    let hex = hash_sha256("mink");
+    rt_print_str(hex);
+    rt_str_free(hex);
+    let packed = zlib_compress("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", 6);
+    rt_print_int(rt_str_len(packed));
+    rt_str_free(packed);
+    return 0;
+}</pre><pre class="out"><b>Output of hash_and_compress/main.mink with MINK 1.0.5</b>7116c83efd0dd269877f09e287c25fda77c7fb112ad1a861e14b9dd4670f36d0
+11</pre></div><div class="foot"><span>MINK source</span><button class="copy" data-copy>Copy</button></div></div></div><section><div class="wrap three">
+<div><h3>One .exe, nothing to install with it</h3><p>The compiler writes the Windows program itself. No linker to set up and no runtime to ship.</p></div>
+<div><h3>Errors that explain themselves</h3><p>Each error has a code and a location. Run <code>mink explain</code> with the code to read what it means.</p></div>
+<div><h3>Honest about its age</h3><p>MINK runs on Windows 10 and newer only. You free memory by hand, and the files are not code-signed yet. <a href="../../../site/faq.html">Questions and limits</a></p></div>
+</div></section></main>
+<footer><div class="wrap"><a href="https://github.com/p4inz-code/mink">Source on GitHub</a><a href="https://github.com/p4inz-code/mink/releases">All releases</a><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Apache License 2.0</a>
+<div>Made by Atharva Patil, P4inz Interactive Labs. No cookies, no trackers.</div></div></footer>
+<script>
+for (const box of document.querySelectorAll('[data-tabs]')) {
+  const tabs = [...box.querySelectorAll('[role=tab]')], panes = [...box.querySelectorAll('[role=tabpanel]')];
+  tabs.forEach((t, i) => t.addEventListener('click', () => {
+    tabs.forEach((x, j) => x.setAttribute('aria-selected', i === j));
+    panes.forEach((p, j) => p.hidden = i !== j);
+  }));
+}
+for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', async () => {
+  const from = b.closest('[data-box]');
+  const el = [...from.querySelectorAll('[data-src]')].find(e => !e.closest('[hidden]'));
+  try { await navigator.clipboard.writeText(el.textContent); b.textContent = 'Copied'; }
+  catch (e) { b.textContent = 'Press Ctrl+C'; getSelection().selectAllChildren(el); }
+  setTimeout(() => b.textContent = 'Copy', 1600);
+});
+</script></body></html>

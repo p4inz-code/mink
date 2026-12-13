@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MINK mockup C</title><style>
+@font-face{font-family:Atk;font-weight:400;src:url(../../../site/fonts/AtkinsonHyperlegibleNext-Regular.woff2)}
+@font-face{font-family:Atk;font-weight:600;src:url(../../../site/fonts/AtkinsonHyperlegibleNext-SemiBold.woff2)}
+@font-face{font-family:Fam;font-weight:400 700;src:url(../../../site/fonts/FamiljenGroteskwght.woff2)}
+@font-face{font-family:Plex;src:url(../../../site/fonts/ibm-plex-mono-latin-400-normal.woff2)}
+:root{--line:rgba(255,255,255,.13);--line2:rgba(255,255,255,.26);--muted:#bdbfc6;--faint:#8f9199;
+--metal:linear-gradient(180deg,#fff 0%,#d4d5db 48%,#9b9da5 100%);
+--brushed:linear-gradient(145deg,rgba(255,255,255,.12),rgba(255,255,255,.02) 45%,rgba(255,255,255,.07))}
+*{box-sizing:border-box}
+html{color-scheme:dark;background:#000}
+body{margin:0;background:#000;color:#f4f4f2;font:400 17px/1.6 Atk,system-ui,sans-serif}
+a{color:inherit;text-underline-offset:4px}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.wrap{width:min(1180px,100% - 40px);margin:0 auto}
+header{border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:68px;flex-wrap:wrap}
+header img{height:30px;display:block}
+nav{display:flex;flex-wrap:wrap}
+nav a{padding:12px 13px;text-decoration:none;color:var(--muted)}
+nav a:hover{color:#fff}
+h1{font:600 clamp(38px,5.2vw,68px)/1.05 Fam,sans-serif;letter-spacing:-.03em;margin:0;text-wrap:balance}
+h2{font:600 clamp(26px,3vw,36px)/1.15 Fam,sans-serif;margin:0 0 18px}
+h3{font:600 20px/1.3 Fam,sans-serif;margin:0 0 6px}
+.lead{color:var(--muted);font-size:20px;max-width:34em;margin:20px 0 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:10px;
+border:1px solid var(--line2);background:var(--brushed);font-weight:600;text-decoration:none}
+.metal{background:var(--metal);color:#000;border-color:#fff;box-shadow:inset 0 1px 0 #fff,0 14px 34px rgba(255,255,255,.13)}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.fine{color:var(--faint);font-size:15px;margin:16px 0 0}
+.panel{border:1px solid var(--line2);border-radius:8px;background:var(--brushed);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 30px 60px rgba(0,0,0,.6);overflow:hidden;min-width:0}
+.tabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.tabs button{font:inherit;font-size:15px;background:none;border:0;border-bottom:2px solid transparent;color:var(--faint);padding:12px 16px;cursor:pointer}
+.tabs button[aria-selected=true]{color:#fff;border-bottom-color:#fff}
+pre{margin:0;font:14px/1.65 Plex,ui-monospace,monospace;overflow:auto}
+.src{padding:18px 20px;height:330px}
+.out{padding:14px 20px;border-top:1px solid var(--line);background:rgba(0,0,0,.55);white-space:pre-wrap;word-break:break-all;min-height:104px}
+.out b{display:block;color:var(--faint);font-weight:400}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 8px 8px 20px;border-top:1px solid var(--line);color:var(--faint);font-size:14px}
+.copy{font:inherit;font-size:14px;color:#fff;background:var(--brushed);border:1px solid var(--line2);border-radius:7px;padding:7px 14px;cursor:pointer}
+section{padding:64px 0;border-top:1px solid var(--line)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
+.three p{color:var(--muted);margin:0}
+footer{border-top:1px solid var(--line);padding:28px 0 60px;color:var(--faint);font-size:15px}
+footer a{margin-right:18px;display:inline-block;padding:6px 0}
+@media(max-width:860px){.three,.split{grid-template-columns:1fr!important}.src{height:280px}}
+</style></head><body>
+<header><div class="wrap"><a href="#"><img src="../../../site/img/mink-logo-compact-white.svg" alt="MINK"></a>
+<nav aria-label="Main"><a href="../../../site/learn.html">Learn</a><a href="../../../site/docs.html">Docs</a><a href="../../../site/download.html">Download</a><a href="../../../site/examples.html">Examples</a><a href="https://github.com/p4inz-code/mink/issues/new">Report an issue</a></nav></div></header>
+<main><div class="wrap" style="padding:68px 0 72px">
+<div style="max-width:800px"><h1>Write it. Build it. Send one file.</h1>
+<p class="lead">MINK turns this program into a real Windows .exe, without a linker or a runtime.</p>
+<div class="actions"><a class="btn metal" href="../../../site/download.html">Get MINK 1.0.5</a><a class="btn" href="../../../site/learn.html">Learn MINK</a></div></div>
+<div class="split" style="display:grid;grid-template-columns:1fr 1.25fr .7fr;gap:14px;margin-top:52px;align-items:stretch">
+<div class="panel"><div class="tabs" style="padding:12px 18px">1. hello.mink</div><pre class="src" style="height:auto">fn square(n: Int) -&gt; Int {
+    return n * n;
+}
+
+fn main() {
+    let mut total = 0;
+    for i in 1..6 {
+        total = total + square(i);
+    }
+    rt_print_int(total);
+}</pre></div>
+<div class="panel"><div class="tabs" style="padding:12px 18px">2. mink build writes hello.exe, 74,240 bytes</div><div style="padding:18px;font-size:11.5px;color:var(--muted)"><pre style="font-size:11px" class="hex" aria-hidden="true">0000  4d 5a 00 00 00 00 00 00 00 00 00 00 00 00 00 00  MZ..............
+0010  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  ................
+0020  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  ................
+0030  00 00 00 00 00 00 00 00 00 00 00 00 80 00 00 00  ................
+0040  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  ................
+0050  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  ................
+0060  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  ................
+0070  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  ................
+0080  50 45 00 00 64 86 05 00 00 00 00 00 00 00 00 00  PE..d...........
+0090  00 00 00 00 f0 00 22 00 0b 02 00 00 00 c6 00 00  ......".........
+00a0  00 58 00 00 00 bc 41 00 00 10 00 00 00 10 00 00  .X....A.........
+00b0  00 00 00 40 01 00 00 00 00 10 00 00 00 02 00 00  ...@............</pre></div>
+<p class="fine" style="padding:0 18px 16px">The first 192 bytes of the file, built from the program on the left.</p></div>
+<div class="panel"><div class="tabs" style="padding:12px 18px">3. Run it</div><pre class="src" style="height:auto">PS&gt; .\hello.exe
+55</pre></div></div></div><section><div class="wrap three">
+<div><h3>One .exe, nothing to install with it</h3><p>The compiler writes the Windows program itself. No linker to set up and no runtime to ship.</p></div>
+<div><h3>Errors that explain themselves</h3><p>Each error has a code and a location. Run <code>mink explain</code> with the code to read what it means.</p></div>
+<div><h3>Honest about its age</h3><p>MINK runs on Windows 10 and newer only. You free memory by hand, and the files are not code-signed yet. <a href="../../../site/faq.html">Questions and limits</a></p></div>
+</div></section></main>
+<footer><div class="wrap"><a href="https://github.com/p4inz-code/mink">Source on GitHub</a><a href="https://github.com/p4inz-code/mink/releases">All releases</a><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Apache License 2.0</a>
+<div>Made by Atharva Patil, P4inz Interactive Labs. No cookies, no trackers.</div></div></footer>
+<script>
+for (const box of document.querySelectorAll('[data-tabs]')) {
+  const tabs = [...box.querySelectorAll('[role=tab]')], panes = [...box.querySelectorAll('[role=tabpanel]')];
+  tabs.forEach((t, i) => t.addEventListener('click', () => {
+    tabs.forEach((x, j) => x.setAttribute('aria-selected', i === j));
+    panes.forEach((p, j) => p.hidden = i !== j);
+  }));
+}
+for (const b of document.querySelectorAll('[data-copy]')) b.addEventListener('click', async () => {
+  const from = b.closest('[data-box]');
+  const el = [...from.querySelectorAll('[data-src]')].find(e => !e.closest('[hidden]'));
+  try { await navigator.clipboard.writeText(el.textContent); b.textContent = 'Copied'; }
+  catch (e) { b.textContent = 'Press Ctrl+C'; getSelection().selectAllChildren(el); }
+  setTimeout(() => b.textContent = 'Copy', 1600);
+});
+</script></body></html>
