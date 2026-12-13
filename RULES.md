@@ -1,7 +1,8 @@
 # Working rules for MINK
 
 These rules apply to everyone who changes this repository, including AI assistants working for the owner.
-They are the owner's standing decisions, kept in one place.
+They add the MINK-specific rules to [P4INZ_RULES.md](P4INZ_RULES.md), the p4inz-code standing rules, which win if
+the two ever disagree. Do not edit `P4INZ_RULES.md`.
 
 ## Activity and pushing (owner's rule, 2026-12-13)
 
@@ -15,8 +16,10 @@ So:
    at every milestone. When a stage's gate is true, fast-forward `main` to it and push.
 3. **Activity must be real.** No empty commits, no padding, no fake issues or pull requests. The score is meant to
    show the work, so the work has to be there. Prefer many small, honest commits over one large one.
-4. **Releases are separate from pushing.** Pushing to a branch or `main` is automatic under these rules. Cutting a
-   release, publishing to npm, or announcing anything still needs the owner's say-so.
+4. **Releases are separate from pushing.** Rule 9 of `P4INZ_RULES.md` says a push to `main` needs the owner's word.
+   The owner gave it on 2026-12-13 for milestone pushes and for stage-end merges to `main`, until told to stop.
+   Cutting a release, a version tag, publishing to npm or announcing anything still needs the owner's say-so
+   each time.
 
 ## Safety rules learned the hard way
 
