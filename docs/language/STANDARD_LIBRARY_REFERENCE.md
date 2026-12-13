@@ -641,6 +641,8 @@ hardware library calls. Accuracy was not measured beyond the values above.
 | `time_strptime(s, fmt) -> (Int, Bool)` | Parsed timestamp and success flag; consumes both strings | EXEC |
 | `time_epoch(y, mo, d, h, mi, s) -> Int` | Build a UTC timestamp | EXEC |
 | `time_add(ts, seconds) -> Int`, `time_diff(a, b) -> Int` | Arithmetic | SOURCE |
+| `time_zone_offset() -> Int` | How far the PC's time zone is ahead of UTC right now, in seconds (3600 for UTC+1), daylight saving included; 0 when Windows cannot say (1.1) | EXEC |
+| `time_local(ts) -> Int` | `ts` shifted to local time, so `time_hour(time_local(ts))` reads the local clock; do not shift twice (1.1) | EXEC |
 | Name helpers | `time_month_name/abbr`, `time_weekday_name/abbr` | SOURCE |
 
 Verified: `time_epoch(2026, 11, 5, 12, 30, 45)` = `1793881845`, and

@@ -640,3 +640,61 @@ fn time_strptime(s: Str, fmt: Str) -> (Int, Bool) {
     rt_str_free(fmt);
     return (epoch, ok);
 }
+
+// ---- Local time zone (MINK 1.1) ----------------------------------------------------------------------------
+
+// A 32-bit signed number from the low or high half of a word read as little-endian.
+fn _time_i32(word: Int, high: Bool) -> Int {
+    let mut value = word % 4294967296;
+    if value < 0 {
+        value = value + 4294967296;
+    }
+    if high {
+        value = (word / 4294967296) % 4294967296;
+        if value < 0 {
+            value = value + 4294967296;
+        }
+    }
+    if value >= 2147483648 {
+        value = value - 4294967296;
+    }
+    return value;
+}
+
+// How far the PC's time zone is ahead of UTC right now, in seconds (3600 for UTC+1, -18000 for UTC-5). Daylight saving
+// time is included while it is in force. Returns 0 when Windows cannot say.
+fn time_zone_offset() -> Int {
+    let kern = rt_sys_load_lib("kernel32.dll");
+    let info = rt_alloc(184);
+    let mut i = 0;
+    while i < 23 {
+        rt_mem_store(info + i * 8, 0);
+        i = i + 1;
+    }
+    let argv = rt_alloc(32);
+    rt_mem_store(argv, rt_ptr_to_int(info));
+    rt_mem_store(argv + 8, 0);
+    rt_mem_store(argv + 16, 0);
+    rt_mem_store(argv + 24, 0);
+    // The result is 0 (unknown), 1 (standard time) or 2 (daylight time); 0xFFFFFFFF is an error.
+    let state = rt_sys_call(rt_sys_get_proc(kern, "GetTimeZoneInformation"), argv, 1) % 4294967296;
+    let mut offset = 0;
+    if state == 1 || state == 2 || state == 0 {
+        // TIME_ZONE_INFORMATION: Bias at byte 0, StandardBias at byte 84, DaylightBias at byte 168 (minutes, UTC = local + bias).
+        let bias = _time_i32(rt_mem_load(info), false);
+        let mut extra = _time_i32(rt_mem_load(info + 80), true);
+        if state == 2 {
+            extra = _time_i32(rt_mem_load(info + 168), false);
+        }
+        offset = 0 - (bias + extra) * 60;
+    }
+    rt_free(argv);
+    rt_free(info);
+    return offset;
+}
+
+// The same moment as a Unix timestamp shifted to the PC's local time, so `time_hour(time_local(ts))` and the other
+// readers give local clock values. Do not shift a timestamp twice.
+fn time_local(ts: Int) -> Int {
+    return ts + time_zone_offset();
+}

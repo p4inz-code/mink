@@ -27,6 +27,8 @@ All notable changes to MINK. The newest release is first.
   `examples/registry`.
 - **`mink doc`.** Writes plain HTML pages from the `///` comments above declarations, with signatures and no scripts;
   `--check` fails when a public function has no comment. See `docs/toolchain/DOC_COMMAND.md`.
+- **Local time.** `time_zone_offset()` (seconds ahead of UTC, daylight saving included) and `time_local(ts)` in
+  `mod time`. Example: `examples/time_zone`.
 
 ### Changed
 - **Less manual memory for strings.** A function that only reads a string can take `&Str`, and the runtime intrinsics

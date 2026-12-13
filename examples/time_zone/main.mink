@@ -1,0 +1,11 @@
+// Prints the PC's offset from UTC in seconds, and the local hour and minute, using `mod time`.
+mod time;
+
+fn main() -> Int {
+    let now = time_now();
+    rt_print_int(time_zone_offset());
+    let local = time_local(now);
+    rt_print_int(time_hour(local));
+    rt_print_int(time_minute(local));
+    return 0;
+}
