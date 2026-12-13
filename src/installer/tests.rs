@@ -1480,3 +1480,69 @@ fn the_change_api_only_changes_the_install_it_was_opened_for() {
     running.handle.join().unwrap();
     let _ = fs::remove_dir_all(work);
 }
+
+#[test]
+fn the_removal_report_matches_what_is_really_left_on_disk() {
+    let work = scratch("report");
+    let payload = make_payload(&work, "1.0.5");
+    let root = work.join("MINK");
+    let host = FakeHost::default();
+    flow::perform_install(&payload, &request(&root, Choices::defaults()), &host, &mut Quiet).unwrap();
+    fs::write(root.join("my-notes.txt"), "mine").unwrap();
+    let layout = Layout::new(&root);
+    let versions_before = engine::list_versions(&layout);
+    assert_eq!(versions_before, vec!["1.0.5".to_string()]);
+
+    let report = flow::perform_uninstall_report(&root, &host, &mut Quiet).unwrap();
+    assert!(report.deleted.iter().any(|d| d.starts_with("MINK 1.0.5: 5 files")), "{:?}", report.deleted);
+    assert!(report.deleted.iter().any(|d| d.contains("launcher")));
+    assert!(report.deleted.iter().any(|d| d.contains(".mink file type")));
+    assert!(report.deleted.iter().any(|d| d.contains("PATH")), "Setup added the PATH entry, so it is reported as removed");
+    assert!(report.deleted.iter().any(|d| d.contains("Apps & features")));
+    assert!(report.kept.iter().any(|k| k.contains("my-notes.txt")), "{:?}", report.kept);
+
+    // Everything the report calls deleted is really gone, and what it calls kept is really there.
+    assert!(!layout.versions_dir().exists() && !layout.kit_dir().exists() && !layout.shim().exists() && !layout.record_path().exists());
+    assert!(root.join("my-notes.txt").is_file());
+    let left: Vec<_> = fs::read_dir(&root).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect();
+    assert_eq!(left, vec!["my-notes.txt".to_string()]);
+    let _ = fs::remove_dir_all(work);
+}
+
+#[test]
+fn a_path_entry_setup_did_not_add_is_reported_as_kept() {
+    let work = scratch("report_path");
+    let payload = make_payload(&work, "1.0.5");
+    let root = work.join("MINK");
+    let host = FakeHost { script_text: "is already on your PATH".to_string(), ..FakeHost::default() };
+    flow::perform_install(&payload, &request(&root, Choices::defaults()), &host, &mut Quiet).unwrap();
+    let report = flow::perform_uninstall_report(&root, &host, &mut Quiet).unwrap();
+    assert!(report.kept.iter().any(|k| k.starts_with("Your PATH")), "{:?}", report.kept);
+    assert!(!report.deleted.iter().any(|d| d.contains("PATH")));
+    let _ = fs::remove_dir_all(work);
+}
+
+#[test]
+fn the_removal_report_reaches_the_window() {
+    let (work, root, payload, host) = installed_sim("api_report");
+    let running = start_server_with(Arc::new(host), Some(payload), root.clone());
+    let p = running.port;
+    assert_eq!(http(p, "POST", "/api/uninstall", &api(&running), "{}").status, 200);
+    let mut summary = None;
+    for _ in 0..100 {
+        let progress = json::parse(&http(p, "GET", "/api/progress", &api(&running), "").body).unwrap();
+        if progress.get("state").and_then(|v| v.as_str()) == Some("done") {
+            summary = progress.get("summary").cloned();
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    let summary = summary.expect("the removal finished with a report");
+    let Some(Value::List(deleted)) = summary.get("deleted") else { panic!("no deleted list") };
+    let Some(Value::List(kept)) = summary.get("kept") else { panic!("no kept list") };
+    assert!(deleted.len() >= 4 && !kept.is_empty());
+    assert!(!root.exists() || fs::read_dir(&root).unwrap().next().is_none());
+    http(p, "POST", "/api/finish", &api(&running), "{}");
+    running.handle.join().unwrap();
+    let _ = fs::remove_dir_all(work);
+}

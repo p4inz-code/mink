@@ -187,3 +187,89 @@ pub fn perform_uninstall(
     engine::uninstall(&layout, &mut Scaled(progress))?;
     Ok(warnings)
 }
+
+/// What a removal did, in words a person can read: what was deleted and what was left alone.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct RemovalReport {
+    /// Things that did not work but did not stop the removal.
+    pub warnings: Vec<String>,
+    /// What was deleted or undone.
+    pub deleted: Vec<String>,
+    /// What was left alone, and why.
+    pub kept: Vec<String>,
+}
+
+fn tree_stats(dir: &Path) -> (u64, u64) {
+    let mut files = 0u64;
+    let mut bytes = 0u64;
+    let Ok(entries) = fs::read_dir(dir) else { return (0, 0) };
+    for entry in entries.flatten() {
+        let Ok(meta) = entry.metadata() else { continue };
+        if meta.is_dir() {
+            let (f, b) = tree_stats(&entry.path());
+            files += f;
+            bytes += b;
+        } else {
+            files += 1;
+            bytes += meta.len();
+        }
+    }
+    (files, bytes)
+}
+
+fn human_size(bytes: u64) -> String {
+    if bytes >= 1024 * 1024 {
+        format!("{:.1} MB", bytes as f64 / (1024.0 * 1024.0))
+    } else {
+        format!("{} KB", bytes.div_ceil(1024))
+    }
+}
+
+/// Removes an install like [`perform_uninstall`] and says exactly what went and what stayed.
+pub fn perform_uninstall_report(
+    root: &Path,
+    host: &dyn Host,
+    progress: &mut dyn Progress,
+) -> Result<RemovalReport, InstallError> {
+    let layout = Layout::new(root);
+    let record = Record::read(&layout.record_path());
+    let mut deleted = Vec::new();
+    for version in engine::list_versions(&layout) {
+        let (files, bytes) = tree_stats(&layout.version_dir(&version));
+        deleted.push(format!("MINK {version}: {files} files, {}", human_size(bytes)));
+    }
+    let (kit_files, _) = tree_stats(&layout.kit_dir());
+    if kit_files > 0 {
+        deleted.push(format!("The Windows kit: {kit_files} files (icons, the file-type script, the new-file template)"));
+    }
+    if layout.shim().is_file() {
+        deleted.push("The launcher, bin\\mink.exe".to_string());
+    }
+    deleted.push("The install record and the default-version note".to_string());
+
+    let warnings = perform_uninstall(root, host, progress)?;
+    let failed = |what: &str| warnings.iter().any(|w| w.contains(what));
+    let mut kept = Vec::new();
+
+    if !failed("file type was not removed") {
+        deleted.push("The .mink file type: icon, right-click entries, New menu, preview and Default apps entry".to_string());
+    }
+    let path_added = record.as_ref().is_some_and(|r| r.path_added);
+    if path_added && !failed("PATH was not changed") {
+        deleted.push("MINK's folder on your PATH".to_string());
+    } else if !path_added {
+        kept.push("Your PATH, because Setup did not add MINK's folder to it (it was there already, or was never added)".to_string());
+    }
+    if !failed("Apps & features entry was not removed") {
+        deleted.push("The Apps & features entry".to_string());
+    }
+
+    if let Ok(entries) = fs::read_dir(root) {
+        let names: Vec<String> = entries.flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect();
+        if !names.is_empty() {
+            kept.push(format!("{} was left because it holds files Setup did not make: {}", root.display(), names.join(", ")));
+        }
+    }
+    kept.push("Your own programs and .mink files were not touched".to_string());
+    Ok(RemovalReport { warnings, deleted, kept })
+}

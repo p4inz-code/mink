@@ -233,7 +233,7 @@
     }
     lines.push(h('div', { class: 'spacer' }));
     const actions = [button('Cancel', closeWindow)];
-    if (state.existing) actions.push(button('Check this install', () => doctor()));
+    if (state.existing) actions.push(button('Change, repair or remove', () => maintenance()));
     actions.push(button('Continue', license, 'primary'));
     lines.push(h('div', { class: 'footer' }, ...actions));
     show('welcome', INSTALL_STEPS, 0, lines, 'Everything is installed under one folder in your profile.');
@@ -466,7 +466,7 @@
   }
 
   // ---------------------------------------------------------------- uninstall screens
-  function confirmRemove() {
+  function confirmRemove(fromMaintenance) {
     show('remove', REMOVE_STEPS, 0, [
       h('h1', { text: 'Remove MINK ' + state.version }),
       h('p', { class: 'strong', text: 'This removes MINK and what Setup added for it:' }),
@@ -476,7 +476,7 @@
         h('p', { text: '• MINK from your PATH, if Setup added it' })),
       h('p', { text: 'Your own programs and .mink files are not touched.' }),
       h('div', { class: 'spacer' }),
-      h('div', { class: 'footer' }, button('Cancel', closeWindow), button('Remove', removeNow, 'primary')),
+      h('div', { class: 'footer' }, button('Cancel', fromMaintenance === true ? () => maintenance() : closeWindow), button('Remove', removeNow, 'primary')),
     ]);
   }
 
@@ -509,6 +509,10 @@
         if (p.warnings && p.warnings.length) {
           children.push(h('div', { class: 'notice' }, h('span', { text: 'A few things need a look:' }), h('ul', {}, ...p.warnings.map((w) => h('li', { text: w })))));
         }
+        if (p.summary) {
+          children.push(h('h2', { class: 'dgroup', text: 'Removed' }), h('ul', { class: 'points' }, ...p.summary.deleted.map((d) => h('li', { text: d }))));
+          children.push(h('h2', { class: 'dgroup', text: 'Left alone' }), h('ul', { class: 'points' }, ...p.summary.kept.map((d) => h('li', { text: d }))));
+        }
         children.push(h('div', { class: 'spacer' }), h('div', { class: 'footer' }, button('Close', closeWindow, 'primary')));
         show('removed', REMOVE_STEPS, 3, children);
         return;
@@ -516,6 +520,67 @@
       if (p.state === 'error') { busy = false; failed(p.error); return; }
       pollRemoval();
     }, 200);
+  }
+
+  // ---------------------------------------------------------------- maintenance
+  function maintenance(message) {
+    if (typeof message !== 'string') message = '';
+    const existing = state.existing;
+    const now = Object.assign({}, existing.choices || {});
+    const rows = [
+      ['fileType', 'Give .mink files the MINK icon and name'],
+      ['contextMenu', 'Right-click entries: Run, Check, Build, Edit'],
+      ['newMenu', 'New > MINK Source File'],
+      ['preview', 'Preview pane and search for .mink files'],
+      ['defaultApps', 'List MINK under Settings > Apps > Default apps'],
+      ['addToPath', 'Add MINK to your PATH'],
+    ];
+    const needsFileType = new Set(['contextMenu', 'newMenu', 'preview', 'defaultApps']);
+    const boxes = new Map();
+    const sync = () => {
+      for (const [key, el] of boxes) {
+        el.setAttribute('aria-disabled', String(needsFileType.has(key) && !now.fileType));
+        el.setAttribute('aria-checked', String(!!now[key] && !(needsFileType.has(key) && !now.fileType)));
+      }
+    };
+    const group = h('div', { class: 'group' });
+    for (const [key, label] of rows) {
+      const el = checkbox(label, '', !!now[key], (v) => { now[key] = v; sync(); });
+      boxes.set(key, el);
+      group.append(el);
+    }
+    const apply = async () => {
+      try {
+        const body = Object.assign({ dir: existing.dir, editor: now.editor || '' }, {
+          fileType: !!now.fileType, contextMenu: !!now.fileType && !!now.contextMenu, newMenu: !!now.fileType && !!now.newMenu,
+          preview: !!now.fileType && !!now.preview, defaultApps: !!now.fileType && !!now.defaultApps, addToPath: !!now.addToPath,
+        });
+        const result = await call('/api/change', body);
+        state = await call('/api/state');
+        maintenance(result.done.join(' '));
+      } catch (error) {
+        maintenance('Not changed: ' + error.message);
+      }
+    };
+    const children = [
+      h('h1', { text: 'MINK ' + existing.version + ' is installed' }),
+      h('p', { class: 'strong', text: 'In ' + existing.dir }),
+    ];
+    if (message) children.push(h('div', { class: 'notice' }, h('span', { text: message })));
+    children.push(
+      h('h2', { class: 'dgroup', text: 'Change what Setup set up' }),
+      group,
+      h('div', { class: 'quick' }, button('Apply changes', apply, 'small')),
+      h('h2', { class: 'dgroup', text: 'Look after the install' }),
+      h('div', { class: 'quick' },
+        button('Check this install', () => doctor(), 'small'),
+        button('Reinstall ' + state.version + ' from the setup files', license, 'small'),
+        button('Remove MINK', () => confirmRemove(true), 'small')),
+      h('div', { class: 'spacer' }),
+      h('div', { class: 'footer' }, button('Back', welcome), button('Close', closeWindow, 'primary')),
+    );
+    show('maintenance', ['Maintenance'], 0, children);
+    sync();
   }
 
   // ---------------------------------------------------------------- the Doctor
@@ -567,7 +632,7 @@
       children.push(bar);
     }
     if (!report.canRestore) children.push(h('p', { class: 'hint', text: 'Restoring program files needs the setup files, so it is only offered when this window was opened from the setup program.' }));
-    children.push(h('div', { class: 'spacer' }), h('div', { class: 'footer' }, button('Back', welcome), button('Check again', () => doctor()), button('Close', closeWindow, 'primary')));
+    children.push(h('div', { class: 'spacer' }), h('div', { class: 'footer' }, button('Back', () => (state.existing ? maintenance() : welcome())), button('Check again', () => doctor()), button('Close', closeWindow, 'primary')));
     show('doctor', DOCTOR_STEPS, 0, children);
   }
 

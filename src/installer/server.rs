@@ -372,13 +372,17 @@ impl Server {
         let host = Arc::clone(&self.host);
         std::thread::spawn(move || {
             let mut sink = Sink(Arc::clone(&shared));
-            let result = flow::perform_uninstall(&root, host.as_ref(), &mut sink);
+            let result = flow::perform_uninstall_report(&root, host.as_ref(), &mut sink);
             let mut state = shared.lock().expect("state lock");
             match result {
-                Ok(warnings) => {
+                Ok(report) => {
                     state.progress.state = "done";
                     state.progress.percent = 100;
-                    state.progress.warnings = warnings;
+                    state.progress.warnings = report.warnings.clone();
+                    state.progress.summary = Some(Value::object(vec![
+                        ("deleted", Value::List(report.deleted.iter().map(Value::text).collect())),
+                        ("kept", Value::List(report.kept.iter().map(Value::text).collect())),
+                    ]));
                     state.code = 0;
                 }
                 Err(error) => fail(&mut state, &error),
