@@ -205,4 +205,6 @@ To be planned in its own session once Stage 2 is done and audited, before Stage 
 | Stage 2 audit extra | Done: threat model for the update check and the registry | `docs/security/NETWORK_FETCH_THREAT_MODEL.md` |
 | 2.9 Contributor guide | Partly done: clean-clone walkthrough in `CONTRIBUTING.md`, support wording issue-first. Labels, Discussions and the contributors page need the owner or the new website | `CONTRIBUTING.md`, `SUPPORT.md` |
 | 2.11 Accessibility | Setup window measured: names, contrast, target size, focus, landmarks (see `docs/implementation/INSTALLER.md`). The site and a screen reader run are not done | `docs/implementation/INSTALLER.md` |
-| 2.4, 2.5, 2.10 | Not started | |
+| 2.4 Offline bundle | Already true by design and now guarded: the setup file carries everything (the 1.0.5 setup file measures 4.1 MB, the portable zip 2.0 MB); `tests/offline_install.rs` fails if the install, repair, remove or Doctor code or any kit script gains a network call, or the window reaches the network outside the update screen | `tests/offline_install.rs` |
+| Stage 3 (start) | Compatibility promise written | `docs/language/COMPATIBILITY_PROMISE.md` |
+| 2.5, 2.10 | Not started (2.5 needs the registry repository; 2.10 needs outside contributors) | |
