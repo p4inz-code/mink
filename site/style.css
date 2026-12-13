@@ -406,7 +406,6 @@ button.btn.metal { background: var(--metal); }
 .btn:hover, .nav a.cta:hover { background: rgba(244,244,242,.2); border-color: rgba(244,244,242,.6); filter: none; box-shadow: 0 1px 2px rgba(0,0,0,.4); transform: none; }
 
 .hero.home { padding: 0; display: flex; flex-direction: column; min-height: min(760px, calc(100vh - 66px)); background: radial-gradient(620px 460px at 52% 46%, rgba(200,205,218,.11), transparent 72%); }
-body:has(.hero.home)::before { display: none; }
 .hero.home .wrap { flex: 1; width: min(1042px, 100% - var(--gutter) * 2); grid-template-columns: minmax(0, 400px) minmax(0, 530px); justify-content: space-between; align-items: center; gap: 56px; padding: 56px 0; }
 .hero.home h1 { font-size: clamp(34px, 3.3vw, 42px); line-height: 1.3; letter-spacing: -.01em; background: linear-gradient(#fff, rgba(255,255,255,.8)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 .hero.home h1 .w { -webkit-text-fill-color: #fff; }
@@ -463,3 +462,16 @@ section + section::before { content: none; }
   .home .tablist, .home .pane .copy { transform: none; }
   .home .pane .card { overflow: hidden; }
 }
+
+/* The blueprint of the mark, faint behind every page. */
+body::before { background: url(img/mink-blueprint.svg) 60% 56% / min(92vw, 1240px) no-repeat; opacity: .12; }
+.depth-mink { display: none; }
+@media (max-width: 899px) { body::before { background-position: center 60%; background-size: 150vw; opacity: .09; } }
+
+/* Audit: inner pages share one left edge, sit closer to their heading, and carry no labels above headings. */
+.wrap.prose { max-width: var(--wrap); }
+.wrap.prose > * { max-width: 72ch; }
+.pagehead + section { padding-top: 8px; }
+.pagehead + section .prose > h2:first-child { margin-top: 0; }
+.eyebrow, .kicker:has(+ h1), .kicker:has(+ h2), .docs-body > .kicker { display: none; }
+.asset .copy, .asset .has-copy .copy { position: static; opacity: 1; margin-top: 8px; }

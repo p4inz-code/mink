@@ -23,19 +23,19 @@ if (-not $Mink) { $Mink = Join-Path $repo 'target\release\mink.exe' }
 
 # The published documents, in the order they appear in the sidebar.
 $docs = @(
-    @{ id = 'language-basics'; path = 'docs/language/LANGUAGE_BASICS.md'; group = 'Language' },
-    @{ id = 'type-system'; path = 'docs/language/TYPE_SYSTEM.md'; group = 'Language' },
-    @{ id = 'error-system'; path = 'docs/language/ERROR_SYSTEM.md'; group = 'Language' },
-    @{ id = 'standard-library'; path = 'docs/language/STANDARD_LIBRARY_REFERENCE.md'; group = 'Standard library' },
-    @{ id = 'windows-installation'; path = 'docs/language/WINDOWS_INSTALLATION.md'; group = 'Tools' },
-    @{ id = 'vscode-extension'; path = 'docs/toolchain/VSCODE_EXTENSION.md'; group = 'Tools' },
-    @{ id = 'language-server'; path = 'docs/toolchain/LANGUAGE_SERVER.md'; group = 'Tools' },
-    @{ id = 'formatter'; path = 'docs/toolchain/FORMATTER.md'; group = 'Tools' },
-    @{ id = 'why-mink'; path = 'docs/WHY_MINK.md'; group = 'Project' },
-    @{ id = 'known-limitations'; path = 'docs/KNOWN_LIMITATIONS.md'; group = 'Project' },
-    @{ id = 'positioning'; path = 'docs/strategy/POSITIONING.md'; group = 'Project' },
-    @{ id = 'roadmap-1-1-0'; path = 'docs/roadmap/V1_1_0_PLAN.md'; group = 'Project' },
-    @{ id = 'governance'; path = 'docs/governance/GOVERNANCE_VERSIONING.md'; group = 'Project' }
+    @{ id = 'language-basics'; desc = 'Values, functions, ownership, modules and how a program runs.'; path = 'docs/language/LANGUAGE_BASICS.md'; group = 'Language' },
+    @{ id = 'type-system'; desc = 'The types MINK has and how they are checked.'; path = 'docs/language/TYPE_SYSTEM.md'; group = 'Language' },
+    @{ id = 'error-system'; desc = 'Error codes and what each one means.'; path = 'docs/language/ERROR_SYSTEM.md'; group = 'Language' },
+    @{ id = 'standard-library'; desc = 'Every module and function, marked by how it was verified.'; path = 'docs/language/STANDARD_LIBRARY_REFERENCE.md'; group = 'Standard library' },
+    @{ id = 'windows-installation'; desc = 'Install, first run and removal on Windows.'; path = 'docs/language/WINDOWS_INSTALLATION.md'; group = 'Tools' },
+    @{ id = 'vscode-extension'; desc = 'Errors as you type, completion, hover and rename.'; path = 'docs/toolchain/VSCODE_EXTENSION.md'; group = 'Tools' },
+    @{ id = 'language-server'; desc = 'What the language server offers any editor.'; path = 'docs/toolchain/LANGUAGE_SERVER.md'; group = 'Tools' },
+    @{ id = 'formatter'; desc = 'The one layout mink fmt produces.'; path = 'docs/toolchain/FORMATTER.md'; group = 'Tools' },
+    @{ id = 'why-mink'; desc = 'The problem MINK goes after, and what it does not claim.'; path = 'docs/WHY_MINK.md'; group = 'Project' },
+    @{ id = 'known-limitations'; desc = 'What does not work yet.'; path = 'docs/KNOWN_LIMITATIONS.md'; group = 'Project' },
+    @{ id = 'positioning'; desc = 'Where MINK fits, and when to choose something else.'; path = 'docs/strategy/POSITIONING.md'; group = 'Project' },
+    @{ id = 'roadmap-1-1-0'; desc = 'What is planned for the next release.'; path = 'docs/roadmap/V1_1_0_PLAN.md'; group = 'Project' },
+    @{ id = 'governance'; desc = 'How the language changes and how releases are numbered.'; path = 'docs/governance/GOVERNANCE_VERSIONING.md'; group = 'Project' }
 )
 $byPath = @{}
 foreach ($d in $docs) { $byPath[$d.path] = $d }
@@ -94,7 +94,7 @@ try {
         $p = [regex]::Match($html, '<p>(.*?)</p>', 'Singleline').Groups[1].Value
         $p = [regex]::Replace($p, '<[^>]+>', '') -replace '"', "'"
         if ($p.Length -gt 170) { $p = $p.Substring(0, 167) + '...' }
-        $descs[$d.id] = $p
+        $descs[$d.id] = if ($d.desc) { $d.desc } else { $p }
     }
 
     # The sidebar, shared by every document page.
