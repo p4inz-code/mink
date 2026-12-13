@@ -149,3 +149,32 @@ on the owner's PC is not used until the owner permits it.
 - Changing ownership and modules can break old programs; the compatibility mode and the test apps guard that.
 - The owner's PC crashes `rustc` on release builds. Release files need retries or a second machine.
 - The Marketplace and winget need accounts and approvals that only the owner can give.
+
+## Progress (updated 2026-12-13, during the unattended run)
+
+Stage 0 is on `main` (branch `next-1.0.7`). Stage 1 work is on `next-1.1.0`. Stage 2 has not started.
+
+| Milestone | State | Where to look |
+| --- | --- | --- |
+| 0.2 to 0.8 Doctor, fixes, window pages, maintenance, remove report, support report, silent switches | Done and tested | `src/installer/`, `docs/implementation/INSTALLER.md`, `docs/roadmap/STAGE_0_AUDIT.md` |
+| 0.9 Friction log has no open bug | Done | `docs/testing/FRICTION_LOG.md` |
+| 0.10 Docs and site | Done | `docs/language/WINDOWS_INSTALLATION.md`, `site/` |
+| 0.11 Site compiler-trace look | Done (home page checked; other pages and phone widths not) | `site/style.css`, `tools/build_site.ps1` |
+| 0.12 Installer languages | **Not started.** Needs the strings moved out of the code, then eight reviewed languages | |
+| 0.13 Release candidate | **Not started.** Version is still 1.0.5 in `Cargo.toml`; needs the owner's clean-machine run | `docs/roadmap/OWNER_TODO.md` |
+| 1.1, 1.2 Callbacks | Done and tested against real Windows | `tests/callbacks.rs`, `docs/language/CALLBACKS.md` |
+| 1.3, 1.4 `ui`: window, label, button, check box, progress bar, text box, timer, list | Done; driven through real windows in `tests/ui_window.rs`. Tray icon, popup menu, Tab, scrolling lists, text selection: not done | `stdlib/ui.mink`, `examples/ui_counter`, `examples/ui_form` |
+| 1.5 Memory: intrinsics accept `&Str` | Done | `tests/borrowed_strings.rs` |
+| 1.6 Path-sensitive ownership join | Done | `tests/ownership_paths.rs` |
+| 1.7 Scoped temporaries | **Not done** (compiler change, needs design) | |
+| 1.8 Faster arrays | **Not started** | |
+| 1.9 Real modules and `pub` | **Not started** | |
+| 1.10 HTML builder | Library done (`mod html`). `sitegen` and `mdgen` have not been rewritten on top of it | `stdlib/html.mink` |
+| 1.11 `mink doc` | Done | `src/doc.rs`, `docs/toolchain/DOC_COMMAND.md` |
+| 1.12 Debug information | **Not started** | |
+| 1.13 Registry v1 | **Not started** | |
+| 1.14 Library additions | Done so far: `mod cli`, `mod ini`, `mod winreg`. Dates and time zones, clipboard, notifications, services: not done | `stdlib/` |
+| 1.15 to 1.18 Demos, MINK-written setup window, distribution, real screenshots | **Not started** | |
+| Stage 2 | **Not started** | |
+
+The full test suite (120 suites) passes on `next-1.1.0` with `NoDefaultCurrentDirectoryInExePath` unset.
