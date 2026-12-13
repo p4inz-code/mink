@@ -68,6 +68,16 @@ foreach ($name in $samples.Keys) {
     finally { Remove-Item -Recurse -Force $work -ErrorAction SilentlyContinue }
 }
 
+# 4. The winget manifest names the setup file that was really published.
+foreach ($release in @(Get-Content (Join-Path $site 'src\gen\releases.json') -Raw | ConvertFrom-Json)) {
+    $manifest = Join-Path $repo "packaging\winget\$($release.version)\P4inz.MINK.installer.yaml"
+    if (-not (Test-Path $manifest)) { continue }
+    $setup = $release.assets | Where-Object { $_.name -like '*Setup*.exe' } | Select-Object -First 1
+    if ($setup -and (Get-Content $manifest -Raw) -notmatch "InstallerSha256:\s*$($setup.sha256)") {
+        $problems.Add("winget manifest $($release.version): the hash is not the published setup file's")
+    }
+}
+
 if ($problems.Count) {
     $problems | ForEach-Object { Write-Host "FAIL $_" }
     throw "$($problems.Count) website problem(s)"

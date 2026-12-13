@@ -189,6 +189,21 @@ button.step:hover { background: var(--panel); color: var(--text); }
 .side::-webkit-scrollbar { display: none; }
 ::selection { background: #1f4b4d; color: #fff; }
 @media (prefers-reduced-motion: reduce) { .bar > div { transition: none; } }
+/* Windows high contrast replaces our colours. Everything drawn only with a background would vanish, so
+   checked marks, the progress bar, the step dots and focus are given system colours. */
+@media (forced-colors: active) {
+  .window::before { display: none; }
+  .btn, .box, .circle, .field input, .sheet, .notice, .details, .log { border: 1px solid ButtonText; }
+  .btn.primary { border-width: 2px; border-color: Highlight; }
+  .check[aria-checked="true"] .box, .radio[aria-checked="true"] .circle { forced-color-adjust: none; background: Highlight; border-color: Highlight; }
+  .check[aria-checked="true"] .box::after { border-color: HighlightText; }
+  .radio[aria-checked="true"] .circle::after { background: HighlightText; }
+  .check[aria-disabled="true"], .radio[aria-disabled="true"], .btn:disabled { opacity: 1; color: GrayText; border-color: GrayText; }
+  .bar { forced-color-adjust: none; background: Canvas; border: 1px solid CanvasText; }
+  .bar > div { background: Highlight; }
+  .step[aria-current="step"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  .btn:focus-visible, .check:focus-visible, .radio:focus-visible, .field input:focus-visible, button.step:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+}
 @media (max-width: 760px) {
   .window { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
   .side { max-height: 40vh; }

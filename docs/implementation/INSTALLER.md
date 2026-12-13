@@ -210,3 +210,5 @@ its `<label for>`.
 
 Not covered: a real screen reader run (NVDA or Narrator), and high-contrast mode. Both need a person; they are listed in
 `docs/roadmap/OWNER_TODO.md`.
+
+High contrast: under `forced-colors` the check marks, radio dots, progress bar, current step and focus ring use system colours. Checked by rendering the controls in headless Edge with `--force-high-contrast`; not yet checked with a screen reader or on a second PC.
