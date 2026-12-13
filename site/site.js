@@ -15,7 +15,7 @@
         if (i % 2 === 1) return '<span class="st">' + escape(part) + '</span>';
         return escape(part).replace(KEYWORDS, '<span class="kw">$1</span>').replace(/\b(\d+)\b/g, '<span class="nu">$1</span>');
       }).join('');
-      return html + comment;
+      return '<span class="ln">' + html + comment + '</span>';
     }).join('\n');
   }
   document.querySelectorAll('pre.code').forEach(function (pre) { pre.innerHTML = colour(pre.textContent); });
@@ -107,6 +107,104 @@
         card.style.setProperty('--my', (event.clientY - box.top) + 'px');
       });
     });
+  }
+
+  // Compile-stage labels on the left edge follow how far down the page you are: lex, parse, check, emit.
+  if (!document.querySelector('.stages') && document.querySelector('main')) {
+    var rail = document.createElement('div');
+    rail.className = 'stages'; rail.setAttribute('aria-hidden', 'true');
+    var names = ['lex', 'parse', 'check', 'emit'];
+    names.forEach(function (n) { var s = document.createElement('span'); s.textContent = n; rail.appendChild(s); });
+    document.body.appendChild(rail);
+    var tick = function () {
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      var at = max > 0 ? Math.min(names.length - 1, Math.floor((window.scrollY / max) * names.length * 0.999)) : 0;
+      rail.childNodes.forEach(function (s, i) { s.classList.toggle('on', i === at); });
+    };
+    window.addEventListener('scroll', tick, { passive: true });
+    tick();
+  }
+
+  // Documentation search: loads the heading index once and filters it as you type.
+  var box = document.getElementById('docsearch');
+  var list = document.getElementById('docresults');
+  if (box && list) {
+    var entries = null;
+    var map = null;
+    var load = function () {
+      if (entries) return Promise.resolve();
+      return Promise.all([fetch('search-index.json').then(function (r) { return r.json(); }), fetch('docs-map.json').then(function (r) { return r.json(); })])
+        .then(function (r) { entries = r[0]; map = r[1]; })
+        .catch(function () { entries = []; map = {}; });
+    };
+    var render = function () {
+      var q = box.value.trim().toLowerCase();
+      list.textContent = '';
+      if (q.length < 2 || !entries) return;
+      var words = q.split(/\s+/);
+      var scored = [];
+      entries.forEach(function (e) {
+        var title = e.t.toLowerCase();
+        var ok = words.every(function (w) { return title.indexOf(w) >= 0; });
+        if (!ok) return;
+        var score = (title === q ? 0 : title.indexOf(q) === 0 ? 1 : title.indexOf(q) > 0 ? 2 : 3) * 10 + e.l;
+        scored.push({ e: e, s: score });
+      });
+      scored.sort(function (a, b) { return a.s - b.s; });
+      scored.slice(0, 12).forEach(function (x) {
+        var doc = map[x.e.d];
+        if (!doc) return;
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = doc.file + '#' + x.e.a;
+        var t = document.createElement('span'); t.textContent = x.e.t;
+        var d = document.createElement('small'); d.textContent = doc.title;
+        a.appendChild(t); a.appendChild(d); li.appendChild(a); list.appendChild(li);
+      });
+      if (!list.children.length) {
+        var none = document.createElement('li');
+        var s = document.createElement('small'); s.style.padding = '6px 12px'; s.style.display = 'block'; s.textContent = 'No headings match. Try fewer words.';
+        none.appendChild(s); list.appendChild(none);
+      }
+    };
+    box.addEventListener('focus', load);
+    box.addEventListener('input', function () { load().then(render); });
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === '/' && document.activeElement !== box && !/input|textarea/i.test(document.activeElement.tagName)) { ev.preventDefault(); box.focus(); }
+      if (ev.key === 'Escape' && document.activeElement === box) { box.value = ''; list.textContent = ''; box.blur(); }
+    });
+  }
+
+  // Hero line: each word eases in once. Skipped for reduced motion.
+  var h1 = document.querySelector('.hero h1');
+  if (h1 && !reduce && !h1.dataset.split) {
+    h1.dataset.split = '1';
+    var words = h1.textContent.trim().split(/\s+/);
+    h1.setAttribute('aria-label', words.join(' '));
+    h1.textContent = '';
+    words.forEach(function (word, i) {
+      var span = document.createElement('span');
+      span.className = 'w'; span.setAttribute('aria-hidden', 'true'); span.style.setProperty('--i', i);
+      span.textContent = word;
+      h1.appendChild(span);
+      if (i < words.length - 1) h1.appendChild(document.createTextNode(' '));
+    });
+  }
+
+  // Compile-stage labels on the left edge follow how far down the page you are: lex, parse, check, emit.
+  if (!document.querySelector('.stages') && document.querySelector('main')) {
+    var rail = document.createElement('div');
+    rail.className = 'stages'; rail.setAttribute('aria-hidden', 'true');
+    var names = ['lex', 'parse', 'check', 'emit'];
+    names.forEach(function (n) { var s = document.createElement('span'); s.textContent = n; rail.appendChild(s); });
+    document.body.appendChild(rail);
+    var tick = function () {
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      var at = max > 0 ? Math.min(names.length - 1, Math.floor((window.scrollY / max) * names.length * 0.999)) : 0;
+      rail.childNodes.forEach(function (s, i) { s.classList.toggle('on', i === at); });
+    };
+    window.addEventListener('scroll', tick, { passive: true });
+    tick();
   }
 
   // Documentation search: loads the heading index once and filters it as you type.

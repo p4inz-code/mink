@@ -204,7 +204,6 @@ footer li a { text-decoration: none; display: inline-flex; min-height: 36px; ali
   .btn.metal:hover { box-shadow: 0 1px 0 #fff inset, 0 16px 40px rgba(255,255,255,.18); filter: none; }
   .btn.metal:hover::after, .nav a.cta:hover::after { transform: translateX(120%); }
   .btn.glass:hover { border-color: #fff; background: linear-gradient(145deg, rgba(255,255,255,.17), rgba(255,255,255,.05) 55%, rgba(255,255,255,.1)); box-shadow: 0 10px 30px rgba(255,255,255,.06); }
-  a.feature:hover { transform: translateY(-2px); }
   .tablist label:hover { transform: translateY(-1px); }
 }
 .credit a { text-decoration-color: var(--line-strong); }
@@ -307,3 +306,20 @@ h2 { letter-spacing: -.022em; }
 @keyframes wreveal { to { opacity: 1; transform: none; filter: none; } }
 @media (prefers-reduced-motion: reduce) { .w { animation: none; opacity: 1; transform: none; filter: none; } }
 .sitenote { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--faint); font: 500 12px/1.5 var(--mono); letter-spacing: .04em; }
+
+/* compiler trace: line gutters, a ruler on section edges, a hex strip from a real hello.exe, stage labels */
+pre.code, .window > pre { counter-reset: ln; }
+.ln::before { counter-increment: ln; content: counter(ln); display: inline-block; width: 2.4em; margin-right: 1.1em; text-align: right; color: var(--faint); opacity: .7; user-select: none; font-variant-numeric: tabular-nums; }
+section + section { position: relative; }
+section + section::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 9px; background: repeating-linear-gradient(90deg, var(--line-strong) 0 1px, transparent 1px 16px), repeating-linear-gradient(90deg, var(--line-strong) 0 1px, transparent 1px 64px); background-size: 100% 4px, 100% 9px; background-repeat: no-repeat; opacity: .55; pointer-events: none; }
+.trace { padding: 56px 0; }
+.trace-note { margin: 10px 0 18px; max-width: 62ch; color: var(--muted); }
+.hex { margin: 0; padding: 18px 20px; overflow-x: auto; border: 1px solid var(--line-strong); border-radius: 6px; background: rgba(255,255,255,.02); font: 400 13px/1.7 var(--mono); color: var(--faint); letter-spacing: .02em; scrollbar-width: thin; scrollbar-color: #2e2f35 transparent; }
+.hex::first-line { color: var(--muted); }
+.stages { display: none; }
+@media (min-width: 1360px) {
+  .stages { display: flex; flex-direction: column; gap: 22px; position: fixed; left: 22px; top: 50%; transform: translateY(-50%); z-index: 20; pointer-events: none; font: 500 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; }
+  .stages span { color: var(--faint); opacity: .45; transition: opacity .3s ease, color .3s ease; writing-mode: vertical-rl; transform: rotate(180deg); }
+  .stages span.on { color: #fff; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .stages span { transition: none; } }

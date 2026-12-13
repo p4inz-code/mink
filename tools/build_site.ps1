@@ -20,6 +20,28 @@ Push-Location $repo
 try {
     & $Mink build testapps\sitegen\main.mink | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'sitegen did not build' }
+    # The hex strip on the home page is the first bytes of a real hello.exe built by this compiler right now.
+    $helloSrc = Join-Path $repo 'site\src\code\hello.mink'
+    $helloDir = Join-Path ([System.IO.Path]::GetTempPath()) ("mink-site-hello-" + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Force -Path $helloDir | Out-Null
+    try {
+        Copy-Item $helloSrc (Join-Path $helloDir 'hello.mink')
+        & $Mink build (Join-Path $helloDir 'hello.mink') | Out-Null
+        if ($LASTEXITCODE -ne 0) { throw 'hello.mink did not build' }
+        $bytes = [System.IO.File]::ReadAllBytes((Join-Path $helloDir 'hello.exe'))
+        $rows = New-Object System.Text.StringBuilder
+        for ($off = 0; $off -lt 192; $off += 16) {
+            $hex = (($bytes[$off..($off + 15)] | ForEach-Object { $_.ToString('x2') }) -join ' ')
+            $asc = -join ($bytes[$off..($off + 15)] | ForEach-Object { if ($_ -ge 32 -and $_ -lt 127 -and $_ -ne 60 -and $_ -ne 62 -and $_ -ne 38) { [char]$_ } else { '.' } })
+            [void]$rows.AppendLine(('{0:x4}  {1}  {2}' -f $off, $hex, $asc))
+        }
+        $block = "<pre class=""hex"" aria-hidden=""true"">" + $rows.ToString().TrimEnd() + "</pre>`n"
+        $genDir = Join-Path $repo 'site\src\gen'
+        New-Item -ItemType Directory -Force -Path $genDir | Out-Null
+        [System.IO.File]::WriteAllText((Join-Path $genDir 'hello_hex.html'), $block, (New-Object System.Text.UTF8Encoding($false)))
+        [System.IO.File]::WriteAllText((Join-Path $genDir 'hello_bytes.txt'), ('{0:N0}' -f $bytes.Length), (New-Object System.Text.UTF8Encoding($false)))
+    }
+    finally { Remove-Item -Recurse -Force $helloDir -ErrorAction SilentlyContinue }
     & (Join-Path $PSScriptRoot 'build_docs.ps1') -Mink $Mink
     foreach ($tpl in Get-ChildItem site\src -Filter *.tpl.html) {
         $name = $tpl.Name -replace '\.tpl\.html$', '.html'

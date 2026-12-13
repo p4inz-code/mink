@@ -114,11 +114,14 @@ $lines = @(
     'FOOTER=@@site/src/partials/footer.html',
     'BENCH_ROWS=@@site/src/gen/bench_rows.html',
     'RELEASES_ROWS=@@site/src/gen/releases_rows.html',
-    'DOCCARDS=@@site/src/gen/doccards.html'
+    'DOCCARDS=@@site/src/gen/doccards.html',
+    'HELLO_HEX=@@site/src/gen/hello_hex.html'
 )
 foreach ($k in @('VERSION', 'REPO_REF', 'LATEST_DATE', 'SETUP_SHA', 'ZIP_SHA', 'SETUP_SIZE', 'ZIP_SIZE', 'RANGE_PY', 'RANGE_GO', 'RUNS', 'CPU', 'MINK_VERSION', 'PY_VERSION', 'GO_VERSION', 'RUST_VERSION')) {
     if ($old.ContainsKey($k)) { $lines += "$k=$($old[$k])" }
 }
+$bytesFile = Join-Path $genDir 'hello_bytes.txt'
+if (Test-Path $bytesFile) { $lines += ('HELLO_BYTES=' + (Get-Content $bytesFile -Raw).Trim()) }
 $lines += @(
     '# Code samples come from real files, escaped for HTML.',
     'CODE_HELLO=@site/src/code/hello.mink',

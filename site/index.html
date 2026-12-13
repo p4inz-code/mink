@@ -111,6 +111,25 @@ fn main() {
       </div>
     </div>
   </section>
+  <section class="trace" aria-labelledby="trace-title">
+    <div class="wrap">
+      <div class="kicker" id="trace-title">The first 192 bytes of a real hello.exe</div>
+      <p class="trace-note">This is what the compiler wrote for the program above: a 74,240-byte Windows program, with no linker involved. It was built when this page was.</p>
+      <pre class="hex" aria-hidden="true">0000  4d 5a 00 00 00 00 00 00 00 00 00 00 00 00 00 00  MZ..............
+0010  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  ................
+0020  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  ................
+0030  00 00 00 00 00 00 00 00 00 00 00 00 80 00 00 00  ................
+0040  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  ................
+0050  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  ................
+0060  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  ................
+0070  00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00  ................
+0080  50 45 00 00 64 86 05 00 00 00 00 00 00 00 00 00  PE..d...........
+0090  00 00 00 00 f0 00 22 00 0b 02 00 00 00 c6 00 00  ......".........
+00a0  00 58 00 00 00 bc 41 00 00 10 00 00 00 10 00 00  .X....A.........
+00b0  00 00 00 40 01 00 00 00 00 10 00 00 00 02 00 00  ...@............</pre>
+
+    </div>
+  </section>
 
   <section id="code" style="padding-top:0">
     <div class="wrap">
@@ -344,7 +363,7 @@ hello from mink</pre></div>
       <h2>MINK 1.0.5, and what comes next.</h2>
       <div class="grid" style="grid-template-columns:repeat(2,1fr)">
         <div class="card feature"><h3>In 1.0.5</h3><p>A setup window and a portable zip. Windows file association with icon, right-click Run, Check and Build. <span class="mono">mink fmt</span>, <span class="mono">mink lsp</span> and a VS Code extension. Icons and version info in built programs. <span class="mono">mink upgrade</span> and side-by-side versions. <a href="https://github.com/p4inz-code/mink/blob/main/CHANGELOG.md">Full changelog</a>.</p></div>
-        <div class="card feature"><h3>Planned, not built</h3><p>Callbacks and a <span class="mono">ui</span> module for real Windows windows. An HTML builder. A package registry, <span class="mono">mink doc</span>, debug information and real namespaces. Nothing here has a date. <a href="https://github.com/p4inz-code/mink/blob/main/docs/roadmap/CALLBACKS_AND_UI_PLAN.md">Read the plan</a>.</p></div>
+        <div class="card feature"><h3>Planned, not built</h3><p>Callbacks and a <span class="mono">ui</span> module for real Windows windows. An HTML builder. A package registry, <span class="mono">mink doc</span>, debug information and real namespaces. Nothing here has a date. <a href="https://github.com/p4inz-code/mink/blob/next-1.0.6/docs/roadmap/CALLBACKS_AND_UI_PLAN.md">Read the plan</a>.</p></div>
       </div>
       <p class="note">Twelve small programs written in MINK, from a web server to a terminal game, are on the <a href="examples.html">Examples</a> page. They found and fixed bugs in the standard library, SQL engine and runtime along the way. Those fixes ship in 1.0.6.</p>
     </div>
@@ -416,7 +435,7 @@ hello from mink</pre></div>
       <div><h4>More by P4inz</h4><ul><li><a href="https://atharvapatil.tech">Portfolio</a></li><li><a href="https://p4inz-code.github.io/outlinedesk/">OutlineDesk</a></li><li><a href="https://p4inz-code.github.io/kanvaz/">Kanvaz</a></li><li><a href="https://p4inz-code.github.io/ropework/">Ropework</a></li><li><a href="https://p4inz-code.github.io/nexus-desktop/">Nexus</a></li></ul></div>
       <div><h4>Legal</h4><ul><li><a href="https://github.com/p4inz-code/mink/blob/main/LICENSE">Apache License 2.0</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/NOTICE">Notice and credit</a></li><li><a href="https://github.com/p4inz-code/mink/blob/main/SECURITY.md">Security</a></li></ul></div>
     </div>
-    <div class="credit">This page was built by a MINK program, <a href="https://github.com/p4inz-code/mink/tree/main/testapps/sitegen">testapps/sitegen</a>, from a template and a data file. The code samples above are the real files.<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a> &nbsp;|&nbsp; P4inz Interactive Labs. MINK and the MINK logo belong to their creator. Fonts: Atkinson Hyperlegible Next, Familjen Grotesk and IBM Plex Mono, all under the SIL Open Font License 1.1 (licenses in <a href="fonts/">fonts</a>).</div>
+    <div class="credit">This page was built by a MINK program, <a href="https://github.com/p4inz-code/mink/tree/next-1.0.6/testapps/sitegen">testapps/sitegen</a>, from a template and a data file. The code samples above are the real files.<br>&copy; 2026 <a href="https://atharvapatil.tech">Atharva Patil</a> &nbsp;|&nbsp; P4inz Interactive Labs. MINK and the MINK logo belong to their creator. Fonts: Atkinson Hyperlegible Next, Familjen Grotesk and IBM Plex Mono, all under the SIL Open Font License 1.1 (licenses in <a href="fonts/">fonts</a>).</div>
   </div>
 <div class="wrap"><p class="sitenote">This site loads nothing from other sites: no trackers, no cookies, no third-party fonts or scripts.</p></div>
 </footer>
