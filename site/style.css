@@ -393,3 +393,35 @@ summary { cursor: pointer; }
 .field textarea { font: 14.5px/1.6 var(--mono); resize: vertical; }
 button.btn { cursor: pointer; font-family: var(--body); background-color: transparent; }
 button.btn.metal { background: var(--metal); }
+
+/* brushed steel: fine horizontal grain over banded reflections, a bevel, and a hard lower edge */
+.btn.metal, .nav a.cta, .menu .panel a.cta, .home .tablist label, .steplist li::before, .release:first-child .badge, button.btn.metal {
+  --grain: repeating-linear-gradient(180deg, rgba(255,255,255,.10) 0 1px, rgba(0,0,0,.035) 1px 2px, transparent 2px 3px),
+           linear-gradient(100deg, transparent 20%, rgba(255,255,255,.22) 34%, transparent 46%, transparent 66%, rgba(255,255,255,.12) 76%, transparent 86%);
+}
+.btn.metal, .nav a.cta, .menu .panel a.cta, button.btn.metal,
+#t1:checked ~ .tablist label[for=t1], #t2:checked ~ .tablist label[for=t2], #t3:checked ~ .tablist label[for=t3], #t4:checked ~ .tablist label[for=t4], .home #t1:checked ~ .tablist label[for=t1] {
+  color: #101115;
+  background: var(--grain), linear-gradient(180deg, #ffffff 0%, #dfe2e8 18%, #b9bdc7 46%, #8f949f 52%, #aeb3bd 70%, #dde0e6 90%, #f6f7f9 100%);
+  border: 1px solid #6d717b;
+  box-shadow: inset 0 1px 0 #fff, inset 0 -2px 2px rgba(40,44,54,.45), inset 1px 0 0 rgba(255,255,255,.7), inset -1px 0 0 rgba(255,255,255,.35), 0 0 0 1px #000, 0 3px 0 1px #3c3f47, 0 14px 34px rgba(188,198,220,.20);
+  text-shadow: 0 1px 0 rgba(255,255,255,.65);
+}
+.btn.glass, .btn.glass:hover, .home .tablist label, .lang summary, .menu summary, .copy {
+  background: var(--grain, linear-gradient(transparent, transparent)), linear-gradient(180deg, #53565f 0%, #383a42 22%, #24262c 49%, #17181c 52%, #222329 78%, #34363e 100%);
+  border: 1px solid #5b5e68;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.38), inset 0 -1px 0 rgba(0,0,0,.6), 0 0 0 1px #000, 0 3px 0 1px #15161a, 0 10px 24px rgba(0,0,0,.55);
+  color: #f4f5f8; text-shadow: 0 -1px 0 rgba(0,0,0,.8);
+}
+.btn.metal:hover, .nav a.cta:hover { filter: brightness(1.08); }
+.btn.glass:hover, .home .tablist label:hover { filter: brightness(1.22); }
+.btn:active, .home .tablist label:active, .nav a.cta:active { transform: translateY(2px); box-shadow: inset 0 2px 4px rgba(0,0,0,.45), 0 0 0 1px #000, 0 1px 0 1px #2b2d33; }
+.btn, .nav a.cta, .home .tablist label { border-radius: 8px; letter-spacing: .01em; }
+.actions, .actions.stack { row-gap: 16px; }
+
+/* the light around the hero: a soft silver glow and a faint honeycomb that fades out, as on nodejs.org */
+.hero.home { background: radial-gradient(760px 520px at 68% 42%, rgba(178,190,214,.20), transparent 68%), radial-gradient(900px 500px at 8% 0%, rgba(150,160,184,.12), transparent 70%); }
+.hero.home::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .55;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97'%3E%3Cpath fill='none' stroke='%23aab4c8' stroke-opacity='.22' d='M28 1l27 16v31L28 64 1 48V17zM28 64v33'/%3E%3C/svg%3E");
+  -webkit-mask-image: radial-gradient(70% 75% at 55% 40%, #000, transparent 100%); mask-image: radial-gradient(70% 75% at 55% 40%, #000, transparent 100%); }
+.home .pane .card { background: linear-gradient(160deg, #1d1f25 0%, #0c0d10 45%, #111216 100%); border-color: #4a4d57; box-shadow: inset 0 1px 0 rgba(255,255,255,.28), 0 0 0 1px #000, 0 40px 90px rgba(0,0,0,.65), 0 0 70px rgba(176,188,214,.14); }
