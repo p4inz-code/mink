@@ -1038,6 +1038,7 @@ struct SimHost {
     icon: Mutex<Option<String>>,
     location: Mutex<Option<String>>,
     fail_scripts: bool,
+    registrations: Mutex<Vec<Vec<String>>>,
 }
 
 impl SimHost {
@@ -1050,6 +1051,7 @@ impl SimHost {
             icon: Mutex::new(Some(layout.kit_dir().join("mink-app.ico").display().to_string())),
             location: Mutex::new(Some(root.display().to_string())),
             fail_scripts: false,
+            registrations: Mutex::new(Vec::new()),
         }
     }
 }
@@ -1065,14 +1067,20 @@ impl Host for SimHost {
             let mut path = self.user_path.lock().unwrap();
             let mut entries: Vec<String> = path.clone().unwrap_or_default().split(';').filter(|e| !e.is_empty()).map(str::to_string).collect();
             let same = |e: &String| e.trim_end_matches('\\').eq_ignore_ascii_case(dir.trim_end_matches('\\'));
-            if args.contains(&"-Front".to_string()) {
+            if args.contains(&"-Remove".to_string()) {
+                entries.retain(|e| !same(e));
+            } else if args.contains(&"-Front".to_string()) {
                 entries.retain(|e| !same(e));
                 entries.insert(0, dir);
             } else if args.contains(&"-Add".to_string()) && !entries.iter().any(same) {
                 entries.push(dir);
             }
             *path = Some(entries.join(";"));
+        } else if name == "register-mink-filetype.ps1" && args.contains(&"-Uninstall".to_string()) {
+            *self.owner.lock().unwrap() = None;
+            *self.icon.lock().unwrap() = None;
         } else if name == "register-mink-filetype.ps1" {
+            self.registrations.lock().unwrap().push(args.to_vec());
             let exe = Path::new(&args[1]);
             let kit = exe.parent().unwrap().parent().unwrap().join("windows");
             *self.owner.lock().unwrap() = Some("MINK.SourceFile".to_string());
@@ -1379,5 +1387,96 @@ fn doctor_preview() {
         idle_limit: Duration::from_secs(900),
     };
     server::serve(config, Arc::new(host), listener);
+    let _ = fs::remove_dir_all(work);
+}
+
+#[test]
+fn changing_options_rewires_windows_and_the_record_without_reinstalling() {
+    let (work, root, _payload, host) = installed_sim("change");
+    let layout = Layout::new(&root);
+    let versions_before = fs::read(layout.version_dir("1.0.5").join("bin").join("mink.exe")).unwrap();
+
+    // Turn the right-click entries and the PATH off, keep the file type.
+    let mut choices = Record::read(&layout.record_path()).unwrap().choices;
+    choices.context_menu = false;
+    choices.add_to_path = false;
+    let done = fixes::change_choices(&layout, &host, &choices).unwrap();
+    assert!(done.iter().any(|d| d.contains("Removed MINK from your PATH")), "{done:?}");
+    assert!(!host.user_path.lock().unwrap().clone().unwrap().contains(&layout.bin_dir().display().to_string()));
+    let last = host.registrations.lock().unwrap().last().cloned().unwrap();
+    assert!(last.contains(&"-NoContextMenu".to_string()), "the file type was registered again without the menu: {last:?}");
+    let record = Record::read(&layout.record_path()).unwrap();
+    assert!(!record.choices.context_menu && !record.choices.add_to_path && !record.path_added);
+    assert!(record.choices.file_type);
+
+    // Turn the file type off: the registration goes.
+    choices.file_type = false;
+    choices.new_menu = false;
+    choices.preview = false;
+    choices.default_apps = false;
+    let done = fixes::change_choices(&layout, &host, &choices).unwrap();
+    assert!(done.iter().any(|d| d.contains("Removed the .mink file type")), "{done:?}");
+    assert_eq!(host.owner.lock().unwrap().clone(), None);
+
+    // And back on, with the PATH.
+    choices = Choices::defaults();
+    let done = fixes::change_choices(&layout, &host, &choices).unwrap();
+    assert!(done.iter().any(|d| d.contains("Registered")) && done.iter().any(|d| d.contains("Added MINK to your PATH")), "{done:?}");
+    assert_eq!(host.owner.lock().unwrap().clone().as_deref(), Some("MINK.SourceFile"));
+    assert!(Record::read(&layout.record_path()).unwrap().path_added);
+
+    // Nothing to change says so, and the program files were never touched.
+    let done = fixes::change_choices(&layout, &host, &choices).unwrap();
+    assert_eq!(done, vec!["Nothing needed to change.".to_string()]);
+    assert_eq!(fs::read(layout.version_dir("1.0.5").join("bin").join("mink.exe")).unwrap(), versions_before);
+    assert_eq!(doctor::worst(&doctor::run(&layout, &host)), State::Ok);
+    let _ = fs::remove_dir_all(work);
+}
+
+#[test]
+fn changing_options_fails_clearly_when_the_install_cannot_be_changed() {
+    let (work, root, _payload, mut host) = installed_sim("change_fail");
+    let layout = Layout::new(&root);
+    let mut choices = Choices::defaults();
+    choices.file_type = false;
+    choices.context_menu = false;
+    choices.new_menu = false;
+    choices.preview = false;
+    choices.default_apps = false;
+    host.fail_scripts = true;
+    let err = fixes::change_choices(&layout, &host, &choices).unwrap_err();
+    assert!(err.contains("boom"), "{err}");
+    assert!(Record::read(&layout.record_path()).unwrap().choices.file_type, "the record still says what is really set up");
+
+    host.fail_scripts = false;
+    fs::remove_file(layout.kit_dir().join("register-mink-filetype.ps1")).unwrap();
+    assert!(fixes::change_choices(&layout, &host, &choices).unwrap_err().contains("repair the install first"));
+    fs::remove_file(layout.record_path()).unwrap();
+    assert!(fixes::change_choices(&layout, &host, &choices).unwrap_err().contains("run the Doctor"));
+    let _ = fs::remove_dir_all(work);
+}
+
+#[test]
+fn the_change_api_only_changes_the_install_it_was_opened_for() {
+    let (work, root, payload, host) = installed_sim("api_change");
+    let layout = Layout::new(&root);
+    let host = Arc::new(host);
+    let running = start_server_with(host.clone(), Some(payload), root.clone());
+    let p = running.port;
+    let state = json::parse(&http(p, "GET", "/api/state", &api(&running), "").body).unwrap();
+    let choices = state.get("existing").and_then(|e| e.get("choices")).unwrap();
+    assert_eq!(choices.get("addToPath").and_then(|v| v.as_bool()), Some(true));
+
+    let dir = root.display().to_string().replace('\\', "\\\\");
+    let off = format!("{{\"dir\":\"{dir}\",\"fileType\":true,\"contextMenu\":true,\"newMenu\":true,\"preview\":true,\"defaultApps\":true,\"addToPath\":false}}");
+    let reply = http(p, "POST", "/api/change", &api(&running), &off);
+    assert_eq!(reply.status, 200, "{}", reply.body);
+    assert!(!Record::read(&layout.record_path()).unwrap().choices.add_to_path);
+
+    let elsewhere = off.replace("MINK", "ELSEWHERE");
+    assert_eq!(http(p, "POST", "/api/change", &api(&running), &elsewhere).status, 400);
+    assert_eq!(http(p, "POST", "/api/change", &[], &off).status, 403);
+    http(p, "POST", "/api/finish", &api(&running), "{}");
+    running.handle.join().unwrap();
     let _ = fs::remove_dir_all(work);
 }

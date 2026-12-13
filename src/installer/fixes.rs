@@ -195,3 +195,72 @@ fn remove_other_copy(layout: &Layout, host: &dyn Host, target: &Path) -> Result<
     fs::remove_file(target).map_err(|e| format!("could not delete {}: {e}", target.display()))?;
     Ok(format!("Deleted {}.", target.display()))
 }
+
+/// Changes what MINK is wired into without reinstalling: the file type and its extras, the editor and the PATH.
+///
+/// Turning the file-type extras off or on is done by removing the registration and writing it again with the new
+/// choices, so nothing stale is left behind. Returns what was done, one line each.
+pub fn change_choices(layout: &Layout, host: &dyn Host, new: &Choices) -> Result<Vec<String>, String> {
+    let mut record = Record::read(&layout.record_path()).ok_or("this is not a MINK install (no record); run the Doctor first")?;
+    let old = record.choices.clone();
+    let mut done = Vec::new();
+
+    let type_changed = old.file_type != new.file_type
+        || (new.file_type
+            && (old.context_menu != new.context_menu
+                || old.new_menu != new.new_menu
+                || old.preview != new.preview
+                || old.default_apps != new.default_apps
+                || old.editor != new.editor));
+    if type_changed {
+        let script = layout.kit_dir().join(SCRIPT_NAME);
+        if !script.is_file() {
+            return Err(format!("{} is missing; repair the install first", script.display()));
+        }
+        if old.file_type {
+            let (code, text) = host.run_script(&script, &["-Uninstall".to_string(), "-Quiet".to_string()])?;
+            if code != 0 {
+                return Err(format!("the file type could not be removed first: {}", text.trim()));
+            }
+        }
+        if new.file_type {
+            let args = flow::plan_for(new).script_arguments(&layout.shim(), true);
+            let (code, text) = host.run_script(&script, &args)?;
+            if code != 0 {
+                return Err(format!("the file type could not be registered: {}", text.trim()));
+            }
+            done.push("Registered the .mink file type with your choices.".to_string());
+        } else {
+            done.push("Removed the .mink file type.".to_string());
+        }
+    }
+
+    if old.add_to_path != new.add_to_path || (new.add_to_path && !record.path_added && type_changed) {
+        let script = layout.kit_dir().join(PATH_SCRIPT_NAME);
+        if !script.is_file() {
+            return Err(format!("{} is missing; repair the install first", script.display()));
+        }
+        let flag = if new.add_to_path { "-Add" } else { "-Remove" };
+        let args = vec![flag.to_string(), "-Directory".to_string(), layout.bin_dir().display().to_string()];
+        let (code, text) = host.run_script(&script, &args)?;
+        if code != 0 {
+            return Err(format!("the PATH could not be changed: {}", text.trim()));
+        }
+        if new.add_to_path {
+            if !text.contains("already on your PATH") {
+                record.path_added = true;
+            }
+            done.push("Added MINK to your PATH.".to_string());
+        } else {
+            record.path_added = false;
+            done.push("Removed MINK from your PATH.".to_string());
+        }
+    }
+
+    record.choices = new.clone();
+    record.write(&layout.record_path()).map_err(|e| e.to_string())?;
+    if done.is_empty() {
+        done.push("Nothing needed to change.".to_string());
+    }
+    Ok(done)
+}

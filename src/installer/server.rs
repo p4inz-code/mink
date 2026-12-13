@@ -223,6 +223,7 @@ impl Server {
                     "versions",
                     Value::List(record.versions.iter().map(Value::text).collect()),
                 ),
+                ("choices", record.choices.to_value()),
             ]),
             None => Value::Null,
         };
@@ -533,6 +534,27 @@ impl Server {
                     Some("Careful") => json_reply(stream, "200 OK", &self.fix_group(Risk::Careful)),
                     Some("Risky") => json_reply(stream, "200 OK", &self.fix_group(Risk::Risky)),
                     _ => error_reply(stream, "400 Bad Request", "the request was not understood"),
+                }
+            }
+            ("POST", "/api/change") => {
+                let body = std::str::from_utf8(&request.body).ok().and_then(json::parse_object);
+                let result = body
+                    .ok_or_else(|| "the request was not understood".to_string())
+                    .and_then(|b| self.choices_from(&b))
+                    .and_then(|(dir, choices)| {
+                        let layout = self.doctor_layout();
+                        if dir != layout.root {
+                            return Err("that is not the folder of this install".to_string());
+                        }
+                        fixes::change_choices(&layout, self.host.as_ref(), &choices)
+                    });
+                match result {
+                    Ok(done) => json_reply(
+                        stream,
+                        "200 OK",
+                        &Value::object(vec![("done", Value::List(done.iter().map(Value::text).collect()))]),
+                    ),
+                    Err(why) => error_reply(stream, "400 Bad Request", &why),
                 }
             }
             ("POST", "/api/ping") => {

@@ -115,7 +115,7 @@ impl Choices {
         }
     }
 
-    fn to_value(&self) -> Value {
+    pub(crate) fn to_value(&self) -> Value {
         Value::object(vec![
             ("fileType", Value::Bool(self.file_type)),
             ("contextMenu", Value::Bool(self.context_menu)),
