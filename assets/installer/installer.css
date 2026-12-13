@@ -193,3 +193,5 @@ button.step:hover { background: var(--panel); color: var(--text); }
   .window { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
   .side { max-height: 40vh; }
 }
+.dstate.none { border-color: transparent; color: transparent; }
+.vactions { display: flex; gap: 8px; flex-wrap: nowrap; }

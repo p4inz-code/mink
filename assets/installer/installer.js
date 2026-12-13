@@ -735,9 +735,9 @@
         if (data.canRemove) actions.push(button(t('Remove'), () => changeVersion('/api/removeversion', v.version, t('MINK {0} was removed.', v.version)), 'small'));
       }
       list.append(h('div', { class: 'drow' },
-        h('span', { class: 'dstate ' + (v.default ? 'ok' : ''), text: v.default ? t('default') : '' }),
+        h('span', { class: 'dstate ' + (v.default ? 'ok' : 'none'), text: v.default ? t('default') : '', 'aria-hidden': v.default ? null : 'true' }),
         h('div', { class: 'dtext' }, h('strong', { text: 'MINK ' + v.version })),
-        ...actions));
+        h('div', { class: 'vactions' }, ...actions)));
     }
     children.push(list);
     if (!data.canRemove) children.push(h('p', { class: 'hint', text: t('Only one version is installed. To remove MINK itself, use Remove.') }));
