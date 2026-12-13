@@ -13,7 +13,7 @@ machine. Each line says whether it is fixed, planned or accepted.
 | L4 | `module::name` calls work, but the module must be declared with `mod module;` in the same file. | Accepted. |
 | L5 | No debug information in built programs, so a debugger shows no source lines. | Planned. Spec: [`specs/DOC_AND_DEBUG_SPEC.md`](specs/DOC_AND_DEBUG_SPEC.md). |
 | L6 | No package registry. Packages install from local folders. | Planned. Spec: [`specs/PACKAGE_REGISTRY_SPEC.md`](specs/PACKAGE_REGISTRY_SPEC.md). |
-| L7 | No `mink doc`. | Planned. Spec: [`specs/DOC_AND_DEBUG_SPEC.md`](specs/DOC_AND_DEBUG_SPEC.md). |
+| L7 | `mink doc` has no links between pages, no search and no field or variant documentation. | `mink doc` exists since 1.1: [`toolchain/DOC_COMMAND.md`](toolchain/DOC_COMMAND.md). The rest is planned. |
 
 ## Platform and distribution
 

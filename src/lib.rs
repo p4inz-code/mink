@@ -29,6 +29,7 @@ pub mod ast;
 pub mod backend;
 pub mod cli;
 pub mod diagnostics;
+pub mod doc;
 pub mod driver;
 pub mod formatter;
 pub mod installer;

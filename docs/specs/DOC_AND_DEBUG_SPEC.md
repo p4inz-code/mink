@@ -1,6 +1,6 @@
 # `mink doc` and debug information: specification
 
-**Status:** Specification only. Not implemented in 1.0.5.
+**Status:** `mink doc` is implemented in 1.1 ([`toolchain/DOC_COMMAND.md`](../toolchain/DOC_COMMAND.md)). Debug information is specification only.
 
 ## `mink doc`
 

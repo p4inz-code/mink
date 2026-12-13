@@ -25,6 +25,8 @@ All notable changes to MINK. The newest release is first.
 - **`mod winreg`: the Windows registry.** `reg_get_str`, `reg_get_int`, `reg_set_str`, `reg_set_int`,
   `reg_delete_value` and `reg_delete_key` under `HKEY_CURRENT_USER` or `HKEY_LOCAL_MACHINE`. Example:
   `examples/registry`.
+- **`mink doc`.** Writes plain HTML pages from the `///` comments above declarations, with signatures and no scripts;
+  `--check` fails when a public function has no comment. See `docs/toolchain/DOC_COMMAND.md`.
 
 ### Changed
 - **Less manual memory for strings.** A function that only reads a string can take `&Str`, and the runtime intrinsics

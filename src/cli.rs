@@ -39,6 +39,9 @@ Commands:
                   New menu, preview) and your PATH. It asks questions;
                   --yes takes the defaults, --status shows the state, --remove
                   undoes it, --help lists every option
+  doc <path> [--out <folder>] [--check]
+                  Write HTML pages from the /// doc comments above declarations
+                  (--check fails when a public function has none)
   lsp                      run the language server for editors (talks over stdin/stdout)
   fmt [--check] [--diff] [--stdin] <path ...>
                   Format MINK source into one canonical layout. It never
@@ -139,6 +142,11 @@ enum Command {
         args: Vec<String>,
     },
     /// `mink installer ...`: install or remove MINK for the current user.
+    /// `mink doc <path> [--out <folder>] [--check]`: documentation pages from doc comments.
+    Doc {
+        /// The arguments after `doc`.
+        args: Vec<String>,
+    },
     Installer {
         args: Vec<String>,
     },
@@ -315,6 +323,7 @@ pub fn main(args: &[String]) -> ExitCode {
         Ok(Command::Resource(args)) => run_resource_command(&args),
         Ok(Command::Setup { args }) => crate::setup::main(&args),
         Ok(Command::Upgrade { args }) => crate::upgrade::main(&args),
+        Ok(Command::Doc { args }) => crate::doc::main(&args),
         Ok(Command::Installer { args }) => crate::installer::main(&args),
         Ok(Command::Fmt { args }) => crate::formatter::main(&args),
         Ok(Command::Lsp { args }) => crate::lsp::main(&args),
@@ -982,6 +991,9 @@ fn parse(args: &[String]) -> Result<Command, String> {
             args: args[1..].to_vec(),
         }),
         "fmt" => Ok(Command::Fmt {
+            args: args[1..].to_vec(),
+        }),
+        "doc" => Ok(Command::Doc {
             args: args[1..].to_vec(),
         }),
         "installer" => Ok(Command::Installer {
