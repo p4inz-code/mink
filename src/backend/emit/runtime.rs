@@ -48,7 +48,7 @@ use std::collections::HashMap;
 use super::super::ir::RuntimeService;
 use super::x86_64::{Code, PatchKind, Reg};
 use crate::runtime::abi::{
-    BSS, HANDLE_ADDRESS_MASK, HANDLE_GENERATION_SHIFT, HEAP_BSS_BYTES, HEAP_COMMIT_CHUNK,
+    CALLBACK_SLOTS, CALLBACK_STRIDE, BSS, HANDLE_ADDRESS_MASK, HANDLE_GENERATION_SHIFT, HEAP_BSS_BYTES, HEAP_COMMIT_CHUNK,
     HEAP_GROWTH_RESERVE, HEAP_MAX_BYTES, LIVE_ENTRY_GENERATION_SHIFT, MAX_LIVE_ALLOCS,
 };
 use crate::runtime::error::RuntimeErrorKind;
@@ -143,6 +143,10 @@ pub(crate) struct RuntimeOffsets {
     pub(crate) desc_lists_label: u32,
     /// Label of the thread trampoline function (Session 112).
     pub(crate) thread_tramp_label: u32,
+    /// Label of the shared callback trampoline (MINK 1.1).
+    pub(crate) callback_common_label: u32,
+    /// Label of the first of the 16 callback thunks, each [`CALLBACK_STRIDE`] bytes (MINK 1.1).
+    pub(crate) callback_thunks_label: u32,
 }
 
 impl RuntimeOffsets {
@@ -180,6 +184,8 @@ pub(crate) fn emit_services(
         desc_table_label: code.label(),
         desc_lists_label: code.label(),
         thread_tramp_label: code.label(),
+        callback_common_label: code.label(),
+        callback_thunks_label: code.label(),
     };
     let mut emit =
         |code: &mut Code, service: RuntimeService, body: fn(&mut Code, &RuntimeOffsets)| {
@@ -558,6 +564,12 @@ pub(crate) fn emit_services(
     emit(code, RuntimeService::ThreadSpawn, |code, o| {
         emit_thread_spawn(code, o)
     });
+    emit(code, RuntimeService::CallbackNew, |code, o| {
+        emit_callback_new(code, o)
+    });
+    emit(code, RuntimeService::CallbackFree, |code, o| {
+        emit_callback_free(code, o)
+    });
     emit(code, RuntimeService::ThreadJoin, |code, o| {
         emit_thread_join(code, o)
     });
@@ -606,6 +618,12 @@ pub(crate) fn emit_services(
     // Thread trampoline: bridges Windows x64 ABI -> MINK stack ABI.
     code.bind_label(offsets.thread_tramp_label);
     emit_thread_trampoline(code);
+
+    // Callback trampoline and thunks (MINK 1.1): bridge Windows x64 -> MINK stack ABI.
+    code.bind_label(offsets.callback_common_label);
+    emit_callback_common(code);
+    code.bind_label(offsets.callback_thunks_label);
+    emit_callback_thunks(code, offsets.callback_common_label);
 
     offsets
 }
@@ -11029,6 +11047,129 @@ fn emit_thread_trampoline(code: &mut Code) {
     code.xor_rr32(Reg::Rcx, Reg::Rcx);
     code.call_rip(PatchKind::Iat(IAT_EXIT_THREAD));
     code.u8(0xCC); // unreachable
+}
+
+// --- Callbacks (MINK 1.1) ---
+//
+// Windows calls a callback with the x64 convention (arguments in rcx, rdx, r8, r9, callee-saved rbx, rdi, rsi,
+// r12 to r15). MINK functions take their arguments on the stack and may clobber every register but rbp and rsp.
+// Each of the 16 thunks loads its slot number into eax and jumps to one shared trampoline. The trampoline saves
+// the registers Windows expects to survive, pushes the four register arguments as MINK stack arguments (the
+// callee reads only as many as its argument count, and the trampoline removes all four), calls the function the
+// slot names, restores the registers and returns the result in rax. Thunk i is at `thunks + i * 16`, and slot i
+// of the table is at `table + i * 16`, so the same offset reaches both.
+
+/// The callback table in `.bss`.
+const CALLBACK_TABLE: u32 = BSS.callback_table as u32;
+
+/// `rt_callback(fn_ptr: Int, nargs: Int) -> Int`.
+fn emit_callback_new(code: &mut Code, offsets: &RuntimeOffsets) {
+    prologue(code);
+    code.mov_r_mem(Reg::Rcx, Reg::Rbp, 16); // fn
+    code.mov_r_mem(Reg::Rdx, Reg::Rbp, 24); // nargs
+    let none = code.label();
+    code.test_rr(Reg::Rcx, Reg::Rcx);
+    code.jcc_label(0x84, none); // jz: no function
+    code.cmp_r_imm8(Reg::Rdx, 4);
+    code.jcc_label(0x87, none); // ja (unsigned): more than 4 arguments, or negative
+    code.lea_r_rip(Reg::R8, PatchKind::Bss(CALLBACK_TABLE));
+    code.xor_rr32(Reg::R9, Reg::R9);
+    let scan = code.label();
+    code.bind_label(scan);
+    code.mov_r_mem(Reg::Rax, Reg::R8, 0);
+    code.test_rr(Reg::Rax, Reg::Rax);
+    let found = code.label();
+    code.jcc_label(0x84, found); // jz: a free slot
+    code.add_r_imm8(Reg::R8, CALLBACK_STRIDE as u8);
+    code.add_r_imm8(Reg::R9, 1);
+    code.cmp_r_imm8(Reg::R9, CALLBACK_SLOTS as u8);
+    code.jcc_label(0x82, scan); // jb
+    code.bind_label(none);
+    code.xor_rr32(Reg::Rax, Reg::Rax);
+    code.leave_ret();
+    code.bind_label(found);
+    code.mov_mem_r(Reg::R8, 0, Reg::Rcx);
+    code.mov_mem_r(Reg::R8, 8, Reg::Rdx);
+    code.mov_rr(Reg::Rax, Reg::R9);
+    code.shl_r_imm8(Reg::Rax, 4);
+    code.lea_r_rip(Reg::R10, PatchKind::Label(offsets.callback_thunks_label));
+    code.add_rr(Reg::Rax, Reg::R10);
+    code.leave_ret();
+}
+
+/// `rt_callback_free(address: Int) -> Int`.
+fn emit_callback_free(code: &mut Code, offsets: &RuntimeOffsets) {
+    prologue(code);
+    code.mov_r_mem(Reg::Rcx, Reg::Rbp, 16);
+    code.lea_r_rip(Reg::R10, PatchKind::Label(offsets.callback_thunks_label));
+    code.sub_rr(Reg::Rcx, Reg::R10); // offset from the first thunk
+    let bad = code.label();
+    code.test_r_imm32(Reg::Rcx, (CALLBACK_STRIDE - 1) as u32);
+    code.jcc_label(0x85, bad); // jnz: not on a thunk boundary
+    code.cmp_r_imm32(Reg::Rcx, (CALLBACK_SLOTS * CALLBACK_STRIDE) as u32);
+    code.jcc_label(0x83, bad); // jae (unsigned): outside the thunks
+    code.lea_r_rip(Reg::R8, PatchKind::Bss(CALLBACK_TABLE));
+    code.add_rr(Reg::R8, Reg::Rcx);
+    code.mov_r_mem(Reg::Rax, Reg::R8, 0);
+    code.test_rr(Reg::Rax, Reg::Rax);
+    code.jcc_label(0x84, bad); // jz: the slot is not in use
+    code.xor_rr32(Reg::Rdx, Reg::Rdx);
+    code.mov_mem_r(Reg::R8, 0, Reg::Rdx);
+    code.mov_mem_r(Reg::R8, 8, Reg::Rdx);
+    code.xor_rr32(Reg::Rax, Reg::Rax);
+    code.leave_ret();
+    code.bind_label(bad);
+    code.movabs(Reg::Rax, u64::MAX);
+    code.leave_ret();
+}
+
+/// The shared callback trampoline. On entry `eax` is the slot number and `rcx`, `rdx`, `r8`, `r9` are the
+/// Windows arguments.
+fn emit_callback_common(code: &mut Code) {
+    code.u8(0x55); // push rbp
+    code.bytes(&[0x48, 0x89, 0xE5]); // mov rbp, rsp
+    code.u8(0x53); // push rbx
+    code.u8(0x57); // push rdi
+    code.u8(0x56); // push rsi
+    code.bytes(&[0x41, 0x54]); // push r12
+    code.bytes(&[0x41, 0x55]); // push r13
+    code.bytes(&[0x41, 0x56]); // push r14
+    code.bytes(&[0x41, 0x57]); // push r15
+    code.sub_rsp(8); // keep the stack 16-aligned for the call below
+    code.mov_rr(Reg::R10, Reg::Rax);
+    code.shl_r_imm8(Reg::R10, 4);
+    code.lea_r_rip(Reg::R11, PatchKind::Bss(CALLBACK_TABLE));
+    code.add_rr(Reg::R11, Reg::R10);
+    code.mov_r_mem(Reg::Rax, Reg::R11, 0); // the MINK function
+    // The four register arguments as MINK stack arguments: the first is the lowest.
+    code.bytes(&[0x41, 0x51]); // push r9
+    code.bytes(&[0x41, 0x50]); // push r8
+    code.u8(0x52); // push rdx
+    code.u8(0x51); // push rcx
+    code.call_rax();
+    code.lea_r_mem(Reg::Rsp, Reg::Rbp, -56); // drop the pad and the four arguments
+    code.bytes(&[0x41, 0x5F]); // pop r15
+    code.bytes(&[0x41, 0x5E]); // pop r14
+    code.bytes(&[0x41, 0x5D]); // pop r13
+    code.bytes(&[0x41, 0x5C]); // pop r12
+    code.u8(0x5E); // pop rsi
+    code.u8(0x5F); // pop rdi
+    code.u8(0x5B); // pop rbx
+    code.u8(0x5D); // pop rbp
+    code.u8(0xC3); // ret
+}
+
+/// The sixteen thunks: `mov eax, slot; jmp common`, padded to [`CALLBACK_STRIDE`] bytes each.
+fn emit_callback_thunks(code: &mut Code, common: u32) {
+    for slot in 0..CALLBACK_SLOTS as u32 {
+        let start = code.len();
+        code.mov_r32_imm32(Reg::Rax, slot);
+        code.jmp_label(common);
+        while code.len() - start < CALLBACK_STRIDE as usize {
+            code.u8(0xCC);
+        }
+        assert_eq!(code.len() - start, CALLBACK_STRIDE as usize, "a callback thunk grew past its slot");
+    }
 }
 
 /// `rt_thread_spawn(fn_ptr: Int, arg: Int) -> Int`.

@@ -816,6 +816,21 @@ pub const ALL: &[Intrinsic] = &[
         params: &[],
         result: IntrinsicType::Int,
     },
+    // --- Callbacks (MINK 1.1) ---
+    // `rt_callback(fn, nargs)` claims one of 16 slots and returns the address of a small thunk that Windows can
+    // call with up to four integer arguments (`rcx`, `rdx`, `r8`, `r9`). The thunk calls the MINK function with
+    // those arguments and returns its result. Returns 0 when `nargs` is not 0 to 4 or no slot is free.
+    // `rt_callback_free` gives the slot back: 0 on success, -1 for an address that is not a live callback.
+    Intrinsic {
+        name: "rt_callback",
+        params: &[IntrinsicType::Fn, IntrinsicType::Int],
+        result: IntrinsicType::Int,
+    },
+    Intrinsic {
+        name: "rt_callback_free",
+        params: &[IntrinsicType::Int],
+        result: IntrinsicType::Int,
+    },
     Intrinsic {
         name: "rt_mutex_new",
         params: &[],

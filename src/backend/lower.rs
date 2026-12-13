@@ -2152,6 +2152,8 @@ impl<'a> Lowerer<'a> {
             "rt_str_format" => RuntimeService::StrFormat,
             // --- Thread (Session 112) ---
             "rt_thread_spawn" => RuntimeService::ThreadSpawn,
+            "rt_callback" => RuntimeService::CallbackNew,
+            "rt_callback_free" => RuntimeService::CallbackFree,
             "rt_thread_join" => RuntimeService::ThreadJoin,
             "rt_thread_id" => RuntimeService::ThreadId,
             "rt_mutex_new" => RuntimeService::MutexNew,

@@ -336,9 +336,19 @@ pub struct RuntimeLayout {
     pub str_validate_slot: u64,
     /// The address the hint above was armed with.
     pub str_validate_start: u64,
+    // --- Callbacks (MINK 1.1) ---
+    /// The callback table: 16 slots of 16 bytes, `+0` the MINK function to call (0 = the slot is free) and
+    /// `+8` its argument count. `rt_callback` fills a slot and hands back the address of the matching thunk;
+    /// `rt_callback_free` empties it. Appended last so every earlier BSS offset is unchanged.
+    pub callback_table: u64,
     /// The total `.bss` size.
     pub size: u64,
 }
+
+/// How many callbacks can be live at once.
+pub const CALLBACK_SLOTS: u64 = 16;
+/// The bytes of one callback slot, and of one thunk.
+pub const CALLBACK_STRIDE: u64 = 16;
 
 /// The canonical [`RuntimeLayout`] the backend emits against.
 pub const BSS: RuntimeLayout = RuntimeLayout {
@@ -754,7 +764,7 @@ pub const BSS: RuntimeLayout = RuntimeLayout {
         + 8
         + 80
         + 216,
-    size: 1488
+    callback_table: 1488
         + HEAP_BSS_BYTES
         + LIVE_TABLE_BYTES
         + 4096 * 2
@@ -773,6 +783,25 @@ pub const BSS: RuntimeLayout = RuntimeLayout {
         + 8
         + 80
         + 224,
+    size: 1488
+        + HEAP_BSS_BYTES
+        + LIVE_TABLE_BYTES
+        + 4096 * 2
+        + 16
+        + 17 * 8
+        + 4096
+        + 8
+        + 24
+        + 8
+        + 4096
+        + 8
+        + 16
+        + 64 * 16
+        + 4096
+        + 65536
+        + 8
+        + 80
+        + 224 + 256,
 };
 
 /// The arithmetic performed on sizes: round up to [`ALLOC_ALIGNMENT`].

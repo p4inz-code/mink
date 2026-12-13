@@ -998,6 +998,11 @@ pub enum RuntimeService {
     /// thread that calls `fn_ptr(arg)` via the trampoline and returns a
     /// Windows HANDLE (Int).
     ThreadSpawn,
+    /// `rt_callback(fn_ptr: Int, nargs: Int) -> Int`: claim a callback slot and return the address of its
+    /// thunk (0 when the argument count is not 0 to 4 or every slot is taken).
+    CallbackNew,
+    /// `rt_callback_free(address: Int) -> Int`: release a callback slot (0, or -1 for a bad address).
+    CallbackFree,
     /// `rt_thread_join(handle: Int) -> Int`: wait for thread completion
     /// and return the thread function's result.
     ThreadJoin,
@@ -1200,7 +1205,8 @@ impl RuntimeService {
             Self::StdinRead | Self::Argc | Self::ArgvParse => 0,
             Self::StrFormat => 4,
             // --- Thread (Session 112) ---
-            Self::ThreadSpawn => 2,
+            Self::ThreadSpawn | Self::CallbackNew => 2,
+            Self::CallbackFree => 1,
             Self::ThreadJoin | Self::MutexLock | Self::MutexUnlock | Self::MutexFree => 1,
             Self::MutexNew | Self::ThreadId => 0,
             Self::PtrToInt | Self::IntToPtr => 1,
@@ -1342,6 +1348,8 @@ impl RuntimeService {
                 | Self::StrFromFloat
                 | Self::StrFormat
                 | Self::ThreadSpawn
+                | Self::CallbackNew
+                | Self::CallbackFree
                 | Self::ThreadJoin
                 | Self::ThreadId
                 | Self::MutexNew
