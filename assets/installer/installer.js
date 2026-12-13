@@ -179,27 +179,36 @@
     return lines.join('\n');
   }
 
-  function openHelp() {
+  async function openHelp() {
+    let report = diagnostics();
+    let email = '';
+    try {
+      const data = await call('/api/support');
+      report = data.report;
+      email = data.email;
+    } catch (error) { /* the local details above still help */ }
     const status = h('span', { class: 'copy-status', role: 'status' });
-    const copy = button('Copy these details', async () => {
+    const copy = button('Copy this report', async () => {
       try {
-        await navigator.clipboard.writeText(diagnostics());
-        status.textContent = 'Copied. Paste it into your report.';
+        await navigator.clipboard.writeText(report);
+        status.textContent = 'Copied. Paste it into your message.';
       } catch (error) {
         status.textContent = 'Could not copy. Select the text above and copy it by hand.';
       }
-    });
+    }, 'small');
+    // A web address has a length limit, so a long report is cut for the issue and the user can paste the rest.
+    const body = report.length > 3500 ? report.slice(0, 3500) + '
+... (cut; paste the rest from "Copy this report")' : report;
+    const issue = NEW_ISSUE + '?title=' + encodeURIComponent('Setup problem (MINK ' + (state ? state.version : '') + ')') + '&body=' + encodeURIComponent(body);
     openOverlay('Help and support', [
       h('h1', { text: 'Help and support' }),
       h('p', { class: 'strong', text: 'Something not working, or a question? Here is how to get an answer.' }),
-      h('ol', { class: 'points numbered' },
-        h('li', {}, h('strong', { text: 'Look through existing reports. ' }), h('span', { text: 'Someone may have had the same problem. ' }), link('Open the issue list', ISSUES)),
-        h('li', {}, h('strong', { text: 'Start a new report. ' }), h('span', { text: 'It is free, and you need a GitHub account. ' }), link('Report a problem', NEW_ISSUE)),
-        h('li', {}, h('strong', { text: 'Say what happened. ' }), h('span', { text: 'What you clicked, what you expected, and what you saw instead. A screenshot helps.' }))),
-      h('h2', { text: 'Details worth pasting into your report' }),
-      h('pre', { class: 'details', text: diagnostics() }),
-      h('p', {}, copy, status),
-      h('p', { text: 'Nothing is sent anywhere unless you paste it yourself.' }),
+      h('p', { text: 'The report below shows what Setup knows. Your user name, computer name and profile folder are left out. Nothing is sent anywhere unless you choose to send it.' }),
+      h('pre', { class: 'details', text: report }),
+      h('div', { class: 'quick' }, copy, h('a', { class: 'btn small', href: issue, target: '_blank', rel: 'noopener noreferrer', text: 'Open a GitHub issue with this report' })),
+      h('p', {}, status),
+      email ? h('p', {}, h('span', { text: 'Prefer email? Write to ' }), h('strong', { text: email }), h('span', { text: ' and paste the report.' })) : null,
+      h('p', {}, h('span', { text: 'Existing reports: ' }), link('the issue list', ISSUES)),
     ]);
   }
 

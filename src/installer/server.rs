@@ -17,6 +17,7 @@ use std::time::{Duration, Instant};
 use super::doctor::{self, Check, Risk, State};
 use super::engine::{Choices, InstallError, Layout, Progress, Record};
 use super::fixes;
+use super::support;
 use super::flow::{self, InstallRequest};
 use super::host::Host;
 use super::json::{self, Value};
@@ -79,6 +80,8 @@ pub struct Config {
     pub allow_elevated: bool,
     /// How long the page may stay silent before the installer treats the window as closed.
     pub idle_limit: Duration,
+    /// Who the account is, so the support report can leave the name and folder out.
+    pub identity: support::Identity,
 }
 
 #[derive(Clone, Default)]
@@ -539,6 +542,28 @@ impl Server {
                     Some("Risky") => json_reply(stream, "200 OK", &self.fix_group(Risk::Risky)),
                     _ => error_reply(stream, "400 Bad Request", "the request was not understood"),
                 }
+            }
+            ("GET", "/api/support") => {
+                let layout = self.doctor_layout();
+                let checks = if layout.root.exists() { doctor::run(&layout, self.host.as_ref()) } else { Vec::new() };
+                let (log, error) = {
+                    let shared = self.shared.lock().expect("state lock");
+                    (shared.progress.log.clone(), shared.progress.error.clone())
+                };
+                let facts = support::Facts {
+                    version: &self.config.version,
+                    task: if self.config.task == Task::Install { "install" } else { "uninstall" },
+                    windows: self.host.windows_version().ok(),
+                    folder: layout.root.exists().then(|| layout.root.display().to_string()),
+                    log,
+                    error,
+                };
+                let text = support::build(&facts, &checks, &self.config.identity);
+                json_reply(
+                    stream,
+                    "200 OK",
+                    &Value::object(vec![("report", Value::text(text)), ("email", Value::text(support::SUPPORT_EMAIL))]),
+                );
             }
             ("POST", "/api/change") => {
                 let body = std::str::from_utf8(&request.body).ok().and_then(json::parse_object);

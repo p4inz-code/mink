@@ -55,6 +55,10 @@ pub trait Host {
     fn free_bytes(&self, _dir: &Path) -> Result<u64, String> {
         Err("not supported on this host".to_string())
     }
+    /// The Windows version line, such as `Microsoft Windows [Version 10.0.26200.1234]`.
+    fn windows_version(&self) -> Result<String, String> {
+        Err("not supported on this host".to_string())
+    }
     /// Runs `exe --version` and returns what it printed.
     fn run_version(&self, exe: &Path) -> Result<String, String> {
         let output = Command::new(exe)
@@ -161,6 +165,14 @@ impl Host for WindowsHost {
 
     fn uninstall_location(&self) -> Result<Option<String>, String> {
         reg_query(UNINSTALL_KEY, "InstallLocation")
+    }
+
+    fn windows_version(&self) -> Result<String, String> {
+        let output = Command::new(system32("cmd.exe"))
+            .args(["/c", "ver"])
+            .output()
+            .map_err(|error| format!("could not start cmd.exe: {error}"))?;
+        Ok(String::from_utf8_lossy(&output.stdout).trim().to_string())
     }
 
     fn free_bytes(&self, dir: &Path) -> Result<u64, String> {

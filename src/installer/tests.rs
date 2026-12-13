@@ -529,6 +529,7 @@ fn start_server(task: server::Task, payload: Option<PathBuf>, root: PathBuf, idl
         on_path: false,
         allow_elevated: false,
         idle_limit: Duration::from_millis(idle_ms),
+        identity: support::Identity::default(),
     };
     let handle = std::thread::spawn(move || server::serve(config, Arc::new(FakeHost::default()), listener));
     Running { port, token, handle }
@@ -1298,6 +1299,7 @@ fn start_server_with(host: Arc<dyn Host + Send + Sync>, payload: Option<PathBuf>
         on_path: false,
         allow_elevated: false,
         idle_limit: Duration::from_millis(20_000),
+        identity: support::Identity::default(),
     };
     let handle = std::thread::spawn(move || server::serve(config, host, listener));
     Running { port, token, handle }
@@ -1385,6 +1387,7 @@ fn doctor_preview() {
         on_path: true,
         allow_elevated: false,
         idle_limit: Duration::from_secs(900),
+        identity: support::Identity::default(),
     };
     server::serve(config, Arc::new(host), listener);
     let _ = fs::remove_dir_all(work);
@@ -1543,6 +1546,83 @@ fn the_removal_report_reaches_the_window() {
     assert!(deleted.len() >= 4 && !kept.is_empty());
     assert!(!root.exists() || fs::read_dir(&root).unwrap().next().is_none());
     http(p, "POST", "/api/finish", &api(&running), "{}");
+    running.handle.join().unwrap();
+    let _ = fs::remove_dir_all(work);
+}
+
+// ------------------------------------------------------------------- support
+
+use super::support::{self, Identity};
+
+fn ana() -> Identity {
+    Identity {
+        profile: "C:\\Users\\Ana María".to_string(),
+        user: "Ana María".to_string(),
+        computer: "DESKTOP-4F2K".to_string(),
+    }
+}
+
+#[test]
+fn the_report_leaves_out_the_user_name_the_computer_and_the_profile_folder() {
+    let who = ana();
+    let text = "Folder C:\\Users\\Ana María\\AppData\\Local\\Programs\\MINK ok; also c:\\users\\ana maría\\x and C:/Users/Ana María/y and C:\\\\Users\\\\Ana María\\\\z. \
+                Owner Ana María on DESKTOP-4F2K, log by desktop-4f2k.";
+    let out = support::redact(text, &who);
+    assert!(!out.to_lowercase().contains("ana"), "{out}");
+    assert!(!out.to_lowercase().contains("desktop-4f2k"), "{out}");
+    assert!(out.contains("%USERPROFILE%\\AppData\\Local\\Programs\\MINK"), "{out}");
+    assert!(out.contains("%USERPROFILE%\\x") && out.contains("%USERPROFILE%/y"), "{out}");
+}
+
+#[test]
+fn redaction_does_not_mangle_words_that_only_contain_the_name() {
+    let who = Identity { profile: String::new(), user: "Admin".to_string(), computer: String::new() };
+    let out = support::redact("Administrator ran it; folder Admin\\x; badmin stays", &who);
+    assert_eq!(out, "Administrator ran it; folder <user>\\x; badmin stays");
+    let none = support::redact("nothing to hide", &Identity::default());
+    assert_eq!(none, "nothing to hide");
+}
+
+#[test]
+fn the_support_api_gives_a_readable_redacted_report_and_the_email() {
+    let (work, root, payload, host) = installed_sim("api_support");
+    let who = Identity {
+        profile: work.display().to_string(),
+        user: "tester".to_string(),
+        computer: "PC-77".to_string(),
+    };
+    let listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let token = server::make_token();
+    let existing = Record::read(&Layout::new(&root).record_path()).map(|r| (root.clone(), r));
+    let config = server::Config {
+        token: token.clone(),
+        version: "1.0.5".to_string(),
+        task: server::Task::Install,
+        payload: Some(payload),
+        payload_size: 1,
+        default_root: root.clone(),
+        existing,
+        uninstall_root: Some(root.clone()),
+        editors: Vec::new(),
+        on_path: false,
+        allow_elevated: false,
+        idle_limit: Duration::from_millis(20_000),
+        identity: who,
+    };
+    let handle = std::thread::spawn(move || server::serve(config, Arc::new(host), listener));
+    let running = Running { port, token, handle };
+    assert_eq!(http(port, "GET", "/api/support", &[], "").status, 403);
+    let reply = http(port, "GET", "/api/support", &api(&running), "");
+    assert_eq!(reply.status, 200);
+    let value = json::parse(&reply.body).unwrap();
+    let report = value.get("report").and_then(|v| v.as_str()).unwrap().to_string();
+    assert!(report.starts_with("MINK Setup 1.0.5 (install)"), "{report}");
+    assert!(report.contains("Doctor:") && report.contains("[OK] Launcher"), "{report}");
+    assert!(report.contains("%USERPROFILE%"), "the install folder is under the profile and is hidden: {report}");
+    assert!(!report.contains(&work.display().to_string()), "{report}");
+    assert_eq!(value.get("email").and_then(|v| v.as_str()), Some("atharva.patil.cg@gmail.com"));
+    http(port, "POST", "/api/finish", &api(&running), "{}");
     running.handle.join().unwrap();
     let _ = fs::remove_dir_all(work);
 }

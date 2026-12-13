@@ -29,6 +29,7 @@ pub mod host;
 pub mod json;
 pub mod manifest;
 pub mod server;
+pub mod support;
 
 use std::io::Write;
 use std::net::TcpListener;
@@ -355,6 +356,7 @@ fn run_install(args: &InstallerArgs, exe: &Path, host: Arc<dyn Host + Send + Syn
         on_path,
         allow_elevated: args.allow_elevated,
         idle_limit: Duration::from_secs(args.idle_seconds.unwrap_or(15)),
+        identity: support::Identity::current(),
     };
     run_window(args, config, host)
 }
@@ -413,6 +415,7 @@ fn run_uninstall(args: &InstallerArgs, exe: &Path, host: Arc<dyn Host + Send + S
         on_path: false,
         allow_elevated: args.allow_elevated,
         idle_limit: Duration::from_secs(args.idle_seconds.unwrap_or(15)),
+        identity: support::Identity::current(),
     };
     let code = run_window(args, config, host);
     cleanup_temp_copy(args, exe);
