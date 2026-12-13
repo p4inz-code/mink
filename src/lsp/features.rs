@@ -646,3 +646,55 @@ pub fn formatting(file: &AnalyzedFile) -> Result<Value, String> {
 
 /// A small helper for tests and the server: the index of `file` at `offset`'s identifier.
 pub fn _index_of(_file: &FileIndex) {}
+
+// ---------------------------------------------------------------- workspace symbols and code actions
+
+/// Symbols of every analysed file whose name contains `query` (case ignored; an empty query lists them all, up to 200).
+pub fn workspace_symbols<'a>(analyses: impl Iterator<Item = &'a super::analysis::Analysis>, query: &str) -> Value {
+    let needle = query.to_ascii_lowercase();
+    let mut seen: Vec<(String, usize)> = Vec::new();
+    let mut out = Vec::new();
+    for analysis in analyses {
+        for file in &analysis.files {
+            let lines = Lines::new(&file.text);
+            for s in &file.index.symbols {
+                if !needle.is_empty() && !s.name.to_ascii_lowercase().contains(&needle) {
+                    continue;
+                }
+                // The same file can appear in several analyses; list each symbol once.
+                let key = (file.uri.clone(), s.name_start);
+                if seen.contains(&key) {
+                    continue;
+                }
+                seen.push(key);
+                let mut pairs = vec![
+                    ("name", Value::text(&s.name)),
+                    ("kind", Value::Number(symbol_kind(s.kind) as f64)),
+                    ("location", Value::object(vec![("uri", Value::text(&file.uri)), ("range", range_value(&lines, s.name_start, s.name_end))])),
+                ];
+                if let Some(parent) = s.parent.and_then(|p| file.index.symbols.get(p)) {
+                    pairs.push(("containerName", Value::text(&parent.name)));
+                }
+                out.push(Value::object(pairs));
+                if out.len() >= 200 {
+                    return Value::List(out);
+                }
+            }
+        }
+    }
+    Value::List(out)
+}
+
+/// The code actions for a file: formatting it, offered only when formatting would change something.
+pub fn code_actions(file: &AnalyzedFile) -> Result<Value, String> {
+    let edits = match formatting(file) {
+        Ok(Value::List(edits)) if !edits.is_empty() => edits,
+        _ => return Ok(Value::List(Vec::new())),
+    };
+    let changes = Value::object(vec![(file.uri.as_str(), Value::List(edits))]);
+    Ok(Value::List(vec![Value::object(vec![
+        ("title", Value::text("Format this file")),
+        ("kind", Value::text("source.format")),
+        ("edit", Value::object(vec![("changes", changes)])),
+    ])]))
+}

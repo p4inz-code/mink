@@ -113,6 +113,8 @@ fn capabilities() -> Value {
                         Value::List(vec![Value::text("("), Value::text(",")]),
                     )]),
                 ),
+                ("workspaceSymbolProvider", on.clone()),
+                ("codeActionProvider", Value::object(vec![("codeActionKinds", Value::List(vec![Value::text("source.format")]))])),
                 ("documentFormattingProvider", on),
             ]),
         ),
@@ -303,13 +305,17 @@ impl Server {
     // ----------------------------------------------------------------- requests
 
     fn request(&mut self, method: &str, id: &Value, params: &Value) -> Vec<Value> {
+        if method == "workspace/symbol" {
+            let query = text_of(params, &["query"]).unwrap_or("");
+            return vec![response(id, features::workspace_symbols(self.analyses.values(), query))];
+        }
         let Some(uri) = text_of(params, &["textDocument", "uri"]) else {
             return vec![error_response(id, METHOD_NOT_FOUND, &format!("unsupported request {method}"))];
         };
-        const SUPPORTED: [&str; 9] = [
+        const SUPPORTED: [&str; 10] = [
             "textDocument/completion", "textDocument/hover", "textDocument/definition", "textDocument/references",
             "textDocument/prepareRename", "textDocument/rename", "textDocument/signatureHelp",
-            "textDocument/documentSymbol", "textDocument/formatting",
+            "textDocument/documentSymbol", "textDocument/formatting", "textDocument/codeAction",
         ];
         if !SUPPORTED.contains(&method) {
             return vec![error_response(id, METHOD_NOT_FOUND, &format!("unsupported request {method}"))];
@@ -349,6 +355,7 @@ impl Server {
             ("textDocument/signatureHelp", Some(o)) => Ok(features::signature_help(analysis, file, o)),
             ("textDocument/documentSymbol", _) => Ok(features::document_symbols(file)),
             ("textDocument/formatting", _) => features::formatting(file),
+            ("textDocument/codeAction", _) => features::code_actions(file),
             _ => return vec![error_response(id, METHOD_NOT_FOUND, &format!("unsupported request {method}"))],
         };
         match result {

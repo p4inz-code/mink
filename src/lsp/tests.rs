@@ -574,3 +574,64 @@ fn an_oversized_message_is_refused_without_allocating_it() {
 
 #[allow(dead_code)]
 fn _keep(_: &Path) {}
+
+// ------------------------------------------------------------------ workspace symbols and code actions
+
+#[test]
+fn workspace_symbol_searches_every_open_document_by_name() {
+    let mut p = Project::new("wsym");
+    p.open("a.mink", "fn alpha_one() -> Int {\n    return 1;\n}\n");
+    p.open("b.mink", "fn beta() -> Int {\n    return 2;\n}\nfn Alpha_two() -> Int {\n    return 3;\n}\n");
+    let ask = |p: &mut Project, query: &str| {
+        let message = Value::object(vec![
+            ("jsonrpc", Value::text("2.0")),
+            ("id", Value::Number(90.0)),
+            ("method", Value::text("workspace/symbol")),
+            ("params", Value::object(vec![("query", Value::text(query))])),
+        ]);
+        let out = p.server.handle(&message);
+        match out[0].get("result") {
+            Some(Value::List(items)) => items.clone(),
+            other => panic!("{other:?}"),
+        }
+    };
+    let found = ask(&mut p, "alpha");
+    let names: Vec<String> = found.iter().map(|x| s(x.get("name"))).collect();
+    assert_eq!(names.len(), 2, "{names:?}");
+    assert!(names.contains(&"alpha_one".to_string()) && names.contains(&"Alpha_two".to_string()), "case is ignored: {names:?}");
+    assert!(found.iter().all(|x| field(x, &["location", "uri"]).is_some()));
+    assert_eq!(ask(&mut p, "zzz").len(), 0);
+    assert_eq!(ask(&mut p, "").len(), 3, "an empty query lists everything, once each");
+}
+
+#[test]
+fn a_code_action_formats_a_messy_file_and_offers_nothing_for_a_tidy_one() {
+    let mut p = Project::new("action");
+    p.open("messy.mink", "fn   main( )->Int{\nreturn   0;\n}\n");
+    let actions = p.result("textDocument/codeAction", "messy.mink", 0, 0);
+    let Value::List(list) = actions else { panic!("not a list") };
+    assert_eq!(list.len(), 1);
+    assert_eq!(s(list[0].get("title")), "Format this file");
+    assert_eq!(s(list[0].get("kind")), "source.format");
+    let uri = p.uri("messy.mink");
+    let edits = field(&list[0], &["edit", "changes", uri.as_str()]).expect("edits for this file");
+    assert!(matches!(edits, Value::List(e) if !e.is_empty()));
+
+    p.open("tidy.mink", "fn main() -> Int {\n    return 0;\n}\n");
+    let none = p.result("textDocument/codeAction", "tidy.mink", 0, 0);
+    assert!(matches!(none, Value::List(ref l) if l.is_empty()), "nothing to fix: {}", none.to_json());
+}
+
+#[test]
+fn the_server_announces_workspace_symbols_and_code_actions() {
+    let mut server = Server::new();
+    let out = server.handle(&Value::object(vec![
+        ("jsonrpc", Value::text("2.0")),
+        ("id", Value::Number(1.0)),
+        ("method", Value::text("initialize")),
+        ("params", Value::object(Vec::<(String, Value)>::new())),
+    ]));
+    let caps = field(&out[0], &["result", "capabilities"]).expect("capabilities");
+    assert!(caps.get("workspaceSymbolProvider").is_some());
+    assert!(caps.get("codeActionProvider").is_some());
+}

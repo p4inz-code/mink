@@ -40,3 +40,15 @@ mink lsp --help
 ```
 
 A VS Code extension that starts it for you is the next step of the 1.0.5 sprint.
+
+## Added in 1.1: workspace symbols and a formatting code action
+
+- **`workspace/symbol`**: search by name (case ignored) across every file the server has analysed (open documents and the
+  modules they load). An empty query lists them all, up to 200. Each result carries its file, range and kind, and the
+  owner's name when it has one. In VS Code this is Ctrl+T.
+- **`textDocument/codeAction`**: one action, "Format this file" (kind `source.format`), offered only when formatting would
+  change the file. It is one edit over the lines that differ, so cursors and folds elsewhere stay put.
+- Not built yet: semantic highlighting, and quick fixes for individual error codes. Both need the compiler to say how
+  to fix an error, which only a few codes do today.
+
+Tests: `workspace_symbol_searches_every_open_document_by_name` and `a_code_action_formats_a_messy_file_and_offers_nothing_for_a_tidy_one` in `src/lsp/tests.rs`.
