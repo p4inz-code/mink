@@ -26,6 +26,7 @@ pub mod env;
 pub mod install;
 pub mod lock;
 pub mod manifest;
+pub mod registry;
 pub mod resolver;
 pub mod sha256;
 pub mod version;

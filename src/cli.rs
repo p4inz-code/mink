@@ -65,7 +65,10 @@ Commands:
 Package commands (run in a project that has a mink.toml):
   init [path]             Write a starter mink.toml
   add <name> [--version <req> | --path <dir>]
-                          Declare a dependency and install it
+                          Declare a dependency and install it (a name with no
+                          --path is looked up in the registry first)
+  pack [path]             Make dist/<name>-<version>.minkpkg and print its SHA-256
+  search [text]           List registry packages whose name or text matches
   remove <name>           Remove a declared dependency and uninstall what is
                           no longer required ('uninstall' is an alias)
   install [path] [--check]
@@ -145,6 +148,14 @@ enum Command {
     /// `mink doc <path> [--out <folder>] [--check]`: documentation pages from doc comments.
     Doc {
         /// The arguments after `doc`.
+        args: Vec<String>,
+    },
+    /// `mink pack [path]`.
+    Pack {
+        args: Vec<String>,
+    },
+    /// `mink search [text]`.
+    Search {
         args: Vec<String>,
     },
     Installer {
@@ -325,6 +336,8 @@ pub fn main(args: &[String]) -> ExitCode {
         Ok(Command::Upgrade { args }) => crate::upgrade::main(&args),
         Ok(Command::Doc { args }) => crate::doc::main(&args),
         Ok(Command::Installer { args }) => crate::installer::main(&args),
+        Ok(Command::Pack { args }) => crate::package::registry::pack_main(&args),
+        Ok(Command::Search { args }) => crate::package::registry::search_main(&args),
         Ok(Command::Fmt { args }) => crate::formatter::main(&args),
         Ok(Command::Lsp { args }) => crate::lsp::main(&args),
         Ok(Command::Versions { args, choose }) => crate::versions::main(&args, choose),
@@ -573,7 +586,30 @@ fn run_add_command(
     // `add` edits the manifest at the project root, so accept either the
     // project directory or any file inside it.
     let project = crate::package::find_project_root(path).unwrap_or_else(|| path.clone());
-    match crate::package::add_dependency(&project, name, version, dependency_path) {
+    // A name with no --path is looked up in the registry first; what it downloads lands in the project's
+    // `.mink/registry` source, which the resolver reads like any other.
+    let mut registry_note: Option<String> = None;
+    let mut requirement = version.map(str::to_string);
+    if dependency_path.is_none() {
+        use crate::package::registry;
+        let wanted = version.and_then(|text| crate::package::version::Requirement::parse(text).ok());
+        match registry::load_index(&registry::index_location())
+            .and_then(|index| registry::fetch(&project, &index, name, wanted.as_ref()))
+        {
+            Ok(fetched) => {
+                println!("mink: add: downloaded {} {} ({} files, checked against the registry's SHA-256)", fetched.name, fetched.version, fetched.files);
+                if let Err(error) = registry::ensure_source(&project) {
+                    eprintln!("mink: error: add: {error}");
+                    return ExitCode::from(1);
+                }
+                if requirement.is_none() {
+                    requirement = Some(format!("^{}", fetched.version));
+                }
+            }
+            Err(error) => registry_note = Some(error.to_string()),
+        }
+    }
+    match crate::package::add_dependency(&project, name, requirement.as_deref(), dependency_path) {
         Ok(report) => {
             println!("mink: add: declared '{name}'");
             println!(
@@ -584,7 +620,12 @@ fn run_add_command(
             print_installed("installed", &report);
             ExitCode::SUCCESS
         }
-        Err(error) => package_failure(&error),
+        Err(error) => {
+            if let Some(note) = registry_note {
+                eprintln!("mink: note: the registry did not supply '{name}': {note}");
+            }
+            package_failure(&error)
+        }
     }
 }
 
@@ -994,6 +1035,12 @@ fn parse(args: &[String]) -> Result<Command, String> {
             args: args[1..].to_vec(),
         }),
         "doc" => Ok(Command::Doc {
+            args: args[1..].to_vec(),
+        }),
+        "pack" => Ok(Command::Pack {
+            args: args[1..].to_vec(),
+        }),
+        "search" => Ok(Command::Search {
             args: args[1..].to_vec(),
         }),
         "installer" => Ok(Command::Installer {

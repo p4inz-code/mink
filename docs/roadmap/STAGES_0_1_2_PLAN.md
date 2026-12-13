@@ -172,7 +172,7 @@ Stage 0 is on `main` (branch `next-1.0.7`). Stage 1 work is on `next-1.1.0`. Sta
 | 1.10 HTML builder | Library done (`mod html`). `sitegen` and `mdgen` have not been rewritten on top of it | `stdlib/html.mink` |
 | 1.11 `mink doc` | Done | `src/doc.rs`, `docs/toolchain/DOC_COMMAND.md` |
 | 1.12 Debug information | **Not started** | |
-| 1.13 Registry v1 | **Not started** | |
+| 1.13 Registry v1 | **Done, offline-tested.** `mink pack`, `mink search`, `mink add <name>` from an index (folder, file or web address via `curl.exe`), SHA-256 checked before unpacking, path rules, name/version cross-check. The public index repository `p4inz-code/mink-registry` does not exist yet (owner decision). `mink install` does not yet fetch missing registry packages; `add` is the install-by-name command | `src/package/registry.rs`, `tests/registry.rs`, `docs/toolchain/REGISTRY.md` |
 | 1.14 Library additions | Done so far: `mod cli`, `mod ini`, `mod winreg`. Dates and time zones, clipboard, notifications, services: not done | `stdlib/` |
 | 1.15 to 1.18 Demos, MINK-written setup window, distribution, real screenshots | **Not started** | |
 | Stage 2 | **Not started** | |

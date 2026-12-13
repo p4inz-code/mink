@@ -10,3 +10,4 @@ grows. Each item says what was prepared.
 | 3 | Say "publish" for a release candidate: tag, GitHub release, npm publish | Any release | Drafts and candidates built and tested |
 | 4 | Create the VS Code Marketplace publisher account and the winget submission | Stage 1 distribution | Packages and exact steps |
 | 5 | Permit use of the Linux system, when the Linux stage comes | Later stage | Nothing |
+| 6 | Create the public registry repository `p4inz-code/mink-registry` with an `index.json` (format in `docs/toolchain/REGISTRY.md`); until it exists `mink add <name>` falls back to local sources | Stage 1 gate | Registry code and tests are done |
