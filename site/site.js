@@ -117,6 +117,28 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && lang.open) { lang.open = false; lang.querySelector('summary').focus(); } });
   }
 
+  // The home code box leans toward the pointer. Only with a real pointer and when motion is welcome.
+  var hero = document.querySelector('.hero.home');
+  var stage = hero && hero.querySelector('.tabs');
+  if (stage && !reduce && window.matchMedia('(hover: hover) and (min-width: 1100px)').matches) {
+    var waiting = false, px = 0, py = 0;
+    hero.addEventListener('pointermove', function (e) {
+      var box = stage.getBoundingClientRect();
+      px = Math.max(-1, Math.min(1, (e.clientX - box.left - box.width / 2) / box.width));
+      py = Math.max(-1, Math.min(1, (e.clientY - box.top - box.height / 2) / box.height));
+      if (waiting) return;
+      waiting = true;
+      requestAnimationFrame(function () {
+        waiting = false;
+        stage.style.setProperty('--ry', (-9 + px * 7).toFixed(2) + 'deg');
+        stage.style.setProperty('--rx', (4 - py * 5).toFixed(2) + 'deg');
+        stage.style.setProperty('--gx', (50 + px * 45).toFixed(1) + '%');
+        stage.style.setProperty('--gy', (30 + py * 40).toFixed(1) + '%');
+      });
+    });
+    hero.addEventListener('pointerleave', function () { ['--rx', '--ry', '--gx', '--gy'].forEach(function (v) { stage.style.removeProperty(v); }); });
+  }
+
   // The report form builds a link that fills in the matching GitHub issue form. Nothing is sent from here.
   var form = document.getElementById('report');
   if (form) {
