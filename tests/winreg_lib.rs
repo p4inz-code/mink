@@ -7,14 +7,18 @@ use std::path::PathBuf;
 use std::process::Command;
 
 fn key_exists() -> bool {
-    let root = std::env::var("SystemRoot").unwrap_or_else(|_| "C:\Windows".to_string());
+    let root = std::env::var("SystemRoot").unwrap_or_else(|_| "C:\\Windows".to_string());
     let reg = PathBuf::from(root).join("System32").join("reg.exe");
-    Command::new(reg).args(["query", "HKCU\Software\MinkExampleRegistry"]).output().map(|o| o.status.success()).unwrap_or(false)
+    Command::new(reg)
+        .args(["query", "HKCU\\Software\\MinkExampleRegistry"])
+        .output()
+        .map(|o| o.status.success())
+        .unwrap_or(false)
 }
 
 #[test]
 fn values_are_written_read_with_fallbacks_and_removed_without_leaving_anything_behind() {
-    assert!(!key_exists(), "an earlier run left HKCU\Software\MinkExampleRegistry behind; delete it first");
+    assert!(!key_exists(), "an earlier run left HKCU\\Software\\MinkExampleRegistry behind; delete it first");
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let built = Command::new(env!("CARGO_BIN_EXE_mink"))
         .current_dir(&root)
