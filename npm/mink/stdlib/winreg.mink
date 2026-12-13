@@ -1,0 +1,210 @@
+// MINK Windows registry access (MINK 1.1)
+//
+// Read and write values in the Windows registry through advapi32. Every `Str` argument is consumed by the call, and every
+// `Str` result is a new string the caller frees with `rt_str_free`. Windows only.
+//
+// Roots: `reg_hkcu()` is HKEY_CURRENT_USER (your own settings, no administrator rights needed) and `reg_hklm()` is
+// HKEY_LOCAL_MACHINE (machine settings; writing needs administrator rights).
+//
+// API:
+//   reg_hkcu() -> Int, reg_hklm() -> Int
+//   reg_get_str(root, key, name, fallback) -> Str     a text value, or `fallback` when it is missing or is not text
+//   reg_get_int(root, key, name, fallback: Int) -> Int  a 32-bit number value, or `fallback`
+//   reg_set_str(root, key, name, value) -> Int        0 on success, otherwise the Windows error number
+//   reg_set_int(root, key, name, value: Int) -> Int   0 on success, otherwise the Windows error number
+//   reg_delete_value(root, key, name) -> Int          0 on success, otherwise the Windows error number
+//   reg_delete_key(root, key) -> Int                  deletes the key and everything under it: 0 on success
+//
+// `key` is the path under the root, such as "Software\\MyApp" (use a doubled backslash in a MINK string).
+// An empty `name` is the key's default value.
+
+const REG_ERROR_SUCCESS = 0;
+const REG_RRF_SZ = 2;
+const REG_RRF_DWORD = 16;
+const REG_TYPE_SZ = 1;
+const REG_TYPE_DWORD = 4;
+
+fn reg_hkcu() -> Int {
+    return 2147483649;
+}
+
+fn reg_hklm() -> Int {
+    return 2147483650;
+}
+
+fn _reg_advapi(name: Str) -> Int {
+    let lib = rt_sys_load_lib("advapi32.dll");
+    let proc = rt_sys_get_proc(lib, name);
+    rt_str_free(name);
+    return proc;
+}
+
+// A name as a C string, or 0 (a null pointer) when the name is empty.
+fn _reg_name(name: &Str) -> Int {
+    if rt_str_len(name) == 0 {
+        return 0;
+    }
+    return rt_ptr_to_int(rt_to_cstr(name));
+}
+
+fn _reg_free_name(at: Int) {
+    if at != 0 {
+        rt_free_cstr(rt_int_to_ptr(at));
+    }
+}
+
+// Byte `index` of the memory that starts at the heap block `buffer` (the block is read as little-endian words).
+fn _reg_byte(buffer: Ptr<Int>, index: Int) -> Int {
+    let word = rt_mem_load(buffer + (index / 8) * 8);
+    let mut shift = index % 8;
+    let mut value = word;
+    if value < 0 {
+        // Treat the word as unsigned: add 2^64 in two halves so the arithmetic stays in range.
+        value = (value % 4294967296 + 4294967296) % 4294967296 + (value / 4294967296 + 4294967296) % 4294967296 * 4294967296;
+    }
+    while shift > 0 {
+        value = value / 256;
+        shift = shift - 1;
+    }
+    return value % 256;
+}
+
+fn reg_get_str(root: Int, key: Str, name: Str, fallback: Str) -> Str {
+    let call = rt_alloc(64);
+    let buffer = rt_alloc(4104);
+    let size = rt_alloc(8);
+    rt_mem_store(size, 4096);
+    let key_c = rt_to_cstr(key);
+    let name_at = _reg_name(&name);
+    rt_mem_store(call, root);
+    rt_mem_store(call + 8, rt_ptr_to_int(key_c));
+    rt_mem_store(call + 16, name_at);
+    rt_mem_store(call + 24, REG_RRF_SZ);
+    rt_mem_store(call + 32, 0);
+    rt_mem_store(call + 40, rt_ptr_to_int(buffer));
+    rt_mem_store(call + 48, rt_ptr_to_int(size));
+    rt_mem_store(call + 56, 0);
+    let status = rt_sys_call(_reg_advapi("RegGetValueA"), call, 7);
+    let mut result = rt_str_concat(fallback, "");
+    if status == REG_ERROR_SUCCESS {
+        // The size includes the ending zero byte.
+        let length = rt_mem_load(size) % 4294967296 - 1;
+        if length >= 0 {
+            rt_str_free(result);
+            result = rt_str_alloc(length);
+            let mut i = 0;
+            while i < length {
+                rt_str_set_byte(result, i, _reg_byte(buffer, i));
+                i = i + 1;
+            }
+        }
+    }
+    _reg_free_name(name_at);
+    rt_free_cstr(key_c);
+    rt_free(size);
+    rt_free(buffer);
+    rt_free(call);
+    rt_str_free(key);
+    rt_str_free(name);
+    rt_str_free(fallback);
+    return result;
+}
+
+fn reg_get_int(root: Int, key: Str, name: Str, fallback: Int) -> Int {
+    let call = rt_alloc(64);
+    let buffer = rt_alloc(16);
+    let size = rt_alloc(8);
+    rt_mem_store(buffer, 0);
+    rt_mem_store(size, 4);
+    let key_c = rt_to_cstr(key);
+    let name_at = _reg_name(&name);
+    rt_mem_store(call, root);
+    rt_mem_store(call + 8, rt_ptr_to_int(key_c));
+    rt_mem_store(call + 16, name_at);
+    rt_mem_store(call + 24, REG_RRF_DWORD);
+    rt_mem_store(call + 32, 0);
+    rt_mem_store(call + 40, rt_ptr_to_int(buffer));
+    rt_mem_store(call + 48, rt_ptr_to_int(size));
+    rt_mem_store(call + 56, 0);
+    let status = rt_sys_call(_reg_advapi("RegGetValueA"), call, 7);
+    let mut result = fallback;
+    if status == REG_ERROR_SUCCESS {
+        result = rt_mem_load(buffer) % 4294967296;
+    }
+    _reg_free_name(name_at);
+    rt_free_cstr(key_c);
+    rt_free(size);
+    rt_free(buffer);
+    rt_free(call);
+    rt_str_free(key);
+    rt_str_free(name);
+    return result;
+}
+
+fn _reg_set(root: Int, key: Str, name: Str, kind: Int, data: Int, size: Int) -> Int {
+    let call = rt_alloc(64);
+    let key_c = rt_to_cstr(key);
+    let name_at = _reg_name(&name);
+    rt_mem_store(call, root);
+    rt_mem_store(call + 8, rt_ptr_to_int(key_c));
+    rt_mem_store(call + 16, name_at);
+    rt_mem_store(call + 24, kind);
+    rt_mem_store(call + 32, data);
+    rt_mem_store(call + 40, size);
+    rt_mem_store(call + 48, 0);
+    rt_mem_store(call + 56, 0);
+    let status = rt_sys_call(_reg_advapi("RegSetKeyValueA"), call, 6);
+    _reg_free_name(name_at);
+    rt_free_cstr(key_c);
+    rt_free(call);
+    rt_str_free(key);
+    rt_str_free(name);
+    return status;
+}
+
+fn reg_set_str(root: Int, key: Str, name: Str, value: Str) -> Int {
+    let text = rt_to_cstr(value);
+    let status = _reg_set(root, key, name, REG_TYPE_SZ, rt_ptr_to_int(text), rt_str_len(value) + 1);
+    rt_free_cstr(text);
+    rt_str_free(value);
+    return status;
+}
+
+fn reg_set_int(root: Int, key: Str, name: Str, value: Int) -> Int {
+    let cell = rt_alloc(8);
+    rt_mem_store(cell, value % 4294967296);
+    let status = _reg_set(root, key, name, REG_TYPE_DWORD, rt_ptr_to_int(cell), 4);
+    rt_free(cell);
+    return status;
+}
+
+fn reg_delete_value(root: Int, key: Str, name: Str) -> Int {
+    let call = rt_alloc(32);
+    let key_c = rt_to_cstr(key);
+    let name_at = _reg_name(&name);
+    rt_mem_store(call, root);
+    rt_mem_store(call + 8, rt_ptr_to_int(key_c));
+    rt_mem_store(call + 16, name_at);
+    rt_mem_store(call + 24, 0);
+    let status = rt_sys_call(_reg_advapi("RegDeleteKeyValueA"), call, 3);
+    _reg_free_name(name_at);
+    rt_free_cstr(key_c);
+    rt_free(call);
+    rt_str_free(key);
+    rt_str_free(name);
+    return status;
+}
+
+fn reg_delete_key(root: Int, key: Str) -> Int {
+    let call = rt_alloc(32);
+    let key_c = rt_to_cstr(key);
+    rt_mem_store(call, root);
+    rt_mem_store(call + 8, rt_ptr_to_int(key_c));
+    rt_mem_store(call + 16, 0);
+    rt_mem_store(call + 24, 0);
+    let status = rt_sys_call(_reg_advapi("RegDeleteTreeA"), call, 2);
+    rt_free_cstr(key_c);
+    rt_free(call);
+    rt_str_free(key);
+    return status;
+}

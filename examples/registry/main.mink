@@ -1,0 +1,23 @@
+// Writes, reads and removes values under HKEY_CURRENT_USER\Software\MinkExampleRegistry with `mod winreg`.
+mod winreg;
+
+fn main() -> Int {
+    let root = reg_hkcu();
+    rt_print_int(reg_set_str(root, "Software\\MinkExampleRegistry", "Greeting", "hello from MINK"));
+    rt_print_int(reg_set_int(root, "Software\\MinkExampleRegistry", "Count", 42));
+    let greeting = reg_get_str(root, "Software\\MinkExampleRegistry", "Greeting", "none");
+    rt_print_str(greeting);
+    rt_str_free(greeting);
+    rt_print_int(reg_get_int(root, "Software\\MinkExampleRegistry", "Count", 0 - 1));
+    let missing = reg_get_str(root, "Software\\MinkExampleRegistry", "Nope", "fallback");
+    rt_print_str(missing);
+    rt_str_free(missing);
+    rt_print_int(reg_get_int(root, "Software\\MinkExampleRegistry", "Nope", 7));
+    rt_print_int(reg_delete_value(root, "Software\\MinkExampleRegistry", "Count"));
+    rt_print_int(reg_get_int(root, "Software\\MinkExampleRegistry", "Count", 99));
+    rt_print_int(reg_delete_key(root, "Software\\MinkExampleRegistry"));
+    let after = reg_get_str(root, "Software\\MinkExampleRegistry", "Greeting", "gone");
+    rt_print_str(after);
+    rt_str_free(after);
+    return 0;
+}

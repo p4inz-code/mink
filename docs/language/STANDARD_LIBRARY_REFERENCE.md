@@ -1265,3 +1265,22 @@ consumed by the call and every `Str` result is new. The example is `examples/htm
 | `html_text_el(tag, text) -> Str` | `<tag>` with the escaped text inside. |
 | `html_replace(template, key, value) -> Str` | Every `{{key}}` in the template replaced by `value` as it is. |
 | `html_page(title, body) -> Str` | A small complete page: doctype, charset, viewport, the escaped title, and the body. |
+
+## 31. Windows registry (`mod winreg`)
+
+Added in MINK 1.1. Reads and writes registry values through advapi32. Every `Str` argument is consumed by the call and every
+`Str` result is new. Windows only. The example is `examples/registry`; it works only under your own `HKEY_CURRENT_USER` and
+removes what it wrote.
+
+| Function | What it does |
+| --- | --- |
+| `reg_hkcu() -> Int`, `reg_hklm() -> Int` | The roots `HKEY_CURRENT_USER` (your own settings, no administrator rights) and `HKEY_LOCAL_MACHINE` (writing needs administrator rights). |
+| `reg_get_str(root, key, name, fallback) -> Str` | A text value, or `fallback` when it is missing or is not text. An empty `name` is the key's default value. |
+| `reg_get_int(root, key, name, fallback) -> Int` | A 32-bit number value, or `fallback`. |
+| `reg_set_str(root, key, name, value) -> Int` | Writes a text value, creating the key if needed. 0 on success, otherwise the Windows error number. |
+| `reg_set_int(root, key, name, value) -> Int` | Writes a 32-bit number value. 0 on success, otherwise the Windows error number. |
+| `reg_delete_value(root, key, name) -> Int` | Deletes one value. 0 on success. |
+| `reg_delete_key(root, key) -> Int` | Deletes the key and everything under it. 0 on success. |
+
+`key` is the path under the root, written with doubled backslashes in a MINK string: `"Software\MyApp"`. Text values up to
+4,095 bytes are read.

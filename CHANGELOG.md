@@ -22,6 +22,9 @@ All notable changes to MINK. The newest release is first.
   `[sections]` and comments, keeping the rest of the text as it was. Example: `examples/ini_config`.
 - **`mod html`: HTML pages.** `html_escape`, `html_attr`, `html_el`, `html_el_attr`, `html_text_el`, `html_replace`
   (a `{{key}}` template) and `html_page`. Example: `examples/html_page`.
+- **`mod winreg`: the Windows registry.** `reg_get_str`, `reg_get_int`, `reg_set_str`, `reg_set_int`,
+  `reg_delete_value` and `reg_delete_key` under `HKEY_CURRENT_USER` or `HKEY_LOCAL_MACHINE`. Example:
+  `examples/registry`.
 
 ### Changed
 - **Less manual memory for strings.** A function that only reads a string can take `&Str`, and the runtime intrinsics
