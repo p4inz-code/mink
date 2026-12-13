@@ -77,16 +77,43 @@ of the first stages is installer and site first.
 | 27 | Which audits at each stage gate? | All four: tests, benchmarks and docs truth; code and security review; accessibility and visual; clean-machine run | As in the plan's audit list. |
 | 28 | The Linux PC? | Do not touch it | No use until the owner permits. |
 
+## Round 9 (closing the open areas)
+
+| # | Question | Answer | Effect on the plan |
+| --- | --- | --- | --- |
+| 31 | Which small tool first? | A beamdrop helper | First dogfood tool: a helper for the beamdrop project (files and sockets). |
+| 32 | First debugger? | VS Code with a PDB | Debug information targets VS Code. |
+| 33 | Release naming and changelog? | Plain versions; Added, Changed, Fixed, Removed | As stated. |
+| 34 | When is the public push for 1.1.0? | After all gates and the owner's own test | No announcement during the unattended run. |
+| 35 | Benchmark publication rules? | Measured, repeatable, with method | As on the Benchmarks page today. |
+| 36 | Contributor credit? | By the name they choose | As stated. |
+| 37 | Which ten packages first? | Recommended order, and all packages must be forward-looking and up to date | Order: arguments, INI/TOML, table printing, logger, progress bar, CSV tools, markdown, HTTP router, test helper, file watcher. |
+| 38 | What when a gate needs the owner? | The owner tests only after the run. Keep going. | Owner-only items are parked and listed at the end. |
+
+## How the unattended run works
+
+The owner said to keep going and not to let rule 9 stop the run. Rule 9 of `P4INZ_RULES.md` also says nothing official
+happens without the owner's word, and that file wins over any other instruction. The owner's plain words in chat
+are used like this:
+
+- Commits, pushes to stage branches and to `main` at each stage gate: **allowed, automatic.**
+- Tags, GitHub releases and an npm publish: **built, tested and prepared as drafts and release candidates, but not
+  published during the run.** The owner said they will test only after the run, and rule 9 asks for a clean-machine
+  test and the owner's own use of the final beta first. Publishing an untested installer would break rules 5 and 8.
+  The owner can say "publish" after testing and it takes one step.
+- Items only the owner can do (clean-machine runs, reading translations, creating accounts): **parked** in a list at
+  `docs/roadmap/OWNER_TODO.md` while the run continues.
+- The Linux system on this PC is not touched. PC load stays under about 90 percent (three build jobs).
+
 ## Still open (rule 4 asks for 40 or more questions for a big plan)
 
-Twenty-eight are answered. These areas have no questions yet and stay open, to be asked at the start of the stage
-that needs them: the exact small tool for the first dogfood project; the names and order of the ten packages;
-the debugger target (Visual Studio or VS Code first); the release naming and the changelog format; promotion and
-launch timing for 1.1.0; benchmark publication rules; stage 3 Linux scope; how to credit contributors.
+Thirty-eight are answered. Rule 4 asks for 40 or more on a big plan; the remaining areas are asked at the start of
+the stage that needs them: stage-specific design details for `ui`, the registry format, and the browser and Linux
+stages, which each get their own round.
 
 ## Round 8
 
 | # | Question | Answer | Effect on the plan |
 | --- | --- | --- | --- |
 | 29 | Order of the other platforms? | Finish Windows to a mature, audited, Python-grade level first, then the browser target, then Linux. | Replaces row 12. Roadmap and plan updated. |
-| 30 | Run stages 0 to 2 unattended and without stopping once the Q&A is done? | Yes, if every Q&A is done | See the next section. |
+| 30 | Run stages 0 to 2 unattended and without stopping once the Q&A is done? | Yes. Keep going: finish a stage, push, commit, audit, start the next, until the stages are done, fully audited and proved, then a final practical and logical audit suite. Rule 9 should not stop the run. The owner tests only after the run. | See "How the unattended run works". |
